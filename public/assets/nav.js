@@ -20,7 +20,7 @@ window.SITE = {
   updated: "Last updated on November 20th, 2026",
   kofi: "https://ko-fi.com/jaysonfras",
   creator: "Jayson Frascatore",
-  sources: "Polls: AtlasIntel, McLaughlin & Associates via PollCheck, RealClearPolling and USA Today",
+  sources: "UnlockTheCount.com",
   nav: [
     { id: "home",       label: "Home",            href: "" },
     { id: "candidates", label: "Candidates",      href: "candidates/", children: [

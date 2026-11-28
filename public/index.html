@@ -86,9 +86,9 @@
 <section class="hx-hero">
   <div class="wrap hx-grid">
     <div class="hx-copy">
-      <span class="eyebrow">2028 · Election data for every level</span>
+      <span class="eyebrow">2028 · Every possible combination</span>
       <h1>Unlock The Count</h1>
-      <p class="sub">Live odds on who runs for president, who can win the nomination and every primary on the way there. Every number is simulated 11,111 times, with its inputs and weights in plain view.</p>
+      <p class="sub">Keep track of the live probability on who runs for president in 2028. Who declares and can they become a viable contender to the nomination? Unlock the possibilities of election cycles like never before.</p>
       <div class="ctas"><a class="btn-gold" data-page="candidates/">See the odds</a><a class="btn-line" data-page="tools/#path">Build a primary map</a></div>
       <div class="hx-trust"><span>Every weight published</span><span>Sources on every move</span><span id="hxUpd">Updated daily</span></div>
     </div>
@@ -97,10 +97,11 @@
 </section>
 
 <div class="wrap"><div class="hx-stats" data-reveal>
-  <div><b>11,111</b><span>Simulations each</span></div>
-  <div><b id="hxCands">19</b><span>Candidates</span></div>
-  <div><b id="hxCounties">421</b><span>Counties to call</span></div>
+  <div><b>11,111</b><span>Simulations</span></div>
+  <div><b id="hxCands">19</b><span>Candidates and counting</span></div>
   <div><b>Daily</b><span>Updates</span></div>
+  <div><b id="hxDays">—</b><span>Days until Election Day 2028</span></div>
+  <div><b>Endless</b><span>Combinations</span></div>
 </div></div>
 
 <section class="hx-sec">
@@ -3784,6 +3785,8 @@ loadMarket().then(M => {
   $("#hxFan").innerHTML = [top[1], top[0], top[2]].filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("");
   $("#hxUpd").textContent = "Updated " + longDate(M.today);
   $("#hxCands").textContent = M.all.length;
+  const now = new Date(), eday = new Date(2028, 10, 7);   // Tuesday, November 7, 2028
+  $("#hxDays").textContent = Math.max(0, Math.ceil((eday - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)).toLocaleString("en-US");
   renderYesNo("#yesNo", M, { top: 6 });
   renderCarousel("#hxCards", [...M.all].sort((a, b) => b.odds - a.odds), M, { label: "Candidate cards" });
   // Small live previews on the tool cards

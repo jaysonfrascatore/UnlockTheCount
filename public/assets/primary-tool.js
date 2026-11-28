@@ -144,7 +144,9 @@
           <button type="button" class="pt-link" id="ptClear">Clear my map</button>
         </aside>
         <div class="pt-mapwrap">
-          <div class="pt-maptop"><span class="lbl" id="ptMapTitle"></span><button type="button" class="pt-link" id="ptOut" hidden>← Full map</button></div>
+          <div class="pt-maptop"><span class="lbl" id="ptMapTitle"></span><div class="pt-tools"><button type="button" class="pt-link" id="ptOut" hidden>← Full map</button>
+            <div class="pt-savewrap"><button type="button" class="btn-gold sm" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu">Save Map</button>
+              <div class="pt-savemenu" id="ptSaveMenu" hidden><span class="lbl">Download as</span><button type="button" data-theme="dark">Night version</button><button type="button" data-theme="light">Day version</button></div></div></div></div>
           <div class="pt-map" id="ptMap"></div>
           <div class="pt-legend" id="ptLegend"></div>
         </div>
@@ -155,7 +157,6 @@
         <section class="panel"><div class="pf-row"><div class="eyebrow">Delegates</div><span class="note" style="margin:0" id="ptDelNote"></span></div><div id="ptDel"></div></section>
         <section class="panel"><div class="pf-row"><div class="eyebrow">Nomination</div><span class="note" style="margin:0" id="ptSims"></span></div><div id="ptNom"></div></section>
       </div>
-      <div class="pt-save pt-only"><button type="button" class="btn-gold" id="ptShot">Save my map as an image</button></div>
       <p class="stated" style="margin-top:22px">These odds reflect the site's stated weights. They are not observed base rates. Delegate counts and rules for 2028 are subject to change.</p>
     </div>`;
     const $h = s => host.querySelector(s);
@@ -247,8 +248,9 @@
       $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${c.name} leads</span>`).join("") + `<span>Deeper color: a likelier win</span>`
         : `<span><i style="background:${TOSS}"></i>Tossup (left to the simulations)</span>`) + `<span><i class="off"></i>Votes later</span>`;
       $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${S.county ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state.`;
-      $h("#ptBrushes").innerHTML = list.map(c => `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><i></i>${c.name}</button>`).join("")
-        + `<button type="button" class="pt-brush ${S.brush === "toss" ? "on" : ""}" data-b="toss" style="--c:${TOSS}"><i></i>Tossup</button>`;
+      $h("#ptBrushes").innerHTML = list.map(c => { const src = photoSrc(c.id);
+          return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${c.name}</span><i></i></button>`; }).join("")
+        + `<button type="button" class="pt-brush ${S.brush === "toss" ? "on" : ""}" data-b="toss" style="--c:${TOSS}"><span class="yn-ph sm toss"></span><span class="pt-bn">Tossup</span><i></i></button>`;
       const all = $h("#ptAll"); all.disabled = !S.brush; all.textContent = S.county ? (S.zoom ? `Win Every County in ${NAMES[S.zoom]}` : "Win Every County") : "Win Every State";
     }
 
@@ -298,8 +300,8 @@
       const p = S.party, cs = CO.states[S.zoom] || [], pk = S.cpicks[p][S.zoom] || {}, n = {};
       cs.forEach(c => { const w = pk[c.id] || "Tossup"; n[w] = (n[w] || 0) + 1; });
       const tot = cs.reduce((t, c) => t + c.pop, 0);
-      return `<p class="note">${cs.length} counties. The statewide winner is whoever carries the most people, by Census population.</p>
-        <div class="pt-dels col">${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([w, k]) => `<span><i class="dot" style="background:${w === "Tossup" ? TOSS : colorOf(byName(w))}"></i>${w} <b>${k} ${k === 1 ? "county" : "counties"}</b>${cw && cw.by[w] ? ` · ${Math.round(cw.by[w] / tot * 100)}% of people` : ""}</span>`).join("")}</div>
+      return `<p class="note">${cs.length} counties. The statewide winner is whoever carries the most voters, with each county weighted by its Census population.</p>
+        <div class="pt-dels col">${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([w, k]) => `<span><i class="dot" style="background:${w === "Tossup" ? TOSS : colorOf(byName(w))}"></i>${w} <b>${k} ${k === 1 ? "county" : "counties"}</b>${cw && cw.by[w] ? ` · ${Math.round(cw.by[w] / tot * 100)}% of voters` : ""}</span>`).join("")}</div>
         <p class="pt-split">${cw ? `<b>${cw.winner}</b> carries ${NAMES[S.zoom]}.` : "Still a tossup."}</p>`;
     }
 
@@ -357,7 +359,8 @@
       if (e.target.closest("#ptOut")) { S.zoom = null; full(); return; }
       if (e.target.closest("#ptClear")) { S.picks[S.party] = {}; S.cpicks[S.party] = {}; changed(); return; }
       if (e.target.closest("#ptAll")) { paintAll(); return; }
-      if (e.target.closest("#ptShot")) { saveImage(); return; }
+      if (e.target.closest("#ptShot")) { const m = $h("#ptSaveMenu"); m.hidden = !m.hidden; $h("#ptShot").setAttribute("aria-expanded", !m.hidden); return; }
+      const sv = e.target.closest("#ptSaveMenu button"); if (sv) { $h("#ptSaveMenu").hidden = true; saveImage(sv.dataset.theme); return; }
       const day = e.target.closest(".pt-day"); if (day) { if (S.view === "predict" && S.brush && !S.county) paintState(day.dataset.st); else zoomTo(day.dataset.st); strip(); return; }
       const cty = e.target.closest(".pt-cty path"); const st = e.target.closest("[data-st]");
       if (S.view === "predict" && S.brush) {
@@ -380,33 +383,45 @@
       changed();
     }
 
-    /* ---------- Save my map ---------- */
-    function saveImage(){
-      const p = S.party, svg = $h("#ptMap svg").cloneNode(true), list = S.sim[p].list;
+    /* ---------- Save Map: a branded image, night or day ---------- */
+    function saveImage(theme){
+      const p = S.party, list = S.sim[p].list, svg = $h("#ptMap svg").cloneNode(true);
       svg.querySelectorAll("title").forEach(t => t.remove());
-      const cs = getComputedStyle(host), bg = getComputedStyle(document.body).backgroundColor, ink = cs.getPropertyValue("color");
-      const css = `.pt-off{fill:#3a372f;stroke:${bg};stroke-width:.6}.pt-st,.pt-cty path{stroke:${bg};stroke-width:.6}.pt-line{fill:none;stroke:${bg};stroke-width:1.6}.pt-ab{font:800 13px sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3}`;
-      const tally = $h("#ptDel .pt-dels").textContent ? [...$h("#ptDel").querySelectorAll(".pt-dels span")].slice(0, 6).map(s => s.textContent.trim()) : [];
-      const Wd = 1200, Hm = Math.round(1200 * svg.viewBox.baseVal.height / svg.viewBox.baseVal.width * 0.86);
-      const Ht = 120 + Hm + 70 + 130;
-      const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-      const head = (S.county ? "County predictions · " : "") + (p === "D" ? "2028 Democratic Primary" : "2028 Republican Primary");
-      const leg = tally.map((t, i) => { const nm = t.replace(/\s+\d[\d,]*$/, ""), c = list.find(x => x.name === nm); return `<g transform="translate(${60 + (i % 3) * 370},${130 + Hm + 20 + Math.floor(i / 3) * 34})"><rect width="18" height="18" rx="4" fill="${c ? colorOf(c) : TOSS}"/><text x="28" y="14" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="${ink}">${esc(t)} delegates</text></g>`; }).join("");
+      const T = theme === "light"
+        ? { bg: "#e7ecef", panel: "#f3f6f8", ink: "#1b1424", soft: "#544d60", off: "#cfd6db", line: "rgba(90,24,154,.22)", accent: "#5a189a" }
+        : { bg: "#0b0a08", panel: "#14120e", ink: "#f3eee3", soft: "#a39a88", off: "#2b2822", line: "rgba(214,178,94,.24)", accent: "#c9a24a" };
+      const css = `.pt-off{fill:${T.off};stroke:${T.bg};stroke-width:.6}.pt-st,.pt-cty path{stroke:${T.bg};stroke-width:.6}.pt-line{fill:none;stroke:${T.bg};stroke-width:1.6}.pt-ab{font:800 13px Helvetica,Arial,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3}`;
+      svg.querySelectorAll(".pt-st.has-cty").forEach(n => n.style.fill = "transparent");
+      const rows = [...$h("#ptDel").querySelectorAll(".pt-dels span")].slice(0, 6).map(sp => { const b = sp.querySelector("b"); const nm = sp.textContent.replace(b ? b.textContent : "", "").trim(); return { nm, d: b ? b.textContent : "", c: list.find(x => x.name === nm) }; });
+      const esc = v => String(v).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+      const F = "Helvetica Neue, Helvetica, Arial, sans-serif", SERIF = "Georgia, 'Times New Roman', serif";
+      const Wd = 1200, vbx = svg.viewBox.baseVal, Hm = Math.round((Wd - 120) * vbx.height / vbx.width);
+      const top = 150, legY = top + Hm + 34, legRows = Math.ceil(rows.length / 3), foot = legY + legRows * 40 + 40, Ht = foot + 118;
+      const head = (p === "D" ? "2028 Democratic Primary" : "2028 Republican Primary") + (S.county ? " · County Predictions" : "");
+      const leg = rows.map((r, i) => `<g transform="translate(${60 + (i % 3) * 360},${legY + Math.floor(i / 3) * 40})"><rect width="20" height="20" rx="5" fill="${r.c ? colorOf(r.c) : TOSS}"/><text x="32" y="15" font-family="${F}" font-size="17" fill="${T.ink}"><tspan font-weight="700">${esc(r.nm)}</tspan><tspan fill="${T.soft}">  ${esc(r.d)} delegates</tspan></text></g>`).join("");
+      const key = `<g transform="translate(60,${foot + 38}) scale(1.5)" fill="none" stroke="${T.accent}" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="12" r="4.5"/><path d="M12 12h10M18 12v3.5M21 12v2.5"/></g>`;
       const inner = new XMLSerializer().serializeToString(svg).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+      const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
       const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}">
-        <rect width="100%" height="100%" fill="${bg}"/><style>${css}</style>
-        <text x="60" y="70" font-family="Georgia, serif" font-size="40" font-weight="600" fill="${ink}">${esc(head)}</text>
-        <text x="60" y="102" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="${ink}" opacity=".7">My predictions · early states through Super Tuesday</text>
-        <svg x="60" y="120" width="${Wd - 120}" height="${Hm}" viewBox="${svg.getAttribute("viewBox")}">${inner}</svg>
+        <rect width="100%" height="100%" fill="${T.bg}"/><style>${css}</style>
+        <rect x="0" y="0" width="${Wd}" height="6" fill="${T.accent}"/>
+        <text x="60" y="78" font-family="${SERIF}" font-size="44" font-weight="700" fill="${T.ink}">${esc(head)}</text>
+        <text x="60" y="114" font-family="${F}" font-size="17" fill="${T.soft}">My predictions · early states through Super Tuesday · ${esc(today)}</text>
+        <svg x="60" y="${top}" width="${Wd - 120}" height="${Hm}" viewBox="${svg.getAttribute("viewBox")}">${inner}</svg>
         ${leg}
-        <text x="${Wd / 2}" y="${Ht - 62}" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#c9a24a">Unlock The Count</text>
-        <text x="${Wd / 2}" y="${Ht - 32}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="${ink}" opacity=".75">Created by Jayson Frascatore</text>
+        <rect x="0" y="${foot}" width="${Wd}" height="${Ht - foot}" fill="${T.panel}"/>
+        <rect x="0" y="${foot}" width="${Wd}" height="1.5" fill="${T.line}"/>
+        ${key}
+        <text x="112" y="${foot + 62}" font-family="${SERIF}" font-size="34" font-weight="700" fill="${T.accent}">Unlock The Count</text>
+        <text x="113" y="${foot + 90}" font-family="${F}" font-size="15" letter-spacing="1.5" fill="${T.soft}">UNLOCKTHECOUNT.COM</text>
+        <text x="${Wd - 60}" y="${foot + 54}" text-anchor="end" font-family="${F}" font-size="16" fill="${T.ink}">Created by <tspan font-weight="700">Jayson Frascatore</tspan></text>
+        <text x="${Wd - 60}" y="${foot + 82}" text-anchor="end" font-family="${F}" font-size="14.5" fill="${T.soft}">X @JaysonFras  ·  ko-fi.com/jaysonfras</text>
       </svg>`;
       const img = new Image();
       img.onload = () => {
         const cv = document.createElement("canvas"); cv.width = Wd * 2; cv.height = Ht * 2;
         const x = cv.getContext("2d"); x.scale(2, 2); x.drawImage(img, 0, 0);
-        cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `unlock-the-count-${p === "D" ? "democratic" : "republican"}-primary.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, "image/png");
+        cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `unlock-the-count-${p === "D" ? "democratic" : "republican"}-primary-${theme === "light" ? "day" : "night"}.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, "image/png");
       };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(out);
     }

@@ -501,6 +501,31 @@ PDP.register("c", id => { const M = window.MARKET, c = M && M.all.find(x => x.id
 PDP.register("m", id => { const M = window.MARKET, c = M && M.all.find(x => x.id === id); return c && { full: marketHTML(c, M), after: wireOverlay }; });
 
 /* ---------- The Decision Maze: every candidate inside the circle ---------- */
+/* The maze: walls at 10%, 25%, 50% and 75%, each with one opening, a blocked side in every
+   corridor, and the outer wall's opening at the top as the exit. The gold path is the way out. */
+function mazeWalls(C, R, rOf){
+  const pt = (r, d) => [C + r * Math.cos(d * Math.PI / 180), C + r * Math.sin(d * Math.PI / 180)];
+  const f = n => n.toFixed(1), GAP = 13;
+  // a ring from one side of its opening all the way round to the other side
+  const ring = (r, gapAt, cls) => { const [x1, y1] = pt(r, gapAt + GAP), [x2, y2] = pt(r, gapAt - GAP + 360);
+    return `<path class="${cls}" d="M${f(x1)},${f(y1)} A${f(r)},${f(r)} 0 1 1 ${f(x2)},${f(y2)}"/>`; };
+  const rings = [rOf(10), rOf(25), rOf(50), rOf(75), R], gaps = [-90, 90, -90, 90, -90];
+  let walls = rings.map((r, i) => ring(r, gaps[i], i === 4 ? "mz-out" : "mz-wall")).join("");
+  // one wall across each corridor, on the side the path doesn't take
+  [180, 0, 180, 0].forEach((d, i) => { const [x1, y1] = pt(rings[i], d), [x2, y2] = pt(rings[i + 1], d); walls += `<line class="mz-wall" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`; });
+  // the way out: up through the first opening, round the right, down, round the left... and out the top
+  const mid = i => (rings[i] + rings[i + 1]) / 2, pts = [[C, C]];
+  const sweep = (r, a0, a1) => { for (let d = a0; d <= a1 + 0.01; d += 3) pts.push(pt(r, d)); };
+  pts.push(pt(rings[0] - 18, -90));
+  sweep(mid(0), -90, 90);      // corridor 1: right side, to the opening at the bottom
+  sweep(mid(1), 90, 270);      // corridor 2: left side, to the opening at the top
+  sweep(mid(2), -90, 90);      // corridor 3: right side
+  sweep(mid(3), 90, 270);      // corridor 4: left side, to the exit at the top
+  pts.push([C, C - R - 14]);
+  const P = ["M" + pts.map(q => f(q[0]) + "," + f(q[1])).join(" L")];
+  const lab = [[10, 0], [25, 1], [50, 2], [75, 3]].map(([v, i]) => { const [x, y] = pt(rings[i] - 4, -64); return `<text x="${f(x)}" y="${f(y)}">${v}%</text>`; }).join("");
+  return `<path class="mz-path" d="${P.join(" ")}"/>${walls}<g class="mz-lab">${lab}<text x="${C}" y="${f(C - R - 20)}" class="ex">EXIT · DECLARES</text></g>`;
+}
 function renderMazeTokens(sel, previewSel, M){
   const host = document.querySelector(sel), pv = document.querySelector(previewSel); if (!host) return;
   const R = 192, C = 220, rOf = p => Math.sqrt(Math.max(0, p) / 100) * R;   // area scale: rings are labeled in percent
@@ -526,10 +551,7 @@ function renderMazeTokens(sel, previewSel, M){
   let picked = (M.D.slice().sort((a, b) => b.odds - a.odds)[0] || M.all[0]).id;
   host.innerHTML = `<div class="mz-box">
     <svg viewBox="0 0 440 440" aria-hidden="true">
-      <g class="mz-rings">${[10, 25, 50, 75].map(v => `<circle cx="${C}" cy="${C}" r="${rOf(v).toFixed(1)}"/>`).join("")}</g>
-      <circle cx="${C}" cy="${C}" r="${R}" class="mz-exit"/>
-      <line x1="${C}" y1="18" x2="${C}" y2="422" class="mz-split"/>
-      <g class="mz-lab">${[10, 25, 50, 75].map(v => `<text x="${C}" y="${(C - rOf(v) + 11).toFixed(1)}">${v}%</text>`).join("")}<text x="${C}" y="${C - R - 8}" class="ex">EXIT · DECLARES</text></g>
+      ${mazeWalls(C, R, rOf)}
     </svg>
     ${toks.map(t => { const r = t.r, a = t.ang * Math.PI / 180;
       const x = (C + r * Math.cos(a)) / 440 * 100, y = (C + r * Math.sin(a)) / 440 * 100, src = photoSrc(t.c.id);
@@ -548,8 +570,7 @@ function renderMazeTokens(sel, previewSel, M){
       <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
       <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "The market opens at declaration. Until then it shows a polling forecast."}</p>`;
   };
-  host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show();
-    if (pv && matchMedia("(max-width: 860px)").matches) pv.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show(); });
   show();
 }
 function renderRings(sel){
@@ -577,62 +598,83 @@ function renderPollTile(sel, M){
 }
 
 /* ---------- Scenarios: Current Scenario and Simulated Announcements ----------
-   When someone announces, the people closest to them in the party are less likely to run.
-   Closeness comes from the lane map (config/model.json, stage2): two candidates with the same
-   coalition read 1, very different ones read near 0. Each announcement moves everyone else
-   in the party by −ANNOUNCE_CROWD × closeness × the announcer's strength, on the log-odds
-   scale. Strength is the announcer's forecast share against the strongest in the party. */
-const ANNOUNCE_CROWD = 1.5, LANE_SIGMA = 0.6, NO_LANE = 0.35;
+   Mark anyone Yes (they announce) or No (they rule it out). Everyone else in their party shifts.
+   How much depends on two things:
+     closeness: from the lane map (config/model.json, stage2). The same coalition reads 1,
+                very different ones read near 0. No lane map entry reads 0.35.
+     stature:   0.6 × Government Ranking (highest office held) + 0.4 × forecast share against
+                the strongest in the party. A former VP reads near 1; someone never elected
+                gets only the name-recognition part.
+   A Yes moves each other candidate by −1.5 × closeness × the announcer's stature
+   × (1 − 0.7 × their own stature), on the log-odds scale, so a big name is hard to scare off.
+   A No moves them the other way at half that size. */
+const ANNOUNCE_CROWD = 1.5, RULEOUT_SHARE = 0.5, LANE_SIGMA = 0.6, NO_LANE = 0.35, STATURE_OFFICE = 0.6, SELF_GUARD = 0.7;
 function closeness(p, a, b){
   const L = window.PRIMARY_RULES && PRIMARY_RULES.parties[p] && PRIMARY_RULES.parties[p].lanes, x = L && L[a], y = L && L[b];
   if (!x || !y) return NO_LANE;
   const d2 = x.reduce((t, v, i) => t + (v - y[i]) ** 2, 0) / x.length;
   return Math.exp(-d2 / (2 * LANE_SIGMA * LANE_SIGMA));
 }
-function announceScenario(M, announced){
+function stature(c, top){
+  const st = MAZE.standing[c.name] || {};
+  return STATURE_OFFICE * Math.max(st.govCurrent || 0, st.govFormer || 0) + (1 - STATURE_OFFICE) * forecastShare(c, c.pct) / top;
+}
+function announceScenario(M, pick){
   const out = {}, logit = q => Math.log(q / (1 - q)), inv = x => 1 / (1 + Math.exp(-x));
   ["D", "R"].forEach(p => {
-    const list = M[p], top = Math.max(...list.map(c => forecastShare(c, c.pct)));
+    const list = M[p], top = Math.max(...list.map(c => forecastShare(c, c.pct))), S = {};
+    list.forEach(c => S[c.name] = stature(c, top));
     list.forEach(c => {
-      if (announced.has(c.name) || c.status === "declared") { out[c.name] = 1; return; }
+      const mine = pick.get(c.name);
+      if (mine === "yes" || c.status === "declared") { out[c.name] = 1; return; }
+      if (mine === "no") { out[c.name] = 0; return; }
       let x = logit(Math.min(0.999, Math.max(0.001, c.launch)));
-      list.forEach(a => { if (a !== c && announced.has(a.name)) x -= ANNOUNCE_CROWD * closeness(p, a.name, c.name) * forecastShare(a, a.pct) / top; });
+      list.forEach(a => {
+        const v = pick.get(a.name); if (a === c || !v) return;
+        const k = ANNOUNCE_CROWD * closeness(p, a.name, c.name) * S[a.name] * (1 - SELF_GUARD * S[c.name]);
+        x += v === "yes" ? -k : k * RULEOUT_SHARE;
+      });
       out[c.name] = inv(x);
     });
   });
   return out;
 }
-/* Yes and no bars with photos, like The 29th Vote. opts: { top, scenarios } */
+/* Yes and no bars with photos, like The 29th Vote. opts: { top } */
 const YES = "#008000", NO = "#d90429";
 function renderYesNo(sel, M, opts = {}){
   const host = document.querySelector(sel); if (!host) return;
-  const st = { mode: "current", on: new Set() };
+  const st = { mode: "current", pick: new Map() };
   const short = n => n.length > 18 ? n[0] + ". " + n.split(" ").slice(1).join(" ") : n;
   const draw = () => {
-    const sc = st.mode === "sim" ? announceScenario(M, st.on) : null;
+    const sim = st.mode === "sim", sc = sim ? announceScenario(M, st.pick) : null;
     const val = c => sc ? simulateDeclare(c.name, sc[c.name]).odds * 100 : c.odds;
     const col = p => {
-      const list = [...M[p]].sort((a, b) => val(b) - val(a)).slice(0, opts.top || 99);
+      const list = [...M[p]].sort((a, b) => c0(b) - c0(a)).slice(0, opts.top || 99);
+      function c0(c){ return sim ? c.odds : val(c); }   // keep the order steady while you click
       return `<div class="yn-col"><h3 class="yn-h ${p}">${PARTY_NAME[p] === "Democratic" ? "Democrats" : "Republicans"}</h3>${list.map(c => {
-        const v = val(c), d = v - c.odds, ann = st.on.has(c.name), src = photoSrc(c.id);
-        return `<div class="yn-row ${ann ? "ann" : ""}">
-          <a class="yn-who" href="${profileHref(c)}"><span class="yn-ph">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</span><span class="yn-n" title="${c.name}">${short(c.name)}${ann ? `<em>Announces</em>` : ""}</span></a>
+        const v = val(c), d = v - c.odds, mine = st.pick.get(c.name), src = photoSrc(c.id);
+        const active = v >= 99.95 || c.status === "declared", out = sim && mine === "no";
+        return `<div class="yn-row ${active ? "ann" : ""} ${out ? "out" : ""}">
+          <div class="yn-who"><a class="yn-ph" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
+            <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}
+            ${sim && c.status !== "declared" ? `<span class="yn-yn" role="group" aria-label="Does ${c.name} run?"><button type="button" data-n="${c.name}" data-v="yes" class="${mine === "yes" ? "on y" : ""}" aria-pressed="${mine === "yes"}">Yes</button><button type="button" data-n="${c.name}" data-v="no" class="${mine === "no" ? "on n" : ""}" aria-pressed="${mine === "no"}">No</button></span>` : ""}</span></div>
           <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
             <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 18 ? v.toFixed(1) + "% Yes" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 18 ? (100 - v).toFixed(1) + "% No" : ""}</span></i>
           </div>
-          <span class="yn-d ${sc && !ann ? (d > 0.05 ? "up" : d < -0.05 ? "down" : "") : ""}">${sc && !ann && Math.abs(d) >= 0.05 ? (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) : ""}</span>
+          <span class="yn-d ${sim && !mine ? (d > 0.05 ? "up" : d < -0.05 ? "down" : "") : ""}">${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) : ""}</span>
         </div>`; }).join("")}</div>`;
     };
-    const chips = st.mode === "sim" ? `<div class="yn-pick"><span class="lbl">Who announces?</span>${[...M.all].filter(c => c.status !== "declared").sort((a, b) => b.odds - a.odds).map(c => `<button type="button" class="yn-chip ${st.on.has(c.name) ? "on" : ""}" data-n="${c.name}" aria-pressed="${st.on.has(c.name)}"><span class="yn-ph sm">${photoSrc(c.id) ? `<img src="${photoSrc(c.id)}" alt="">` : `<b>${c.mono}</b>`}</span>${short(c.name)}</button>`).join("")}</div>
-      <p class="note yn-explain">${st.on.size ? `With ${[...st.on].join(" and ")} in the race, everyone else's chance shifts. Those closest to ${st.on.size > 1 ? "them" : "that candidate"} in the party lose the most.` : "Pick one or more candidates. They move to 100%, and everyone else in their party shifts."} The change is next to each bar.</p>` : "";
-    host.innerHTML = `${opts.scenarios === false ? "" : `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${st.mode === "current" ? "on" : ""}" role="tab" aria-selected="${st.mode === "current"}">Current Scenario</button><button type="button" data-m="sim" class="${st.mode === "sim" ? "on" : ""}" role="tab" aria-selected="${st.mode === "sim"}">Simulated Announcements</button></div>`}
-      ${chips}
+    const yes = [...st.pick].filter(x => x[1] === "yes").map(x => x[0]), no = [...st.pick].filter(x => x[1] === "no").map(x => x[0]);
+    const words = a => a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+    host.innerHTML = `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${!sim ? "on" : ""}" role="tab" aria-selected="${!sim}">Current Scenario</button><button type="button" data-m="sim" class="${sim ? "on" : ""}" role="tab" aria-selected="${sim}">Simulated Announcements</button></div>
+      ${sim ? `<p class="note yn-explain">${st.pick.size ? [yes.length ? `${words(yes)} ${yes.length > 1 ? "announce" : "announces"}.` : "", no.length ? `${words(no)} ${no.length > 1 ? "rule" : "rules"} it out.` : ""].join(" ") + " Everyone else in the party shifts, most of all those with the same coalition. Big names barely move, and someone who has never held office moves others less." : "Mark anyone Yes or No next to their name. Everyone else in their party shifts, and the change shows next to each bar."}${st.pick.size ? ` <button type="button" class="yn-reset">Clear</button>` : ""}</p>` : ""}
       <div class="yn-cols">${col("D")}${col("R")}</div>
       <div class="yn-key"><span><i style="background:${YES}"></i>Yes: declares a candidacy</span><span><i style="background:${NO}"></i>No: doesn't run</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
   };
   host.addEventListener("click", e => {
     const t = e.target.closest(".yn-tabs button"); if (t) { st.mode = t.dataset.m; draw(); return; }
-    const ch = e.target.closest(".yn-chip"); if (ch) { const n = ch.dataset.n; st.on.has(n) ? st.on.delete(n) : st.on.add(n); draw(); }
+    if (e.target.closest(".yn-reset")) { st.pick.clear(); draw(); return; }
+    const b = e.target.closest(".yn-yn button"); if (b) { const n = b.dataset.n; st.pick.get(n) === b.dataset.v ? st.pick.delete(n) : st.pick.set(n, b.dataset.v); draw(); }
   });
   draw();
 }
