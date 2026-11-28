@@ -36,7 +36,10 @@ function phasePillHTML(c){
   const ph = phaseOf(c);
   return `<span class="pill-ph ${ph}">${PHASES[ph].label}</span>`;
 }
+// Out of the race (dropped out or ruled it out): shown in black and white
+const isOut = c => c.status === "dropped" || c.status === "ruled_out";
 function photoHTML(c, cls = ""){
+  if (isOut(c)) cls += " is-out";
   const src = photoSrc(c.id);
   return `<div class="ph-ring ${cls}">${src ? `<img src="${src}" alt="${c.name}" loading="lazy">` : `<span class="ini">${c.mono}</span>`}</div>`;
 }
@@ -555,7 +558,7 @@ function renderMazeTokens(sel, previewSel, M){
     </svg>
     ${toks.map(t => { const r = t.r, a = t.ang * Math.PI / 180;
       const x = (C + r * Math.cos(a)) / 440 * 100, y = (C + r * Math.sin(a)) / 440 * 100, src = photoSrc(t.c.id);
-      return `<button type="button" class="mz-tok ${t.c.party}" data-id="${t.c.id}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" aria-label="${t.c.name}, ${P1(t.c.odds)}">${src ? `<img src="${src}" alt="">` : `<span>${t.c.mono}</span>`}</button>`; }).join("")}
+      return `<button type="button" class="mz-tok ${t.c.party} ${isOut(t.c) ? "is-out" : ""}" data-id="${t.c.id}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" aria-label="${t.c.name}, ${P1(t.c.odds)}">${src ? `<img src="${src}" alt="">` : `<span>${t.c.mono}</span>`}</button>`; }).join("")}
   </div>`;
   const show = () => {
     host.querySelectorAll(".mz-tok").forEach(b => { const on = b.dataset.id === picked; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
@@ -653,7 +656,7 @@ function renderYesNo(sel, M, opts = {}){
       function c0(c){ return sim ? c.odds : val(c); }   // keep the order steady while you click
       return `<div class="yn-col"><h3 class="yn-h ${p}">${PARTY_NAME[p] === "Democratic" ? "Democrats" : "Republicans"}</h3>${list.map(c => {
         const v = val(c), d = v - c.odds, mine = st.pick.get(c.name), src = photoSrc(c.id);
-        const active = v >= 99.95 || c.status === "declared", out = sim && mine === "no";
+        const active = v >= 99.95 || c.status === "declared", out = (sim && mine === "no") || isOut(c);
         return `<div class="yn-row ${active ? "ann" : ""} ${out ? "out" : ""}">
           <div class="yn-who"><a class="yn-ph" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
             <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}
@@ -661,7 +664,7 @@ function renderYesNo(sel, M, opts = {}){
           <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
             <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 18 ? v.toFixed(1) + "% Yes" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 18 ? (100 - v).toFixed(1) + "% No" : ""}</span></i>
           </div>
-          <span class="yn-d ${sim && !mine ? (d > 0.05 ? "up" : d < -0.05 ? "down" : "") : ""}">${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) : ""}</span>
+          <span class="yn-d ${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "yes" : "no") : ""}">${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "Yes" : "No") + " +" + +Math.abs(d).toFixed(1) : ""}</span>
         </div>`; }).join("")}</div>`;
     };
     const yes = [...st.pick].filter(x => x[1] === "yes").map(x => x[0]), no = [...st.pick].filter(x => x[1] === "no").map(x => x[0]);

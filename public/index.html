@@ -90,7 +90,7 @@
       <h1>Unlock The Count</h1>
       <p class="sub">Keep track of the live probability on who runs for president in 2028. Who declares and can they become a viable contender to the nomination? Unlock the possibilities of election cycles like never before.</p>
       <div class="ctas"><a class="btn-gold" data-page="candidates/">See the odds</a><a class="btn-line" data-page="tools/#path">Build a primary map</a></div>
-      <div class="hx-trust"><span>Every weight published</span><span>Sources on every move</span><span id="hxUpd">Updated daily</span></div>
+      <div class="hx-trust"><span id="hxUpd">Updated daily</span></div>
     </div>
     <div class="hx-fan" id="hxFan" aria-label="Candidate cards"></div>
   </div>
@@ -106,24 +106,17 @@
 
 <section class="hx-sec">
   <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">Presidential Probability</span><h2>Who's running in 2028?</h2>
+    <div class="hx-head" data-reveal><span class="eyebrow">Presidential Probability</span><h2>The Field</h2>
       <p>The chance each person declares a candidacy for president. Switch to Simulated Announcements to see how one person's run changes everyone else's odds.</p></div>
     <div id="yesNo" data-reveal style="--rd:.15s"></div>
   </div>
 </section>
 
-<section class="hx-sec" style="padding-bottom:70px">
-  <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">The cards</span><h2>Every candidate, one card</h2>
-      <p>The odds, the trend, the simulations and a link to every input, the same layout for everyone.</p></div>
-  </div>
-  <div id="hxCards" data-reveal style="--rd:.15s"></div>
-</section>
 
 <section class="hx-sec">
   <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">The tools</span><h2>Built for the whole race</h2>
-      <p>From the first hint of a run to the last delegate. Every tool runs on the same open model.</p></div>
+    <div class="hx-head" data-reveal><span class="eyebrow">Tools</span><h2>The Toolkit</h2>
+      <p>From the first hint of a run to the last delegate, on one model.</p></div>
     <div class="hx-prods">
       <a class="hx-prod" data-page="candidates/" data-reveal><span class="tag">Candidates</span><h3>Presidential Probability</h3><div class="hx-viz"><div class="hx-mini" id="vizProb"></div></div><p>The chance each person declares, with every input, weight and source behind it.</p><span class="go">See the odds →</span></a>
       <a class="hx-prod" data-page="candidates/#market" data-reveal style="--rd:.1s"><span class="tag">Candidates</span><h3>Viability Market</h3><div class="hx-viz"><div class="hx-ladder"><span>Clear frontrunner</span><span class="on">Potential frontrunner</span><span>Top tier</span></div></div><p>Unlocking the path to the nomination. Forecast polling before they declare, then odds through the conventions.</p><span class="go">Open the market →</span></a>
@@ -137,18 +130,18 @@
 
 <section class="hx-sec">
   <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">Open math</span><h2>Nothing hidden</h2></div>
+    <div class="hx-head" data-reveal><h2>The Movement</h2></div>
     <div class="hx-open">
-      <div data-reveal><b>Every weight published</b><p>Each input and its weight sits next to the number it moves. Nothing is folded into a secret score.</p></div>
-      <div data-reveal style="--rd:.1s"><b>Simulations anyone can rerun</b><p>The 11,111 runs are seeded, so the same inputs always give the same count.</p></div>
-      <div data-reveal style="--rd:.2s"><b>A source on every move</b><p>When a number moves, the profile shows the day, the reason and the link.</p></div>
+      <div data-reveal><b>Weights</b><p>Each input carries a stated weight, listed next to the number it moves. The inputs stay separate and are never added into one score.</p></div>
+      <div data-reveal style="--rd:.1s"><b>Simulations</b><p>Every candidate runs through 11,111 seeded simulations, so the same inputs always return the same count.</p></div>
+      <div data-reveal style="--rd:.2s"><b>Tracking the source</b><p>When a number moves, the profile shows the day it moved, what moved it and a link to the report.</p></div>
     </div>
   </div>
 </section>
 
 <section class="hx-sec">
   <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">Roadmap</span><h2>From now to Election Day</h2></div>
+    <div class="hx-head" data-reveal><span class="eyebrow">Roadmap</span><h2>The Road to 2028</h2></div>
     <div data-reveal>
     <ol class="road-l">
       <li><span class="rd-when">November 2026</span><div><h3>Tracking begins <span class="live-pill">LIVE</span></h3><p>The first odds after the midterms, with 11,111 simulations behind each one.</p></div></li>
@@ -165,10 +158,14 @@
 </section>
 
 <section class="hx-cta">
-  <div class="wrap" data-reveal>
-    <h2>Start with the odds.</h2>
-    <p>Who runs, who can win, and what every state could change.</p>
-    <div class="ctas"><a class="btn-gold" data-page="candidates/">See Presidential Probability</a><a class="btn-line" data-page="tools/#path">Build a primary map</a></div>
+  <div class="wrap">
+    <h2 data-reveal>Explore</h2>
+    <div class="hx-links">
+      <a data-page="candidates/" data-reveal><span class="lbl">Candidates</span><b>Candidate Index</b><em>Presidential Probability for every candidate →</em></a>
+      <a data-page="tools/#path" data-reveal style="--rd:.08s"><span class="lbl">Tools</span><b>Primary Map</b><em>The early states through Super Tuesday →</em></a>
+      <a data-page="polls/" data-reveal style="--rd:.16s"><span class="lbl">Unlock The Data</span><b>Polling</b><em>National primary averages →</em></a>
+      <a data-page="matchups/#forecast" data-reveal style="--rd:.24s"><span class="lbl">Unlock The Data</span><b>General Election Map</b><em>The 2028 forecast, state by state →</em></a>
+    </div>
   </div>
 </section>
 </main>
@@ -3788,7 +3785,6 @@ loadMarket().then(M => {
   const now = new Date(), eday = new Date(2028, 10, 7);   // Tuesday, November 7, 2028
   $("#hxDays").textContent = Math.max(0, Math.ceil((eday - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)).toLocaleString("en-US");
   renderYesNo("#yesNo", M, { top: 6 });
-  renderCarousel("#hxCards", [...M.all].sort((a, b) => b.odds - a.odds), M, { label: "Candidate cards" });
   // Small live previews on the tool cards
   $("#vizProb").innerHTML = top.map(c => `<div><i style="width:${c.odds.toFixed(1)}%;background:#008000"></i><i style="width:${(100 - c.odds).toFixed(1)}%;background:#d90429"></i></div>`).join("");
   $("#vizPolls").innerHTML = ["D", "R"].map(p => { const c = [...M[p]].sort((a, b) => b.pct - a.pct)[0]; return `<div><i style="width:${Math.min(100, c.pct / 40 * 100).toFixed(1)}%;background:${candColor(c.name)}"></i></div>`; }).join("");
