@@ -55,7 +55,7 @@ const COLLECTION = [
   { id: "key-tools", name: "Tools", edition: "Models & Methods", icon: "grid", accent: "#6a2f5a", status: "beta", page: "tools/", line: "National",
     tag: "The Decision Maze, the Primary Path and the Authentication Key.",
     desc: "The Decision Maze measures the chance to enter, the Primary Path measures early state odds, and the Authentication Key measures debate impact.",
-    features: ["Every candidate inside the Decision Maze", "Rings, weights and the Statement Scale", "Early states, Super Tuesday and dropout transfers"] },
+    features: ["Every candidate inside the Decision Maze", "Rings, weights and the Statement Scale", "The Primary Path map, state by state and county by county"] },
   { id: "countdown", name: "Dates", edition: "The Calendar", icon: "clock", accent: "#7a5a1e", status: "beta", page: "dates/", line: "National",
     tag: "Every date that matters, counting down.",
     desc: "The countdown to the 2028 election and every filing deadline, debate and primary along the way.",

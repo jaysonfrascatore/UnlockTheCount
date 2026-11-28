@@ -247,39 +247,23 @@
 
       <article id="primaries">
         <h2>Primaries</h2>
-        <p>Once candidates declare, the Viability Market takes over. The Primary Path in Tools plays out the primaries 11,111 times. Each simulation goes through five steps.</p>
+        <p>The Primary Path in Tools (and the Primary Map in Matchups) covers the early states through Super Tuesday. It plays out the primaries 11,111 times. Each simulation goes through five steps.</p>
         <ol class="about-list">
-          <li><b>Who runs.</b> Declared candidates always run. Everyone else runs at their Presidential Probability. Anyone who doesn't run hands their supporters to the candidates closest to them.</li>
-          <li><b>Polling error.</b> Every candidate's real support can differ from the polls. The farther away the first vote, the bigger the gap. A year out, a candidate's real support could be less than half or more than double what the polls show today.</li>
-          <li><b>The early states.</b> They vote in date order. Each state has its own voters. A candidate gets a boost in their home state and a smaller one in their home region. A state's voters also lean toward candidates whose coalition matches theirs. The winner of each state gets about a 16% bounce. Anyone under 10% loses about 10% of their support.</li>
-          <li><b>Super Tuesday.</b> All of its states vote on the same day. Then the field shrinks.</li>
-          <li><b>The rest of the calendar.</b> The remaining states vote as one group. The candidate with the most delegates is the nominee.</li>
+          <li><b>Who runs.</b> Declared candidates always run. Everyone else runs at their Presidential Probability. Anyone you pick to win a state runs in every simulation.</li>
+          <li><b>Starting strength.</b> Each candidate starts at their Viability Market forecast share. Their real support can differ from it, and the farther away the first vote, the bigger the gap.</li>
+          <li><b>The early states.</b> They vote in date order. A candidate gets a boost in their home state and a smaller one in their home region. A state's voters also lean toward candidates whose coalition matches theirs. The winner of each state gets about a 15% bounce. Anyone under 10% loses about 10% of their support.</li>
+          <li><b>Super Tuesday.</b> All of its states vote on the same day.</li>
+          <li><b>The rest of the calendar.</b> The remaining delegates vote as one national contest. The candidate with the most delegates is the nominee.</li>
         </ol>
-        <h3>Factors</h3>
-        <p>Polling is the starting point. Six more factors move each candidate's strength. Each point lifts their support by about 13%.</p>
-        <div class="tbl-wrap"><table class="maze-tbl about-tbl">
-          <thead><tr><th>Factor</th><th class="n">Weight</th><th>How it's read</th></tr></thead>
-          <tbody>
-            <tr><td>Fundraising</td><td class="n">0.75</td><td>Not counted until the first reports are in</td></tr>
-            <tr><td>Public sentiment</td><td class="n">0.50</td><td>Their news over the last 30 days</td></tr>
-            <tr><td>Policy fit</td><td class="n">0.50</td><td>How close they are to the center of their party</td></tr>
-            <tr><td>Government Ranking</td><td class="n">0.50</td><td>The highest of their current and former office, on the Government Ranking ladder.</td></tr>
-            <tr><td>Favorability</td><td class="n">0.50</td><td>Not counted until favorability polls are in</td></tr>
-            <tr><td>Name recognition</td><td class="n">0.50</td><td>A national figure counts 1. A member of Congress counts 0.25.</td></tr>
-          </tbody>
-        </table></div>
-        <h3>Dropouts</h3>
-        <p>Candidates leave the race in the simulations the way they do in real life. After each early state, anyone under 8% twice in a row drops out 60% of the time. From the third contest on, anyone under 5% does the same. After Super Tuesday, anyone who won no state there and took under 20% drops out 80% of the time.</p>
-        <p>When someone drops out, their voters move. Sixty percent go to the candidates closest to them on the lane map. The other forty percent split by size, the way the field as a whole would. Voters only move in states that haven't voted yet.</p>
         <p>The lane map is my estimate of where each candidate's coalition sits. For Democrats, it covers progressive voters, Black voters, Latino voters, working class voters and the party establishment. For Republicans, it covers the MAGA base, evangelical voters, the establishment and libertarian voters. Each candidate gets a score from −1 to +1 on each one.</p>
-        <p>The dropout panel shows three things for any candidate you pick. It shows where their voters would go, who they would most likely endorse, and how the race changes if they left today. The endorsement odds include a 35% chance they don't endorse anyone right away.</p>
-        <h3>Map</h3>
-        <p>Each state on the Primary Path map is colored by the candidate most likely to win it. A darker color means a safer lead. The gold numbered circles show the early states in voting order. The small labels mark Super Tuesday states. Gray states vote later. Clicking a state shows every candidate's chance there.</p>
-        <p>The bars have two views. "Chance to win" counts simulations where a candidate didn't run as losses, so each state adds up to 100%. "If they run" only counts the simulations where they entered the race.</p>
+        <h3>Delegates</h3>
+        <p>Democrats split delegates proportionally, and a candidate needs 15% to win any. Republican contests before March 15 must also be proportional under RNC rules, but a state can set a threshold up to 20% and give every delegate to a candidate over 50%. The tool models every Republican contest that way. Delegate counts are from 2024. The 2028 numbers and rules are set in 2027, so all of them are subject to change.</p>
+        <h3>Predictions</h3>
+        <p>In Predictions, you call the states yourself. Pick a candidate and click a state to give it to them. With no candidate picked, a click zooms into the state, where you can set each candidate's vote share and see how the delegates split and the margin. States you leave gold are tossups, and the simulations decide them.</p>
+        <p>Advanced: County Predictions does the same county by county for the early states. The statewide winner is whoever carries the most people, using Census population for each county. Win Every County fills a whole state, or every early state, in one click.</p>
+        <p>Every change reruns the 11,111 simulations. The nomination bars show the new chances next to the forecast before your picks. Clicking a state also shows each candidate's chance to win it and how often the winner of that state went on to be the nominee. You can save your map as an image.</p>
         <h3>Calendar</h3>
-        <p>The Democratic order was approved in August 2026. South Carolina votes January 22, 2028, and Nevada votes February 1. New Hampshire, New Mexico, Michigan and Virginia follow in February, but their exact dates aren't set. The site uses placeholder dates for them, and every placeholder is marked with a star. The Republican calendar isn't set yet. The site uses the expected order of Iowa, New Hampshire, Nevada and South Carolina. Super Tuesday is March 7, 2028. Its states are based on 2024 state laws.</p>
-        <h3>Attention</h3>
-        <p>The Attention Index tells you how much to watch each candidate. It mixes three things. Their chance of being the nominee counts 40%. Their chance of getting past Super Tuesday counts 40%. Their chance of winning at least one early state counts 20%. That total is multiplied by their chance of running. Each party's Attention Index adds up to 100.</p>
+        <p>The Democratic order was approved in August 2026. South Carolina votes January 22, 2028, and Nevada votes February 1. New Hampshire, New Mexico, Michigan and Virginia follow in February, but their exact dates aren't set. The tool uses placeholder dates for them and marks them "not final." The Republican calendar isn't set yet. The tool uses the expected order of Iowa, New Hampshire, Nevada and South Carolina. Super Tuesday is March 7, 2028. Its states are based on 2024 state laws.</p>
       </article>
 
       <article id="forecast">
@@ -393,7 +377,6 @@
           <li>The lane map, and how each state's primary voters line up.</li>
           <li>Delegate counts for each state, which are based on 2024.</li>
           <li>Placeholder dates for New Hampshire, New Mexico, Michigan, Virginia and the whole Republican calendar.</li>
-          <li>The dropout rules and the 60 and 40 split for where voters go.</li>
           <li>The points and confidence weights for each general election factor.</li>
           <li>Past state results and the midterm history table, which are rounded.</li>
           <li>The party starting points in the Trackers.</li>
