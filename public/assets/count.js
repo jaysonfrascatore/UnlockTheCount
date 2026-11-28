@@ -575,3 +575,64 @@ function renderPollTile(sel, M){
     ${[...M[p]].sort((a, b) => b.pct - a.pct).slice(0, 3).map(c => `<div class="pt-bar"><span>${c.name}</span><span class="pt-track"><i style="width:${Math.min(100, c.pct / 40 * 100).toFixed(1)}%;background:${colorOf(c)}"></i></span><b class="num">${pct(c.pct, c.rounded)}</b></div>`).join("")}</div>`;
   host.innerHTML = side("D") + side("R");
 }
+
+/* ---------- Scenarios: Current Scenario and Simulated Announcements ----------
+   When someone announces, the people closest to them in the party are less likely to run.
+   Closeness comes from the lane map (config/model.json, stage2): two candidates with the same
+   coalition read 1, very different ones read near 0. Each announcement moves everyone else
+   in the party by −ANNOUNCE_CROWD × closeness × the announcer's strength, on the log-odds
+   scale. Strength is the announcer's forecast share against the strongest in the party. */
+const ANNOUNCE_CROWD = 1.5, LANE_SIGMA = 0.6, NO_LANE = 0.35;
+function closeness(p, a, b){
+  const L = window.PRIMARY_RULES && PRIMARY_RULES.parties[p] && PRIMARY_RULES.parties[p].lanes, x = L && L[a], y = L && L[b];
+  if (!x || !y) return NO_LANE;
+  const d2 = x.reduce((t, v, i) => t + (v - y[i]) ** 2, 0) / x.length;
+  return Math.exp(-d2 / (2 * LANE_SIGMA * LANE_SIGMA));
+}
+function announceScenario(M, announced){
+  const out = {}, logit = q => Math.log(q / (1 - q)), inv = x => 1 / (1 + Math.exp(-x));
+  ["D", "R"].forEach(p => {
+    const list = M[p], top = Math.max(...list.map(c => forecastShare(c, c.pct)));
+    list.forEach(c => {
+      if (announced.has(c.name) || c.status === "declared") { out[c.name] = 1; return; }
+      let x = logit(Math.min(0.999, Math.max(0.001, c.launch)));
+      list.forEach(a => { if (a !== c && announced.has(a.name)) x -= ANNOUNCE_CROWD * closeness(p, a.name, c.name) * forecastShare(a, a.pct) / top; });
+      out[c.name] = inv(x);
+    });
+  });
+  return out;
+}
+/* Yes and no bars with photos, like The 29th Vote. opts: { top, scenarios } */
+const YES = "#008000", NO = "#d90429";
+function renderYesNo(sel, M, opts = {}){
+  const host = document.querySelector(sel); if (!host) return;
+  const st = { mode: "current", on: new Set() };
+  const short = n => n.length > 18 ? n[0] + ". " + n.split(" ").slice(1).join(" ") : n;
+  const draw = () => {
+    const sc = st.mode === "sim" ? announceScenario(M, st.on) : null;
+    const val = c => sc ? simulateDeclare(c.name, sc[c.name]).odds * 100 : c.odds;
+    const col = p => {
+      const list = [...M[p]].sort((a, b) => val(b) - val(a)).slice(0, opts.top || 99);
+      return `<div class="yn-col"><h3 class="yn-h ${p}">${PARTY_NAME[p] === "Democratic" ? "Democrats" : "Republicans"}</h3>${list.map(c => {
+        const v = val(c), d = v - c.odds, ann = st.on.has(c.name), src = photoSrc(c.id);
+        return `<div class="yn-row ${ann ? "ann" : ""}">
+          <a class="yn-who" href="${profileHref(c)}"><span class="yn-ph">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</span><span class="yn-n" title="${c.name}">${short(c.name)}${ann ? `<em>Announces</em>` : ""}</span></a>
+          <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
+            <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 18 ? v.toFixed(1) + "% Yes" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 18 ? (100 - v).toFixed(1) + "% No" : ""}</span></i>
+          </div>
+          <span class="yn-d ${sc && !ann ? (d > 0.05 ? "up" : d < -0.05 ? "down" : "") : ""}">${sc && !ann && Math.abs(d) >= 0.05 ? (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) : ""}</span>
+        </div>`; }).join("")}</div>`;
+    };
+    const chips = st.mode === "sim" ? `<div class="yn-pick"><span class="lbl">Who announces?</span>${[...M.all].filter(c => c.status !== "declared").sort((a, b) => b.odds - a.odds).map(c => `<button type="button" class="yn-chip ${st.on.has(c.name) ? "on" : ""}" data-n="${c.name}" aria-pressed="${st.on.has(c.name)}"><span class="yn-ph sm">${photoSrc(c.id) ? `<img src="${photoSrc(c.id)}" alt="">` : `<b>${c.mono}</b>`}</span>${short(c.name)}</button>`).join("")}</div>
+      <p class="note yn-explain">${st.on.size ? `With ${[...st.on].join(" and ")} in the race, everyone else's chance shifts. Those closest to ${st.on.size > 1 ? "them" : "that candidate"} in the party lose the most.` : "Pick one or more candidates. They move to 100%, and everyone else in their party shifts."} The change is next to each bar.</p>` : "";
+    host.innerHTML = `${opts.scenarios === false ? "" : `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${st.mode === "current" ? "on" : ""}" role="tab" aria-selected="${st.mode === "current"}">Current Scenario</button><button type="button" data-m="sim" class="${st.mode === "sim" ? "on" : ""}" role="tab" aria-selected="${st.mode === "sim"}">Simulated Announcements</button></div>`}
+      ${chips}
+      <div class="yn-cols">${col("D")}${col("R")}</div>
+      <div class="yn-key"><span><i style="background:${YES}"></i>Yes: declares a candidacy</span><span><i style="background:${NO}"></i>No: doesn't run</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
+  };
+  host.addEventListener("click", e => {
+    const t = e.target.closest(".yn-tabs button"); if (t) { st.mode = t.dataset.m; draw(); return; }
+    const ch = e.target.closest(".yn-chip"); if (ch) { const n = ch.dataset.n; st.on.has(n) ? st.on.delete(n) : st.on.add(n); draw(); }
+  });
+  draw();
+}

@@ -197,6 +197,13 @@
         <p>These odds reflect the site's stated weights. They are not observed base rates. Nobody has measured how often a person in each situation goes on to run, so the weights are my judgment, written down before the data they score.</p>
       </article>
 
+      <article id="scenarios">
+        <h2>Scenarios</h2>
+        <p>Current Scenario shows each candidate's Presidential Probability today, as a yes and no bar: green for the share of simulations where they declare, red for the rest.</p>
+        <p>Simulated Announcements asks what happens when someone gets in. Pick one or more candidates and they move to 100%. Everyone else in their party shifts, because a crowded lane makes running less likely. The candidates closest to the announcer lose the most.</p>
+        <p>Closeness comes from the lane map in the Primary Path. Two candidates with the same coalition read 1, and very different ones read close to 0. Each announcement moves every other candidate in the party by 1.5 × closeness × the announcer's strength, on the log-odds scale. Strength is the announcer's Viability Market forecast share against the strongest candidate in the party. Candidates with no lane map entry read 0.35. These weights are my judgment, like the rest of the model.</p>
+      </article>
+
       <article id="cards">
         <h2>Cards</h2>
         <p>Every candidate card uses the same template. On a computer the page shows five cards, with the two on each side fading out. On a phone it shows three.</p>
