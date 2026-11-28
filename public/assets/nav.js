@@ -80,7 +80,7 @@ window.setTheme = function (t, quiet) {
   h.classList.toggle("dark", t === "dark");          // page styles still key off html.dark
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
-  try { localStorage.setItem("ktr-theme", t); } catch (e) {}
+  try { if (!quiet) sessionStorage.setItem("ktr-theme-pick", t); } catch (e) {}
   document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   // In the all-in-one file, tell the other pages so they switch too
   if (!quiet && window.parent !== window) try { window.parent.postMessage({ ktr: "theme", t }, "*"); } catch (e) {}

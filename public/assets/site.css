@@ -1848,3 +1848,21 @@ a.tracker:hover .tracker-art img{transform:scale(1.03)}
 .is-out img,.yn-row.out .yn-ph img{filter:grayscale(1)}
 .is-out{opacity:.85}
 .yn-d.yes{color:#2aa52a}.yn-d.no{color:#e0404f}
+
+/* The opening animation in day mode: the same vault and key in #e7ecef and #5a189a */
+:root[data-theme="light"] .intro{background:radial-gradient(70% 60% at 50% 45%,#f6f8f9 0%,#e7ecef 70%)}
+:root[data-theme="light"] .intro .word,:root[data-theme="light"] .intro .tag{color:#5a189a}
+:root[data-theme="light"] .intro .line{background:linear-gradient(90deg,transparent,#5a189a,transparent)}
+:root[data-theme="light"] .intro .skip{color:#3a3346;border-color:rgba(90,24,154,.35)}
+:root[data-theme="light"] .intro .skip:hover,:root[data-theme="light"] .intro .skip:focus-visible{border-color:#5a189a;color:#1b1424}
+:root[data-theme="light"] #vg stop:nth-child(1),:root[data-theme="light"] #ig stop:nth-child(1){stop-color:#c9a6ee}
+:root[data-theme="light"] #vg stop:nth-child(2),:root[data-theme="light"] #ig stop:nth-child(2){stop-color:#7b2cbf}
+:root[data-theme="light"] #vg stop:nth-child(3),:root[data-theme="light"] #ig stop:nth-child(3){stop-color:#3c096c}
+:root[data-theme="light"] #vface stop:nth-child(1){stop-color:#ffffff}
+:root[data-theme="light"] #vface stop:nth-child(2){stop-color:#dfe5ea}
+:root[data-theme="light"] .intro [fill="#14110c"]{fill:#f3f6f8}
+:root[data-theme="light"] .intro [fill="#0f0d09"]{fill:#e7ecef}
+:root[data-theme="light"] .intro [fill="#050403"]{fill:#2a0a4a}
+:root[data-theme="light"] .intro [stroke="#c9a24a"]{stroke:#5a189a}
+:root[data-theme="light"] .vault-door{filter:drop-shadow(0 30px 60px rgba(45,20,80,.28))}
+:root[data-theme="light"] .vault-light{background:radial-gradient(circle,#ffffff 0%,#efe3fb 30%,#c9a6ee 60%,rgba(201,166,238,0) 72%)}

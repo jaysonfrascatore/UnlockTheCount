@@ -32,8 +32,9 @@ PAGE = """<!doctype html>
 // Opened from a computer (no server), this page can't load the data: use the candidates page instead
 if (location.protocol === "file:") location.replace("{root}candidates/index.html#{hash}");
 (function () {{
-  let t = "dark";
-  try {{ t = localStorage.getItem("ktr-theme") || "dark"; }} catch (e) {{}}
+  let t = null;
+  try {{ t = sessionStorage.getItem("ktr-theme-pick"); }} catch (e) {{}}
+  if (t !== "light" && t !== "dark") {{ const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }}
   const h = document.documentElement; h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
 }})();
 </script>

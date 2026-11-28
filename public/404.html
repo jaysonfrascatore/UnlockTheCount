@@ -16,11 +16,14 @@
 <link rel="stylesheet" href="assets/site.css">
 <meta name="theme-color" content="#0b0a08">
 <script>
-/* Theme: dark by default; the sun/moon button switches it and the choice is saved.
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
    Add ?theme=light or ?theme=dark to the URL to preview. */
 (function () {
-  let t = "dark";
-  try { t = localStorage.getItem("ktr-theme") || "dark"; } catch (e) {}
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
   const q = new URLSearchParams(location.search).get("theme");
   if (q === "light" || q === "dark") t = q;
   const h = document.documentElement;

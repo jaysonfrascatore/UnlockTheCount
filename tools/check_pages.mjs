@@ -80,7 +80,7 @@ let fails = 0, checks = 0;
 for (const theme of want) {
   for (const [label, vp] of [["computer", { width: 1440, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
     const ctx = await b.newContext({ viewport: vp });
-    await ctx.addInitScript(t => { try { localStorage.setItem("ktr-theme", t); sessionStorage.setItem("ktr-intro-seen", "1"); } catch (e) {} }, theme);
+    await ctx.addInitScript(t => { try { sessionStorage.setItem("ktr-theme-pick", t); sessionStorage.setItem("ktr-intro-seen", "1"); } catch (e) {} }, theme);
     const p = await ctx.newPage();
     const errs = []; p.on("pageerror", e => errs.push(e.message));
     for (const u of PAGES) {
