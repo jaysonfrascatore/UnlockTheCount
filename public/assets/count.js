@@ -9,7 +9,9 @@
    Profiles open at #c-<id>, Viability Markets at #m-<id>.
    ========================================================= */
 
-const TREND_DAYS = 60;                       // the trend lines show the last 60 days
+const TREND_DAYS = 60;
+// Shorter names where space is tight
+const dispName = n => ({ "Alexandria Ocasio-Cortez": "AOC" })[n] || n;                       // the trend lines show the last 60 days
 const NUM = n => n.toLocaleString("en-US");
 const P1 = v => v.toFixed(1) + "%";
 const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -647,7 +649,7 @@ const YES = "#008000", NO = "#d90429";
 function renderYesNo(sel, M, opts = {}){
   const host = document.querySelector(sel); if (!host) return;
   const st = { mode: "current", pick: new Map() };
-  const short = n => n.length > 18 ? n[0] + ". " + n.split(" ").slice(1).join(" ") : n;
+  const short = dispName;
   const draw = () => {
     const sim = st.mode === "sim", sc = sim ? announceScenario(M, st.pick) : null;
     const val = c => sc ? simulateDeclare(c.name, sc[c.name]).odds * 100 : c.odds;
@@ -662,7 +664,7 @@ function renderYesNo(sel, M, opts = {}){
             <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}
             ${sim && c.status !== "declared" ? `<span class="yn-yn" role="group" aria-label="Does ${c.name} run?"><button type="button" data-n="${c.name}" data-v="yes" class="${mine === "yes" ? "on y" : ""}" aria-pressed="${mine === "yes"}">Yes</button><button type="button" data-n="${c.name}" data-v="no" class="${mine === "no" ? "on n" : ""}" aria-pressed="${mine === "no"}">No</button></span>` : ""}</span></div>
           <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
-            <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 18 ? v.toFixed(1) + "% Yes" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 18 ? (100 - v).toFixed(1) + "% No" : ""}</span></i>
+            <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 14 ? v.toFixed(1) + "%<small> Yes</small>" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 14 ? (100 - v).toFixed(1) + "%<small> No</small>" : ""}</span></i>
           </div>
           <span class="yn-d ${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "yes" : "no") : ""}">${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "Yes" : "No") + " +" + +Math.abs(d).toFixed(1) : ""}</span>
         </div>`; }).join("")}</div>`;

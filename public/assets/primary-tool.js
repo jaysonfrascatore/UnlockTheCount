@@ -26,7 +26,7 @@
   const NUMF = n => n.toLocaleString("en-US");
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const dshort = d => { const x = new Date(d + "T12:00:00Z"); return MON[x.getUTCMonth()] + " " + x.getUTCDate(); };
-  const short = n => n.length > 16 ? n.split(" ").slice(-1)[0] : n;
+  const short = n => { n = dispName(n); return n.length > 16 ? n.split(" ").slice(-1)[0] : n; };
 
   function calendarOf(p){
     const cp = RULES.parties[p];
@@ -213,7 +213,8 @@
         // state outlines on top of the counties
         g += cal.filter(s => CO.states[s.state]).map(s => `<path d="${US_MAP.paths[s.state]}" class="pt-line"/>`).join("");
       }
-      const labels = cal.map(s => { const b = bboxOf(s.state); return b && !S.zoom ? `<text class="pt-ab" x="${b.x + b.w / 2}" y="${b.y + b.h / 2 + 4}">${s.state}</text>` : ""; }).join("");
+      const k = +vb().split(" ")[2] / Math.max(280, $h("#ptMap").clientWidth || W) * 1.1;   // about 12px on screen at any zoom or width
+      const labels = cal.map(s => { const b = bboxOf(s.state); return b ? `<text class="pt-ab" x="${b.x + b.w / 2}" y="${(b.y + b.h / 2 + 4 * k).toFixed(1)}" style="font-size:${(11 * k).toFixed(2)}px;stroke-width:${(2.6 * k).toFixed(2)}px">${s.state}</text>` : ""; }).join("");
       $h("#ptMap").innerHTML = `<svg viewBox="${vb()}" role="img" aria-label="${p === "D" ? "Democratic" : "Republican"} primary map, early states through Super Tuesday">${g}${labels}</svg>`;
       $h("#ptMapTitle").textContent = S.zoom ? NAMES[S.zoom] : (p === "D" ? "Democratic Primary" : "Republican Primary") + " · early states through Super Tuesday";
       $h("#ptOut").hidden = !S.zoom;
@@ -245,11 +246,11 @@
     function legend(){
       const p = S.party, list = listOf(p);
       const leaders = S.view === "forecast" ? [...new Set(calStates().map(st => (winnerShown(st.state) || {}).c).filter(Boolean))] : [];
-      $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${c.name} leads</span>`).join("") + `<span>Deeper color: a likelier win</span>`
+      $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${dispName(c.name)} leads</span>`).join("") + `<span>Deeper color: a likelier win</span>`
         : `<span><i style="background:${TOSS}"></i>Tossup (left to the simulations)</span>`) + `<span><i class="off"></i>Votes later</span>`;
       $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${S.county ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state.`;
       $h("#ptBrushes").innerHTML = list.map(c => { const src = photoSrc(c.id);
-          return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${c.name}</span><i></i></button>`; }).join("")
+          return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${dispName(c.name)}</span><i></i></button>`; }).join("")
         + `<button type="button" class="pt-brush ${S.brush === "toss" ? "on" : ""}" data-b="toss" style="--c:${TOSS}"><span class="yn-ph sm toss"></span><span class="pt-bn">Tossup</span><i></i></button>`;
       const all = $h("#ptAll"); all.disabled = !S.brush; all.textContent = S.county ? (S.zoom ? `Win Every County in ${NAMES[S.zoom]}` : "Win Every County") : "Win Every State";
     }
@@ -269,12 +270,12 @@
           <div><div class="lbl">Chance to win ${NAMES[S.zoom]}, and what it does</div>
             <div class="tbl-wrap"><table class="tbl-in pt-if"><thead><tr><th>Candidate</th><th class="n">Wins ${S.zoom}</th><th class="n">Nomination</th><th class="n">If they win ${S.zoom}</th></tr></thead><tbody>
             ${order.filter(i => bs.win[i] > 0.001 || s.win[i] > 0.001).slice(0, 8).map(i => { const c = list[i], ifw = bs.ifWin[i];
-              return `<tr><td><i class="dot" style="background:${colorOf(c)}"></i>${c.name}</td><td class="n">${P0(s.win[i])}</td><td class="n">${P0(sim.nominee[i])}</td><td class="n ${ifw != null && ifw > base.nominee[i] ? "up" : ""}">${ifw == null ? "—" : P0(ifw)}</td></tr>`; }).join("")}
+              return `<tr><td><i class="dot" style="background:${colorOf(c)}"></i>${dispName(c.name)}</td><td class="n">${P0(s.win[i])}</td><td class="n">${P0(sim.nominee[i])}</td><td class="n ${ifw != null && ifw > base.nominee[i] ? "up" : ""}">${ifw == null ? "—" : P0(ifw)}</td></tr>`; }).join("")}
             </tbody></table></div>
             <p class="note">"If they win" comes from the ${NUMF(base.n)} forecast simulations: of the runs where that candidate won ${NAMES[S.zoom]}, the share where they became the nominee.</p></div>
           ${S.view === "predict" ? `<div class="pt-sliders"><div class="lbl">${S.county ? "Your counties" : "Your vote shares"}</div>
             ${S.county ? countySummary(cw) : `<p class="note">Set each candidate's share. The leader wins the state, and delegates split by the rules above.</p>
-            ${listOf(p).slice(0, 8).map(c => `<label class="pt-sl"><span><i class="dot" style="background:${colorOf(c)}"></i>${c.name}</span><input type="range" min="0" max="80" step="1" value="${Math.round((shares[c.name] || 0) * 100)}" data-n="${c.name}" aria-label="${c.name} vote share in ${NAMES[S.zoom]}"><b>${Math.round((shares[c.name] || 0) * 100)}%</b></label>`).join("")}
+            ${listOf(p).slice(0, 8).map(c => `<label class="pt-sl"><span><i class="dot" style="background:${colorOf(c)}"></i>${dispName(c.name)}</span><input type="range" min="0" max="80" step="1" value="${Math.round((shares[c.name] || 0) * 100)}" data-n="${c.name}" aria-label="${c.name} vote share in ${NAMES[S.zoom]}"><b>${Math.round((shares[c.name] || 0) * 100)}%</b></label>`).join("")}
             <div id="ptSplit">${splitText()}</div>
             <button type="button" class="pt-link" id="ptReset">Clear ${NAMES[S.zoom]}</button>`}</div>` : ""}
         </div>`;
@@ -326,11 +327,11 @@
       const all = sim.states.reduce((t, s) => t + s.delegates, 0), ord = list.map((c, i) => i).filter(i => won[i] >= 0.5).sort((a, b) => won[b] - won[a]);
       $h("#ptDelNote").textContent = S.view === "predict" ? `${NUMF(counted)} of ${NUMF(all)} delegates called on your map` : `Average of ${NUMF(base.n)} simulations · ${NUMF(all)} delegates through Super Tuesday`;
       $h("#ptDel").innerHTML = `<div class="pt-stack">${ord.map(i => `<i style="width:${(won[i] / all * 100).toFixed(2)}%;background:${colorOf(list[i])}" title="${list[i].name}: ${Math.round(won[i])}"></i>`).join("")}</div>
-        <div class="pt-dels">${ord.slice(0, 8).map(i => `<span><i class="dot" style="background:${colorOf(list[i])}"></i>${list[i].name} <b>${NUMF(Math.round(won[i]))}</b></span>`).join("") || `<span class="note">No states called yet.</span>`}</div>`;
+        <div class="pt-dels">${ord.slice(0, 8).map(i => `<span data-n="${list[i].name}"><i class="dot" style="background:${colorOf(list[i])}"></i>${dispName(list[i].name)} <b>${NUMF(Math.round(won[i]))}</b></span>`).join("") || `<span class="note">No states called yet.</span>`}</div>`;
       $h("#ptSims").textContent = `${NUMF(sim.n)} simulations`;
       const ordN = list.map((c, i) => i).sort((a, b) => sim.nominee[b] - sim.nominee[a]).slice(0, 8), max = Math.max(...sim.nominee, ...base.nominee, 0.01);
       $h("#ptNom").innerHTML = `<div class="pt-nbars">${ordN.map(i => { const v = sim.nominee[i], b0 = base.nominee[i], d = v - b0;
-        return `<div class="pt-nb"><span class="pt-nn">${list[i].name}</span><span class="pt-nt"><i class="ghost" style="width:${(b0 / max * 100).toFixed(1)}%"></i><i style="width:${(v / max * 100).toFixed(1)}%;background:${colorOf(list[i])}"></i></span><b class="num">${P1(v)}</b>${S.view === "predict" ? `<em class="${d > 0.0005 ? "up" : d < -0.0005 ? "down" : ""}">${Math.abs(d) < 0.0005 ? "—" : (d > 0 ? "+" : "−") + (Math.abs(d) * 100).toFixed(1)}</em>` : ""}</div>`; }).join("")}</div>
+        return `<div class="pt-nb"><span class="pt-nn">${dispName(list[i].name)}</span><span class="pt-nt"><i class="ghost" style="width:${(b0 / max * 100).toFixed(1)}%"></i><i style="width:${(v / max * 100).toFixed(1)}%;background:${colorOf(list[i])}"></i></span><b class="num">${P1(v)}</b>${S.view === "predict" ? `<em class="${d > 0.0005 ? "up" : d < -0.0005 ? "down" : ""}">${Math.abs(d) < 0.0005 ? "—" : (d > 0 ? "+" : "−") + (Math.abs(d) * 100).toFixed(1)}</em>` : ""}</div>`; }).join("")}</div>
         <p class="note">Chance to win the nomination across ${NUMF(sim.n)} simulations: early states and Super Tuesday one by one, then the rest of the calendar as one national contest.${S.view === "predict" ? " The faint bar is the forecast before your picks." : ""} Each run also decides who runs, from Presidential Probability.</p>`;
     }
 
@@ -392,7 +393,7 @@
         : { bg: "#0b0a08", panel: "#14120e", ink: "#f3eee3", soft: "#a39a88", off: "#2b2822", line: "rgba(214,178,94,.24)", accent: "#c9a24a" };
       const css = `.pt-off{fill:${T.off};stroke:${T.bg};stroke-width:.6}.pt-st,.pt-cty path{stroke:${T.bg};stroke-width:.6}.pt-line{fill:none;stroke:${T.bg};stroke-width:1.6}.pt-ab{font:800 13px Helvetica,Arial,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3}`;
       svg.querySelectorAll(".pt-st.has-cty").forEach(n => n.style.fill = "transparent");
-      const rows = [...$h("#ptDel").querySelectorAll(".pt-dels span")].slice(0, 6).map(sp => { const b = sp.querySelector("b"); const nm = sp.textContent.replace(b ? b.textContent : "", "").trim(); return { nm, d: b ? b.textContent : "", c: list.find(x => x.name === nm) }; });
+      const rows = [...$h("#ptDel").querySelectorAll(".pt-dels span[data-n]")].slice(0, 6).map(sp => { const b = sp.querySelector("b"); const c = list.find(x => x.name === sp.dataset.n); return { nm: c ? c.name : sp.dataset.n, d: b ? b.textContent : "", c }; });
       const esc = v => String(v).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
       const F = "Helvetica Neue, Helvetica, Arial, sans-serif", SERIF = "Georgia, 'Times New Roman', serif";
       const Wd = 1200, vbx = svg.viewBox.baseVal, Hm = Math.round((Wd - 120) * vbx.height / vbx.width);

@@ -124,97 +124,38 @@ html.dark .m-bar span{color:#0b0a08}
 
 <header class="nav" data-nav data-root="../" data-active="polls"></header>
 
-<section class="p-hero">
-  <div class="wrap p-hero-grid">
-    <div data-head>
-      <div class="eyebrow">2028 Presidential Race</div>
-      <h1>Polls</h1>
-      <p>Every national 2028 primary and general election poll since AtlasIntel's survey that closed Nov. 1, 2026, weighted by pollster grade. Each new poll updates the averages and the trend lines.</p>
-    </div>
-    <aside class="latest" id="latest"></aside>
-  </div>
-</section>
-
-<section class="block">
+<main>
+<section class="u-hero" style="padding-bottom:20px">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <div class="eyebrow">Polling average</div>
-        <h2>Where the races stand</h2>
-        <p id="avgNote">—</p>
-      </div>
-    </div>
-    <div class="races" id="races"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <div class="eyebrow">Hypothetical general election</div>
-        <h2>2028 matchups</h2>
-        <p>Head-to-head polls for possible November 2028 pairings. Striped space is undecided or other.</p>
-      </div>
-    </div>
-    <div class="gen" id="gen"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <div class="eyebrow">Trend</div>
-        <h2>Who's gaining</h2>
-        <p>Each line is a candidate's average over time.</p>
-      </div>
-      <div class="seg" id="trendTabs">
-        <button data-r="dem_primary" data-p="D" class="on">Democrats</button>
-        <button data-r="rep_primary" data-p="R">Republicans</button>
-      </div>
-    </div>
-    <div class="trend-wrap" id="trendWrap"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <div class="eyebrow">Poll log</div>
-        <h2>Every poll</h2>
-        <p>Newest first. Click a source to check the numbers.</p>
-      </div>
-    </div>
-    <div class="log-wrap">
-      <table class="log">
-        <thead><tr><th>Pollster</th><th>Grade</th><th>Field dates</th><th>Sample</th><th>MoE</th><th>Dem primary</th><th>GOP primary</th><th>General</th><th>Source</th></tr></thead>
-        <tbody id="logBody"></tbody>
-      </table>
+    <div class="eyebrow">Unlock The Data</div>
+    <h1>Polls</h1>
+    <p class="lead">The weighted average of every national 2028 primary poll since the 2026 midterms.</p>
+    <p class="upd" id="pgUpd"></p>
+    <div class="pseg" id="pgParty" role="tablist" aria-label="Party">
+      <button type="button" data-r="dem_primary" class="on" role="tab" aria-selected="true">Democratic Primary</button>
+      <button type="button" data-r="rep_primary" role="tab" aria-selected="false">Republican Primary</button>
     </div>
   </div>
 </section>
 
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">Method</div><h2>How the average works</h2></div></div>
-    <div class="method">
-      <div><h4>Weighted by pollster grade</h4>Better pollsters count for more. A pollster's grade sets how much its poll moves the average.
-        <table>
-          <tr><td>A (including A+ and A&minus;)</td><td>1.00</td></tr>
-          <tr><td>B</td><td>0.85</td></tr>
-          <tr><td>C</td><td>0.65</td></tr>
-          <tr><td>D</td><td>0.25</td></tr>
-          <tr><td>No grade</td><td>0.25</td></tr>
-        </table>
-      </div>
-      <div><h4>One vote per pollster</h4>Each pollster's most recent poll from the last 30 days counts once, so a pollster that releases every week can't swamp the average. Confidence is the total weight behind a number: under 1.0 is low, 1.0 to 2.0 is medium, 2.0 or more is high.</div>
-      <div><h4>Primary voters only</h4>Primary questions are asked of each party's voters, a smaller group than the full sample. The real margin of error on these numbers is wider than the poll's headline figure.</div>
-      <div><h4>Rounded figures</h4>Numbers marked with * were only published rounded to the nearest point. They're shown as published. Bars for both parties use the same scale.</div>
+<section style="padding:10px 0 40px">
+  <div class="wrap wrap-wide">
+    <div class="pg-card">
+      <div class="pg-top"><div><div class="lbl" id="pgTitle"></div><p class="note" id="pgSub" style="margin:4px 0 0"></p></div><div class="pg-legend" id="pgLegend"></div></div>
+      <div class="pg-chart" id="pgChart"></div>
+      <p class="note" style="margin:10px 0 0">The shaded band around each line shows the bounds of its average. Dots are single polls, sized by their weight.</p>
     </div>
   </div>
 </section>
+
+<section class="u-sec" style="padding-top:50px">
+  <div class="wrap wrap-wide">
+    <h2 style="margin:0">Weights</h2>
+    <p class="lead">Every poll counts toward the average by its weight: its pollster's grade, its sample size and how recent it is. It's a blended average, not a simple one.</p>
+    <div class="tbl-box" id="pgPolls"></div>
+  </div>
+</section>
+</main>
 
 <footer data-footer data-root="../"></footer>
 
@@ -311,187 +252,124 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 
 <script src="../assets/nav.js"></script>
 <script src="../assets/polls-core.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/market.js"></script>
 <script>
 /* =========================================================
-   RENDER
+   POLLS: the weighted primary average since the 2026 midterms
+   A poll's weight = grade weight × sample size × recency:
+     grade:   A 1.00, B 0.85, C 0.65, D 0.25, no grade 0.50
+     sample:  √(sample ÷ 1,000), kept between 0.5 and 1.5
+     recency: halves every 14 days after the poll's last field day
+   Each day's average uses the latest poll from each pollster in the past 30 days.
+   The band is the average ± the larger of the weighted spread of the polls
+   and the typical margin of error ÷ √(number of polls).
    ========================================================= */
-function renderLatest(p){
-  const host = (() => { try { return new URL([...p.sources][0]).hostname.replace("www.",""); } catch { return ""; } })();
-  document.getElementById("latest").innerHTML = `
-    <div class="eyebrow">Latest poll <span class="tag">New</span></div>
-    <h3>${p.pollster}</h3>
-    <dl>
-      <dt>Grade</dt><dd>${gradeBadge(p.pollster)} &nbsp;weight ${weightOf(p.pollster).toFixed(2)}</dd>
-      <dt>In the field</dt><dd>${range(p.start, p.end)}</dd>
-      <dt>Released</dt><dd>${fd(p.released)}, ${day(p.released).getFullYear()}</dd>
-      <dt>Full sample</dt><dd>${p.sample ? p.sample.toLocaleString() + " " + ({ LV: "likely voters", RV: "registered voters", Voters: "U.S. voters" }[p.sampleType] || "U.S. adults") : "Not published"}</dd>
-      <dt>Margin of error</dt><dd>${isNaN(p.moe) ? "Not published" : `±${p.moe.toFixed(1)} pts (full sample)`}</dd>
-      <dt>Asked about</dt><dd>${Object.keys(p.races).some(k => k.startsWith("general:")) ? "General matchups" : ""}${Object.keys(p.races).some(k => !k.startsWith("general:")) ? (Object.keys(p.races).some(k => k.startsWith("general:")) ? ", primaries" : "Primaries") : ""}</dd>
-    </dl>`;
-}
+const PG_FROM = "2026-11-04";              // polls fielded after the 2026 midterms
+const PG_GRADE = { A: 1.00, B: 0.85, C: 0.65, D: 0.25 }, PG_NOGRADE = 0.5, PG_HALF = 14, PG_WINDOW = 30;
+const pgGrade = p => PG_GRADE[letterOf(p.pollster)] ?? PG_NOGRADE;
+const pgSample = p => Math.max(0.5, Math.min(1.5, Math.sqrt((p.sample || 1000) / 1000)));
+const pgWeight = (p, asOf) => pgGrade(p) * pgSample(p) * Math.pow(0.5, Math.max(0, (day(asOf) - day(p.end)) / MS_DAY) / PG_HALF);
+const pgShort = n => ({ "Alexandria Ocasio-Cortez": "AOC", "Donald Trump Jr.": "Trump Jr." })[n] || n;
+const pgId = n => n.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const pgPhoto = (n, cls = "") => { const src = photoSrc(pgId(n)); return `<span class="yn-ph ${cls}">${src ? `<img src="${src}" alt="">` : `<b>${n.split(" ").map(w => w[0]).join("").slice(0, 3)}</b>`}</span>`; };
+const pgDays = (a, b) => { const out = []; for (let d = day(a); d <= day(b); d = new Date(+d + MS_DAY)) out.push(d.toISOString().slice(0, 10)); return out; };
 
-function renderRaces(polls){
-  let ns = [];
-  // One shared scale for both parties, so 18% and 46% look as different as they are
-  const allMax = Math.max(...Object.keys(RACES).flatMap(k => averageAsOf(polls, k, latestFor(polls, k)).list.map(c => c.pct)));
-  const scale = Math.ceil(allMax / 10) * 10;
-  document.getElementById("races").innerHTML = Object.entries(RACES).map(([key, R]) => {
-    const avg = averageAsOf(polls, key, latestFor(polls, key));
-    const [cc, cl] = confidence(avg.weight);
-    ns.push(avg.n);
-    const cands = avg.list.filter(c => c.name !== "Undecided").sort((a,b) => b.pct - a.pct);
-    const und = avg.list.find(c => c.name === "Undecided");
-    const gap = cands[0].pct - cands[1].pct;
-    const close = gap < 2 * avg.moe;
-    const rows = [...cands, ...(und ? [und] : [])].map((c,i) => `
-      <div class="bar-row ${i === 0 ? "first" : ""} ${c.name === "Undecided" ? "und" : ""}">
-        <span class="nm" title="${c.name}">${c.name}</span>
-        <span class="track"><span class="fill" style="display:block;width:${(c.pct / scale * 100).toFixed(1)}%;animation-delay:${i*40}ms"></span></span>
-        <span class="pct">${pct(c.pct, c.rounded)}</span>
-      </div>`).join("");
-    return `
-      <article class="race" style="--p:${R.color}">
-        <div class="race-head">
-          <div>
-            <h3>${R.label}</h3>
-            <div class="basis">AVERAGE OF ${avg.n} POLL${avg.n === 1 ? "" : "S"} · WEIGHT ${avg.weight.toFixed(2)} · <span class="conf ${cc}">${cl}</span></div>
-          </div>
-          <div class="lead">
-            <b>${last(cands[0].name)} +${gap.toFixed(1)}</b>
-            <span>over ${cands[1].name}</span>
-          </div>
-        </div>
-        <div class="bars">${rows}</div>
-        <p class="moe-band">${close
-          ? `A ${gap.toFixed(1)}-point gap is a statistical tie. Treat the top two as even.`
-          : `A ${gap.toFixed(1)}-point lead is well beyond the margin of error.`}</p>
-      </article>`;
-  }).join("");
-  const n = Math.max(...ns);
-  document.getElementById("avgNote").textContent = n === 1
-    ? "Only one poll so far, so the average is that poll. It gets steadier as more pollsters report."
-    : `Built from ${n} pollsters' most recent surveys in the last ${WINDOW_DAYS} days.`;
-}
-
-function renderTrend(polls, race){
-  const R = RACES[race];
-  const dates = [...new Set(polls.filter(p => p.races[race]).map(p => p.end))].sort();
-  const wrap = document.getElementById("trendWrap");
-  if (dates.length < 2){
-    wrap.innerHTML = `
-      <div class="empty">
-        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 30c6 0 7-12 15-12s8 9 13 9 6-5 8-7" fill="none" stroke="var(--foam)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 5"/></svg>
-        <div><b>The trend line starts with the next poll.</b><br>One poll is a snapshot. Once a second ${R.label} poll comes in, every candidate's line draws itself here.</div>
-      </div>`;
-    return;
-  }
-  const series = {};
-  dates.forEach(d => averageAsOf(polls, race, d).list.forEach(c => {
-    if (c.name === "Undecided") return;
-    (series[c.name] ??= []).push({ d, v: c.pct });
-  }));
-  const latest = averageAsOf(polls, race, dates.at(-1)).list.filter(c => c.name !== "Undecided").sort((a,b) => b.pct - a.pct).slice(0, TREND_TOP);
-  // Drawn at the real width so the labels stay readable on phones
-  const W = Math.max(320, Math.min(900, wrap.clientWidth || 900)), narrow = W < 600, H = narrow ? 300 : 320, pad = { l: 36, r: narrow ? 138 : 150, t: 14, b: 28 };
-  const t0 = day(dates[0]), t1 = day(dates.at(-1));
-  const x = d => pad.l + (day(d) - t0) / (t1 - t0 || 1) * (W - pad.l - pad.r);
-  const top = Math.ceil(Math.max(...latest.flatMap(c => series[c.name].map(p => p.v))) / 10) * 10;
-  const y = v => pad.t + (1 - v / top) * (H - pad.t - pad.b);
-  let g = "";
-  for (let v = 0; v <= top; v += 10){
-    g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v ? 'stroke-dasharray="2 4"' : ""}/>`;
-    g += `<text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" fill="var(--ink-3)" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10">${v}%</text>`;
-  }
-  [dates[0], dates.at(-1)].forEach((d,i) => g += `<text x="${x(d)}" y="${H - 8}" text-anchor="${i ? "end" : "start"}" fill="var(--ink-3)" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10">${fd(d)}</text>`);
-  const labels = [];
-  latest.forEach((c,i) => {
-    const pts = series[c.name], col = candColor(c.name), dpath = pts.map((p,k) => `${k ? "L" : "M"}${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
-    g += `<path class="case" d="${dpath}" fill="none" stroke-width="${i === 0 ? 5.5 : 4}" stroke-linejoin="round"/>`;
-    g += `<path d="${dpath}" fill="none" stroke="${col}" stroke-width="${i === 0 ? 3.5 : 2}" stroke-linejoin="round"/>`;
-    const e = pts.at(-1);
-    g += `<circle class="cdot" cx="${x(e.d)}" cy="${y(e.v)}" r="3.5" fill="${col}"/>`;
-    labels.push({ x: x(e.d) + 10, y: y(e.v) + 4, col, text: `${last(c.name)} ${e.v.toFixed(1)}` });
+function pgAverage(polls, race, asOf){
+  const latest = {};
+  polls.forEach(p => { if (!p.races[race] || p.end > asOf || (day(asOf) - day(p.end)) / MS_DAY > PG_WINDOW) return;
+    if (!latest[p.pollster] || p.end > latest[p.pollster].end) latest[p.pollster] = p; });
+  const used = Object.values(latest), by = {};
+  used.forEach(p => { const w = pgWeight(p, asOf); p.races[race].forEach(c => { if (/^(Undecided|Someone else|Other)/i.test(c.name)) return;
+    (by[c.name] = by[c.name] || { name: c.name, party: c.party, w: 0, s: 0, vals: [] }); by[c.name].w += w; by[c.name].s += w * c.pct; by[c.name].vals.push([c.pct, w, p.moe]); }); });
+  return Object.values(by).map(c => {
+    const avg = c.s / c.w, sd = Math.sqrt(c.vals.reduce((t, [v, w]) => t + w * (v - avg) ** 2, 0) / c.w);
+    const moe = c.vals.map(v => v[2]).filter(m => !isNaN(m)); const m = moe.length ? moe.reduce((a, b) => a + b, 0) / moe.length : 3;
+    const half = Math.max(sd, m / Math.sqrt(c.vals.length));
+    return { name: c.name, party: c.party, avg, lo: Math.max(0, avg - half), hi: avg + half, n: c.vals.length };
   });
-  // Nudge end labels apart so close candidates don't overlap
-  labels.sort((a,b) => a.y - b.y);
-  for (let k = 1; k < labels.length; k++) labels[k].y = Math.max(labels[k].y, labels[k-1].y + 15);
-  labels.forEach(l => g += `<circle class="cdot" cx="${l.x + 3}" cy="${l.y - 4}" r="4" fill="${l.col}"/><text x="${l.x + 12}" y="${l.y}" fill="var(--ink)" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600">${l.text}</text>`);
-  wrap.innerHTML = `<svg id="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${R.label} polling average over time">${g}</svg>`;
 }
 
-function renderGenerals(polls){
-  const keys = [...new Set(polls.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
-  const host = document.getElementById("gen");
-  if (!keys.length){ host.innerHTML = `<div class="empty"><div><b>No matchup polls yet.</b></div></div>`; return; }
-  host.innerHTML = keys.map(k => {
-    const avg = averageAsOf(polls, k, latestFor(polls, k));
-    const R = avg.list.find(c => c.party === "R"), D = avg.list.find(c => c.party === "D");
-    if (!R || !D) return "";
-    const m = R.pct - D.pct, lead = m >= 0 ? R : D, col = m >= 0 ? "var(--rep)" : "var(--dem)";
-    const [cc, cl] = confidence(avg.weight);
-    const who = avg.used.map(p => `${p.pollster} ${gradeBadge(p.pollster)}`).join(", ");
-    return `
-      <article class="matchup">
-        <div class="m-top">
-          <h3><span style="color:var(--rep)">${R.name}</span><span class="vs">vs</span><span style="color:var(--dem)">${D.name}</span></h3>
-          <span class="m-margin" style="color:${col}">${m === 0 ? "Tied" : `${last(lead.name)} +${Math.abs(m).toFixed(1)}`}</span>
-        </div>
-        <div class="m-bar" role="img" aria-label="${R.name} ${R.pct.toFixed(1)}%, ${D.name} ${D.pct.toFixed(1)}%">
-          <span class="r" style="width:${R.pct}%">${pct(R.pct)}</span>
-          <span class="o"></span>
-          <span class="d" style="width:${D.pct}%">${pct(D.pct)}</span>
-        </div>
-        <div class="m-names"><span>${R.name} (R)</span><span>${D.name} (D)</span></div>
-        <div class="m-meta"><span class="conf ${cc}">${cl}</span><span>${avg.n} poll${avg.n === 1 ? "" : "s"} · weight ${avg.weight.toFixed(2)}</span><span>${who}</span></div>
-      </article>`;
-  }).join("");
-}
-
-function renderLog(polls){
-  const leader = (p, race) => {
-    const l = (p.races[race] || []).filter(c => c.name !== "Undecided").sort((a,b) => b.pct - a.pct);
-    return l.length > 1 ? `${last(l[0].name)} +${(l[0].pct - l[1].pct).toFixed(1)}` : "—";
+function pgRender(polls, race, today){
+  const P = polls.filter(p => p.start >= PG_FROM && p.races[race]);
+  const host = $("#pgChart"); if (!P.length) { host.innerHTML = `<p class="note">No polls since the midterms yet.</p>`; return; }
+  const first = P.map(p => p.end).sort()[0], days = pgDays(first, today);
+  const series = {}; days.forEach(d => pgAverage(P, race, d).forEach(c => (series[c.name] = series[c.name] || { name: c.name, pts: {} }).pts[d] = c));
+  const now = pgAverage(P, race, today).sort((a, b) => b.avg - a.avg);
+  const shown = now.filter(c => c.avg >= 1).slice(0, 9).map(c => c.name);
+  const top = Math.max(...now.map(c => c.hi)), yMax = Math.max(20, Math.ceil((top + 2) / 10) * 10);
+  const phone = matchMedia("(max-width: 700px)").matches;
+  const W = phone ? 420 : 900, H = phone ? 340 : 440, L = 36, R = phone ? 12 : 150, T = 14, B = 30, iw = W - L - R, ih = H - T - B;
+  const x = i => L + (days.length > 1 ? i / (days.length - 1) * iw : iw), y = v => T + ih - v / yMax * ih;
+  const col = n => candColor(n);
+  let g = "";
+  for (let v = 0; v <= yMax; v += yMax > 40 ? 10 : 5) g += `<line class="pg-grid" x1="${L}" x2="${L + iw}" y1="${y(v)}" y2="${y(v)}"/><text class="pg-ax" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  const step = Math.max(1, Math.ceil(days.length / (phone ? 4 : 7)));
+  days.forEach((d, i) => { if (i % step === 0 || i === days.length - 1) g += `<text class="pg-ax" x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === days.length - 1 ? "end" : "middle"}">${fd(d)}</text>`; });
+  const idx = d => days.indexOf(d);
+  shown.slice().reverse().forEach(n => {
+    const pts = days.map((d, i) => [i, series[n].pts[d]]).filter(q => q[1]);
+    if (!pts.length) return;
+    const band = pts.map(([i, c]) => `${x(i).toFixed(1)},${y(c.hi).toFixed(1)}`).join(" ") + " " + pts.slice().reverse().map(([i, c]) => `${x(i).toFixed(1)},${y(c.lo).toFixed(1)}`).join(" ");
+    const line = pts.map(([i, c]) => `${x(i).toFixed(1)},${y(c.avg).toFixed(1)}`).join(" ");
+    g += `<g class="pg-s" data-n="${n}"><polygon class="pg-band" points="${band}" style="fill:${col(n)}"/><polyline class="pg-case" points="${line}"/><polyline class="pg-line" points="${line}" style="stroke:${col(n)}"/></g>`;
+  });
+  // single polls
+  P.forEach(p => p.races[race].forEach(c => { if (!shown.includes(c.name) || idx(p.end) < 0) return;
+    g += `<circle class="pg-dot" cx="${x(idx(p.end)).toFixed(1)}" cy="${y(c.pct).toFixed(1)}" r="${(2 + 3 * pgGrade(p) * pgSample(p)).toFixed(1)}" style="fill:${col(c.name)}"><title>${p.pollster}, ${fd(p.end)}: ${c.name} ${c.pct}%</title></circle>`; }));
+  // the end of each line blinks in the candidate's color
+  shown.forEach(n => { const c = series[n].pts[today]; if (!c) return;
+    g += `<circle class="pg-pulse" cx="${x(days.length - 1)}" cy="${y(c.avg).toFixed(1)}" r="5" style="fill:${col(n)};stroke:${col(n)}"/><circle class="pg-end" cx="${x(days.length - 1)}" cy="${y(c.avg).toFixed(1)}" r="4.5" style="fill:${col(n)}"/>`; });
+  // labels with photos at the right end
+  let labs = "";
+  if (!phone) {
+    const L2 = shown.slice(0, 7).map(n => ({ n, y: y(series[n].pts[today].avg) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < L2.length; i++) if (L2[i].y - L2[i - 1].y < 34) L2[i].y = L2[i - 1].y + 34;
+    const over = L2.length ? L2.at(-1).y - (T + ih) : 0; if (over > 0) L2.forEach(l => l.y -= over);
+    for (let i = L2.length - 2; i >= 0; i--) if (L2[i + 1].y - L2[i].y < 34) L2[i].y = L2[i + 1].y - 34;
+    labs = L2.map(l => `<div class="pg-lab" style="top:${(l.y / H * 100).toFixed(2)}%;--c:${col(l.n)}">${pgPhoto(l.n, "sm")}<span><b>${pgShort(l.n)}</b>${series[l.n].pts[today].avg.toFixed(1)}%</span></div>`).join("");
+  }
+  host.innerHTML = `<div class="pg-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${race === "dem_primary" ? "Democratic" : "Republican"} primary polling average since the midterms">${g}<line class="pg-hover" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none"/></svg><div class="pg-labs" style="left:${((L + iw) / W * 100).toFixed(2)}%">${labs}</div><div class="pg-tip" hidden></div></div>`;
+  $("#pgTitle").textContent = (race === "dem_primary" ? "Democratic" : "Republican") + " primary · weighted average";
+  $("#pgSub").textContent = `${P.length} poll${P.length === 1 ? "" : "s"} since the midterms · ${fd(first)} to ${fd(today)}`;
+  $("#pgLegend").innerHTML = now.filter(c => c.avg >= 1).slice(0, 9).map(c => `<span style="--c:${col(c.name)}">${pgPhoto(c.name, "sm")}<b>${pgShort(c.name)}</b><em>${c.avg.toFixed(1)}%</em></span>`).join("");
+  // the tooltip: a frosted card that follows the pointer
+  const svg = host.querySelector("svg"), tip = host.querySelector(".pg-tip"), hv = host.querySelector(".pg-hover"), wrap = host.querySelector(".pg-wrap");
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W;
+    if (sx < L - 4 || sx > L + iw + 4) { hide(); return; }
+    const i = Math.max(0, Math.min(days.length - 1, Math.round((sx - L) / iw * (days.length - 1)))), d = days[i];
+    const rows = shown.map(n => series[n].pts[d]).filter(Boolean).sort((a, b) => b.avg - a.avg);
+    hv.style.display = ""; hv.setAttribute("x1", x(i)); hv.setAttribute("x2", x(i));
+    tip.hidden = false;
+    tip.innerHTML = `<div class="pg-tip-h">${new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</div>${rows.map(c => `<div class="pg-tip-r" style="--c:${col(c.name)}">${pgPhoto(c.name, "sm")}<span class="nm">${pgShort(c.name)}</span><b>${c.avg.toFixed(1)}%</b><em>${c.lo.toFixed(1)}–${c.hi.toFixed(1)}</em></div>`).join("")}`;
+    const px = x(i) / W * r.width, wr = wrap.getBoundingClientRect();
+    const want = px + 18 + tip.offsetWidth > wr.width ? px - tip.offsetWidth - 18 : px + 18;
+    tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, want)) + "px";
+    tip.style.top = Math.max(0, Math.min(wr.height - tip.offsetHeight, (e.clientY - wr.top) - tip.offsetHeight / 2)) + "px";
   };
-  const general = p => {
-    const g = Object.keys(p.races).filter(k => k.startsWith("general:")).map(k => {
-      const R = p.races[k].find(c => c.party === "R"), D = p.races[k].find(c => c.party === "D");
-      const m = R.pct - D.pct;
-      return `<span title="${R.name} ${R.pct}%, ${D.name} ${D.pct}%" style="color:${m >= 0 ? "var(--rep)" : "var(--dem)"}">${last(m >= 0 ? R.name : D.name)} +${Math.abs(m).toFixed(0)}</span> <span style="color:var(--ink-3)">v. ${SHORT[m >= 0 ? D.name : R.name] || last(m >= 0 ? D.name : R.name)}</span>`;
-    });
-    return g.length ? g.join("<br>") : "—";
-  };
-  document.getElementById("logBody").innerHTML = polls.map((p,i) => `
-    <tr>
-      <td><b>${p.pollster}</b>${i === 0 ? '<br><span class="tag">Latest</span>' : ""}</td>
-      <td>${gradeBadge(p.pollster)}</td>
-      <td class="num" title="${range(p.start, p.end)}">${fd(p.start)}–${fd(p.end)}</td>
-      <td class="num">${p.sample.toLocaleString()} ${p.sampleType || ""}</td>
-      <td class="num">${isNaN(p.moe) ? "—" : "±" + p.moe.toFixed(1)}</td>
-      <td class="num" style="color:var(--dem)">${leader(p, "dem_primary")}</td>
-      <td class="num" style="color:var(--rep)">${leader(p, "rep_primary")}</td>
-      <td class="num">${general(p)}</td>
-      <td>${[...new Map([...p.sources].map(s => [sourceName(s), s]))].map(([n,s]) => `<a href="${s}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</td>
-    </tr>`).join("");
+  const hide = () => { tip.hidden = true; hv.style.display = "none"; };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", hide);
+  // the weights table
+  $("#pgPolls").innerHTML = `<table class="tbl-d"><thead><tr><th>Pollster</th><th>Field dates</th><th>Sample</th><th>Grade</th><th>Weight today</th><th>Source</th></tr></thead><tbody>
+    ${P.sort((a, b) => b.end.localeCompare(a.end)).map(p => `<tr><td><b>${p.pollster}</b></td><td>${range(p.start, p.end)}</td><td>${p.sample ? p.sample.toLocaleString("en-US") : "—"}</td><td>${gradeOf(p.pollster) || "Not graded"}</td><td><b>${pgWeight(p, today).toFixed(2)}</b></td><td>${[...p.sources][0] ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${sourceName([...p.sources][0])}</a>` : "—"}</td></tr>`).join("")}
+  </tbody></table>`;
 }
 
-/* =========================================================
-   GO
-   ========================================================= */
-Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(([rows, graded]) => {
+Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(async ([rows, graded]) => {
   GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
   const polls = buildPolls(rows);
-  if (!polls.length) return;
-  renderLatest(polls[0]);
-  renderRaces(polls);
-  renderGenerals(polls);
-  renderLog(polls);
+  const names = [...new Set(rows.map(r => r.candidate))].map(n => ({ id: pgId(n), name: n }));
+  await findPhotos(names);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $("#pgUpd").textContent = "Last updated " + new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   let race = "dem_primary";
-  renderTrend(polls, race);
-  document.querySelectorAll("#trendTabs button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("#trendTabs button").forEach(x => x.classList.toggle("on", x === b));
-    race = b.dataset.r;
-    renderTrend(polls, race);
+  pgRender(polls, race, today);
+  $$("#pgParty button").forEach(b => b.addEventListener("click", () => {
+    $$("#pgParty button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+    race = b.dataset.r; pgRender(polls, race, today);
   }));
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => pgRender(polls, race, today), 200); });
 });
 </script>
 </body>
