@@ -3985,7 +3985,10 @@ loadMarket().then(M => {
   window.MARKET = M;
   // The hero: three real cards, fanned
   const top = [...M.all].sort((a, b) => b.odds - a.odds).slice(0, 3);
-  $("#hxFan").innerHTML = [top[1], top[0], top[2]].filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("");
+  // Who stands in the hero: the top three, with AOC in Emanuel's place
+  const SWAP = { "Rahm Emanuel": "Alexandria Ocasio-Cortez" };
+  const hero = top.map(c => SWAP[c.name] ? M.all.find(x => x.name === SWAP[c.name]) || c : c);
+  $("#hxFan").innerHTML = [hero[1], hero[0], hero[2]].filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("");
   $("#hxUpd").textContent = "Updated " + longDate(M.today);
   $("#hxCands").textContent = M.all.length;
   const now = new Date(), eday = new Date(2028, 10, 7);   // Tuesday, November 7, 2028
