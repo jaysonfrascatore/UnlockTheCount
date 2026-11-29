@@ -43,7 +43,7 @@ const isOut = c => c.status === "dropped" || c.status === "ruled_out";
 function photoHTML(c, cls = ""){
   if (isOut(c)) cls += " is-out";
   const src = photoSrc(c.id);
-  return `<div class="ph-ring ${cls}">${src ? `<img src="${src}" alt="${c.name}" loading="lazy">` : `<span class="ini">${c.mono}</span>`}</div>`;
+  return `<div class="ph-ring ${c.party || ""} ${cls}">${src ? `<img src="${src}" alt="${c.name}" loading="lazy">` : `<span class="ini">${c.mono}</span>`}</div>`;
 }
 // A trend line on a fixed 0 to 100 scale (never stretched to fit)
 function trendSVG(c, o = {}){
@@ -661,7 +661,7 @@ function renderYesNo(sel, M, opts = {}){
         const v = val(c), d = v - c.odds, mine = st.pick.get(c.name), src = photoSrc(c.id);
         const active = v >= 99.95 || c.status === "declared", out = (sim && mine === "no") || isOut(c);
         return `<div class="yn-row ${active ? "ann" : ""} ${out ? "out" : ""}">
-          <div class="yn-who"><a class="yn-ph" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
+          <div class="yn-who"><a class="yn-ph ${c.party || ""}" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
             <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}
             ${sim && c.status !== "declared" ? `<span class="yn-yn" role="group" aria-label="Does ${c.name} run?"><button type="button" data-n="${c.name}" data-v="yes" class="${mine === "yes" ? "on y" : ""}" aria-pressed="${mine === "yes"}">Yes</button><button type="button" data-n="${c.name}" data-v="no" class="${mine === "no" ? "on n" : ""}" aria-pressed="${mine === "no"}">No</button></span>` : ""}</span></div>
           <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">

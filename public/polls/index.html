@@ -272,7 +272,8 @@ const pgSample = p => Math.max(0.5, Math.min(1.5, Math.sqrt((p.sample || 1000) /
 const pgWeight = (p, asOf) => pgGrade(p) * pgSample(p) * Math.pow(0.5, Math.max(0, (day(asOf) - day(p.end)) / MS_DAY) / PG_HALF);
 const pgShort = n => ({ "Alexandria Ocasio-Cortez": "AOC", "Donald Trump Jr.": "Trump Jr." })[n] || n;
 const pgId = n => n.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
-const pgPhoto = (n, cls = "") => { const src = photoSrc(pgId(n)); return `<span class="yn-ph ${cls}">${src ? `<img src="${src}" alt="">` : `<b>${n.split(" ").map(w => w[0]).join("").slice(0, 3)}</b>`}</span>`; };
+let PG_PARTY = "D";
+const pgPhoto = (n, cls = "") => { const src = photoSrc(pgId(n)); return `<span class="yn-ph ${PG_PARTY} ${cls}">${src ? `<img src="${src}" alt="">` : `<b>${n.split(" ").map(w => w[0]).join("").slice(0, 3)}</b>`}</span>`; };
 const pgDays = (a, b) => { const out = []; for (let d = day(a); d <= day(b); d = new Date(+d + MS_DAY)) out.push(d.toISOString().slice(0, 10)); return out; };
 
 function pgAverage(polls, race, asOf){
@@ -291,6 +292,7 @@ function pgAverage(polls, race, asOf){
 }
 
 function pgRender(polls, race, today){
+  PG_PARTY = race === "rep_primary" ? "R" : "D";
   const P = polls.filter(p => p.start >= PG_FROM && p.races[race]);
   const host = $("#pgChart"); if (!P.length) { host.innerHTML = `<p class="note">No polls since the midterms yet.</p>`; return; }
   const first = P.map(p => p.end).sort()[0], days = pgDays(first, today);

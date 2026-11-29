@@ -250,7 +250,7 @@
         : `<span><i style="background:${TOSS}"></i>Tossup (left to the simulations)</span>`) + `<span><i class="off"></i>Votes later</span>`;
       $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${S.county ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state.`;
       $h("#ptBrushes").innerHTML = list.map(c => { const src = photoSrc(c.id);
-          return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${dispName(c.name)}</span><i></i></button>`; }).join("")
+          return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm ${c.party || S.party}">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${dispName(c.name)}</span><i></i></button>`; }).join("")
         + `<button type="button" class="pt-brush ${S.brush === "toss" ? "on" : ""}" data-b="toss" style="--c:${TOSS}"><span class="yn-ph sm toss"></span><span class="pt-bn">Tossup</span><i></i></button>`;
       const all = $h("#ptAll"); all.disabled = !S.brush; all.textContent = S.county ? (S.zoom ? `Win Every County in ${NAMES[S.zoom]}` : "Win Every County") : "Win Every State";
     }
