@@ -41,7 +41,7 @@ for src, dst in PAGES.items():
 import json
 ALL = [("index.html", "landing", ""), ("unlock/index.html", "unlock", "unlock/"), ("candidates/index.html", "candidates", "candidates/"), ("polls/index.html", "polls", "polls/"),
        ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"),
-       ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/"), ("collection/index.html", "collection", "collection/")]
+       ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/")]
 ALL_LINKS = {href: "ktr:" + view for _, view, href in ALL}
 BRIDGE = """<script>
 window.FORCE_FALLBACK = true; window.STANDALONE_LINKS = %s; window.STANDALONE_OTHER = "ktr:other"; %s

@@ -35,8 +35,7 @@ window.SITE = {
       { id: "florida",  label: "Florida",  href: "florida/",  note: "Florida Vote Tracker and the Legislature" }
     ] },
     { id: "tools",      label: "Tools",           href: "tools/" },
-    { id: "trackers",   label: "Trackers",        href: "trackers/" },
-    { id: "collection", label: "Collection",      href: "collection/" }
+    { id: "trackers",   label: "Trackers",        href: "trackers/" }
   ],
   // The three line menu next to Home
   menu: [
