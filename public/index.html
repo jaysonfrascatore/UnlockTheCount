@@ -3988,7 +3988,20 @@ loadMarket().then(M => {
   // Who stands in the hero: the top three, with AOC in Emanuel's place
   const SWAP = { "Rahm Emanuel": "Alexandria Ocasio-Cortez" };
   const hero = top.map(c => SWAP[c.name] ? M.all.find(x => x.name === SWAP[c.name]) || c : c);
-  $("#hxFan").innerHTML = [hero[1], hero[0], hero[2]].filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("");
+  // Two sets take turns every 15 seconds: the Democrats, then the Republicans (Vance in front, Rubio left, DeSantis right)
+  const byName = n => M.all.find(x => x.name === n);
+  const rset = ["Marco Rubio", "JD Vance", "Ron DeSantis"].map(byName);
+  const fan = set => `<div class="hx-set">${set.filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("")}</div>`;
+  const fanEl = $("#hxFan");
+  fanEl.innerHTML = fan([hero[1], hero[0], hero[2]]) + fan(rset);
+  const sets = [...fanEl.querySelectorAll(".hx-set")];
+  let cur = 0; sets[0].classList.add("on");
+  setInterval(() => {
+    const old = sets[cur]; cur = (cur + 1) % sets.length;
+    old.classList.remove("on"); old.classList.add("out");
+    sets[cur].classList.add("on");
+    setTimeout(() => old.classList.remove("out"), 1800);
+  }, 15000);
   $("#hxUpd").textContent = "Updated " + longDate(M.today);
   $("#hxCands").textContent = M.all.length;
   const now = new Date(), eday = new Date(2028, 10, 7);   // Tuesday, November 7, 2028

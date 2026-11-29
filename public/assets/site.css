@@ -1757,6 +1757,9 @@ a.tracker:hover .tracker-art img{transform:scale(1.03)}
 .hx-trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:30px;font-size:12.5px;color:var(--ink-3)}
 .hx-trust span{display:flex;align-items:center;gap:7px}.hx-trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .hx-fan{position:relative;height:620px}
+.hx-set{position:absolute;inset:0;opacity:0;transform:translateX(70px);pointer-events:none;transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.hx-set.on{opacity:1;transform:none;pointer-events:auto;transition-delay:.5s}
+.hx-set.out{opacity:0;transform:translateX(-70px);transition-duration:.8s}
 .hx-fan .cd{position:absolute;left:50%;top:50%;--k:.86;box-shadow:var(--shadow)}
 .hx-fan .f0{transform:translate(-50%,-50%);z-index:3}
 .hx-fan .f1{transform:translate(-96%,-46%) rotate(-7deg) scale(.88);z-index:2;opacity:.82}
@@ -1766,7 +1769,7 @@ a.tracker:hover .tracker-art img{transform:scale(1.03)}
 @keyframes hxIn{from{opacity:0;margin-top:30px}to{margin-top:0}}
 .hx-fan .f0{animation:hxIn 1.4s var(--ease) both,hxFloat 7s ease-in-out 1.6s infinite}
 @keyframes hxFloat{0%,100%{margin-top:0}50%{margin-top:-10px}}
-@media (prefers-reduced-motion:reduce){.hx-fan .cd{animation:none}}
+@media (prefers-reduced-motion:reduce){.hx-fan .cd{animation:none}.hx-set,.hx-set.out{transform:none}}
 .hx-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hx-stats div{padding:30px 20px;text-align:center;border-right:1px solid var(--line)}
 .hx-stats div:last-child{border-right:0}
