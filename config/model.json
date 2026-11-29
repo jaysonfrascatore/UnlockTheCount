@@ -219,6 +219,12 @@
         "homeState": 0.5,
         "govCurrent": 0.7
       },
+      "Rahm Emanuel": {
+        "national": 1,
+        "homeState": 0.5,
+        "govFormer": 0.85,
+        "lastElection": 1
+      },
       "Cory Booker": {
         "congress": 1,
         "national": 1,
@@ -281,6 +287,7 @@
       "Andy Beshear": "KY",
       "Josh Shapiro": "PA",
       "JB Pritzker": "IL",
+      "Rahm Emanuel": "IL",
       "Cory Booker": "NJ",
       "Gretchen Whitmer": "MI",
       "Marco Rubio": "FL",
@@ -293,7 +300,13 @@
       "Josh Hawley": "MO"
     },
     "contenderAt": 0.649,
-    "simulations": 11111
+    "simulations": 11111,
+    "unpolled": {
+      "D": [
+        "Rahm Emanuel"
+      ],
+      "R": []
+    }
   },
   "polls": {
     "trackingStarts": "2026-10-28",
@@ -534,6 +547,13 @@
             -0.1,
             0.1,
             -0.4
+          ],
+          "Rahm Emanuel": [
+            -0.7,
+            0.1,
+            0.0,
+            0.2,
+            0.7
           ]
         },
         "calendar": [

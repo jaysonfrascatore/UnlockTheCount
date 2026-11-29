@@ -217,6 +217,9 @@ class Stage1:
             if not as_of:
                 continue
             named = [c for c in average_as_of(self.polls, race, as_of, self.grades, self.cfg)["list"] if is_named(c["name"])]
+            for n in self.s1.get("unpolled", {}).get(party, []):
+                if not any(c["name"] == n for c in named):
+                    named.append({"name": n, "pct": 0, "rounded": False})
             names = [c["name"] for c in named]
             pct_of = {c["name"]: c["pct"] for c in named}
             for c in named:

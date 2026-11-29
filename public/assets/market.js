@@ -31,6 +31,7 @@ const PROFILES = {
   "Gavin Newsom":             { role: "Governor of California",           from: "California",     bio: "Governor of California since 2019, term-limited in January 2027. Previously lieutenant governor and mayor of San Francisco." },
   "Andy Beshear":             { role: "Governor of Kentucky",             from: "Kentucky",       bio: "Governor of Kentucky since 2019, reelected in 2023 in a state Trump won easily. His term ends in December 2027." },
   "Josh Shapiro":             { role: "Governor of Pennsylvania",         from: "Pennsylvania",   bio: "Governor of Pennsylvania since 2023 and reelected in November 2026. Previously the state's attorney general." },
+  "Rahm Emanuel":             { role: "Former U.S. Ambassador to Japan",  from: "Illinois",       bio: "U.S. Ambassador to Japan from 2022 to 2025. Mayor of Chicago from 2011 to 2019, White House chief of staff under Obama from 2009 to 2010, and a congressman from Illinois from 2003 to 2009." },
   "JB Pritzker":              { role: "Governor of Illinois",             from: "Illinois",       bio: "Governor of Illinois since 2019. A businessman and philanthropist before taking office." },
   "Cory Booker":              { role: "U.S. Senator, New Jersey",         from: "New Jersey",     bio: "New Jersey senator since 2013 and a 2020 presidential candidate. Previously mayor of Newark." },
   "Gretchen Whitmer":         { role: "Governor of Michigan",             from: "Michigan",       bio: "Governor of Michigan since 2019, term-limited in January 2027. Previously the Democratic leader of the Michigan Senate." },
@@ -142,6 +143,7 @@ const MAZE = {
     "Andy Beshear":             { govCurrent: 0.7, lastElection: 0.5 },
     "Josh Shapiro":             { homeState: 1, midterms: 1, govCurrent: 0.7 },
     "JB Pritzker":              { homeState: 0.5, govCurrent: 0.7 },
+    "Rahm Emanuel":             { national: 1, homeState: 0.5, govFormer: 0.85, lastElection: 1 },
     "Cory Booker":              { congress: 1, national: 1, govCurrent: 0.75 },
     "Gretchen Whitmer":         { homeState: 1, govCurrent: 0.7, lastElection: 1 },
     "Marco Rubio":              { national: 1, homeState: 0.5, govCurrent: 0.85, lastElection: 1 },
@@ -154,7 +156,7 @@ const MAZE = {
     "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 }
   },
   home: { "Jon Ossoff": "GA", "Alexandria Ocasio-Cortez": "NY", "Pete Buttigieg": "MI", "Kamala Harris": "CA", "Mark Kelly": "AZ", "Gavin Newsom": "CA",
-    "Andy Beshear": "KY", "Josh Shapiro": "PA", "JB Pritzker": "IL", "Cory Booker": "NJ", "Gretchen Whitmer": "MI", "Marco Rubio": "FL", "JD Vance": "OH",
+    "Andy Beshear": "KY", "Josh Shapiro": "PA", "JB Pritzker": "IL", "Rahm Emanuel": "IL", "Cory Booker": "NJ", "Gretchen Whitmer": "MI", "Marco Rubio": "FL", "JD Vance": "OH",
     "Ron DeSantis": "FL", "Tucker Carlson": "DC", "Donald Trump Jr.": "FL", "Ted Cruz": "TX", "Glenn Youngkin": "VA", "Josh Hawley": "MO" },
   // Facts that need a source before they count. Each sits in the PDP until it's sourced.
   notes: {
@@ -282,6 +284,9 @@ const addDays = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
 const isNamed = c => !/^undecided|^other|^someone/i.test(c.name);
 
+// Tracked before any poll names them: they join their party's field at 0% until one does
+const UNPOLLED = { D: ["Rahm Emanuel"], R: [] };
+
 /* ---------- Build the market from the poll and news files ---------- */
 async function loadMarket(){
   const [rows, graded, newsRows, logRows, primary] = await Promise.all([
@@ -312,6 +317,7 @@ async function loadMarket(){
     M.asOf = !M.asOf || asOf > M.asOf ? asOf : M.asOf;
     const avg = averageAsOf(polls, race, asOf);
     const named = avg.list.filter(isNamed);
+    (UNPOLLED[cfg.party] || []).forEach(n => { if (!named.some(c => c.name === n)) named.push({ name: n, pct: 0, rounded: false }); });
     const total = named.reduce((t, c) => t + c.pct, 0) || 1;
     const names = named.map(c => c.name);
     // Poll share by day

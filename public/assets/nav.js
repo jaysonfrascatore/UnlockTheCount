@@ -66,6 +66,7 @@ window.CAND_COLORS = {
   // Not picked yet: placeholders until they get their own
   "Josh Shapiro": "#8e9aaf",
   "JB Pritzker": "#c9b38a",
+  "Rahm Emanuel": "#4361ee",
   "Cory Booker": "#b8a1ff",
   "Gretchen Whitmer": "#f4a261",
   "Donald Trump Jr.": "#7d8597",

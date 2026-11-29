@@ -143,6 +143,7 @@ class Parity(Base):
         for k in ("base", "intentScale", "strengthScale", "ruledOut", "keyStates", "standing", "home", "standingFrom",
                   "elements", "statementScale", "launchWatchStart", "status", "newsHalfLife", "contenderAt", "simulations"):
             self.assertEqual(js[k], s1[k], k)
+        self.assertEqual(js["unpolled"], s1["unpolled"])
         js_a, cfg_a = js["announce"], {k: v for k, v in s1["announce"].items() if not k.startswith("_")}
         self.assertEqual(js_a, cfg_a)
         for k in ():

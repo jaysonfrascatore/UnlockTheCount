@@ -20,7 +20,7 @@ if (process.argv.includes("--config")) {
     elements: Object.fromEntries(MAZE.elements.map(e => [e.id, { ring: e.ring, w: e.w, kind: e.kind }])),
     statementScale: Object.fromEntries(STATEMENT_SCALE.map(s => [s.id, s.r])), launchWatchStart: LW_START,
     status: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.w])), newsHalfLife: NEWS_HALF_LIFE,
-    contenderAt: CONTENDER_AT, simulations: SIMULATIONS,
+    contenderAt: CONTENDER_AT, simulations: SIMULATIONS, unpolled: UNPOLLED,
     announce: typeof ANNOUNCE === "undefined" ? null : ANNOUNCE })`, ctx));
   process.exit(0);
 }

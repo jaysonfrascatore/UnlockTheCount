@@ -384,6 +384,7 @@ const FORECAST = {
     "Jon Ossoff":               { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
     "Josh Shapiro":             { name: 0.5,  coalition: 0.66, nomination: 0,   standing: 0.75 },
     "JB Pritzker":              { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
+    "Rahm Emanuel":             { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
     "Cory Booker":              { name: 0.5,  coalition: 0.33, nomination: 0.5, standing: 0.75 },
     "Gretchen Whitmer":         { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 1 },
     "JD Vance":                 { name: 1,    coalition: 1,    nomination: 0,   standing: 1 },
