@@ -4193,11 +4193,10 @@ loadMarket().then(M => {
   window.MARKET = M;
   // The hero: three real cards, fanned
   const top = [...M.all].sort((a, b) => b.odds - a.odds).slice(0, 3);
-  // Who stands in the hero: the top three, with AOC in Emanuel's place
-  const SWAP = { "Rahm Emanuel": "Alexandria Ocasio-Cortez" };
-  const hero = top.map(c => SWAP[c.name] ? M.all.find(x => x.name === SWAP[c.name]) || c : c);
-  // Two sets take turns every 7 seconds: the Democrats, then the Republicans (Vance in front, Rubio left, DeSantis right)
+  // The hero cards are fixed: Harris in front, Buttigieg left, AOC right
   const byName = n => M.all.find(x => x.name === n);
+  const hero = ["Kamala Harris", "Pete Buttigieg", "Alexandria Ocasio-Cortez"].map(byName);
+  // Two sets take turns every 7 seconds: the Democrats, then the Republicans (Vance in front, Rubio left, DeSantis right)
   const rset = ["Marco Rubio", "JD Vance", "Ron DeSantis"].map(byName);
   const fan = set => `<div class="hx-set">${set.filter(Boolean).map((c, i) => probCard(c, M).replace('class="cd"', `class="cd ${["f1", "f0", "f2"][i]}"`)).join("")}</div>`;
   const fanEl = $("#hxFan");
