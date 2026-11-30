@@ -103,7 +103,7 @@ function probCard(c, M){
     <div class="cd-trend"><span class="lbl">Presidential Probability over time</span>${yesNoSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div>${ynKeyHTML(c)}</div>
     <div class="cd-meta"><div><div class="lbl">Primary average</div><b>${pct(c.pct, c.rounded)}</b></div><div><div class="lbl">Last updated</div><b>${medDate(M.today)}</b></div></div>
     <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
-    <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "The market opens at declaration. Until then it shows a polling forecast."}</p>
+    <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
   </article>`;
 }
 
@@ -637,7 +637,7 @@ function renderMazeTokens(sel, previewSel, M){
         <div class="cd-num"><b class="num">${P1(c.odds)}</b><span>${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</span></div>${barHTML(c)}</div>
       <div class="pv-trend"><span class="lbl">Trend</span>${trendSVG(c, { w: 520, h: 220, left: 46, fs: 13, sw: 4 })}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div></div>
       <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
-      <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "The market opens at declaration. Until then it shows a polling forecast."}</p>`;
+      <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>`;
   };
   host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show(); });
   show();
