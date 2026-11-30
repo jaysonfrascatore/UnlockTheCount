@@ -66,7 +66,7 @@ function trendSVG(c, o = {}){
 }
 // Test: Yes and No over time on one chart (No = 100 − Yes)
 // Presidential Probability over time: the chance they run (green) and the chance they don't (red, 100 minus it)
-const RUN_LABEL = "2028 POTUS Campaign", NORUN_LABEL = "Does Not Run";
+const RUN_LABEL = "Presidential Candidate", NORUN_LABEL = "Not a Candidate";
 function yesNoSVG(c, o = {}){
   const W = o.w || 300, H = o.h || 84, pts = o.points || trendOf(c), n = pts.length, fs = o.fs || 10;
   const x = i => n > 1 ? i / (n - 1) * W : W, y = v => H - Math.max(0, Math.min(100, v)) / 100 * H;

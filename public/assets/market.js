@@ -220,7 +220,7 @@ const LW_START = "2026-06-01";   // Presidential Probability is scored from here
    each run draws a number and they declare when it lands under P. The share of runs where
    they declare is the figure on the card. Must match config/model.json (the tests check). */
 const SIMULATIONS = 11111;
-const CONTENDER_AT = 0.649;   // a label only: "Contender" once the chance is above 64.9%
+const CONTENDER_AT = 0.649;   // no longer shown as a tag: everyone not yet declared is "Watching"
 const seedOf = s => { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
 function mulberry32(a){ return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function simulateDeclare(name, p, runs = SIMULATIONS){
@@ -230,11 +230,10 @@ function simulateDeclare(name, p, runs = SIMULATIONS){
 }
 const PHASES = {
   watching:  { label: "Watching" },
-  contender: { label: "Contender" },
   candidate: { label: "Candidate" },
   out:       { label: "Not running" }
 };
-const phaseOf = c => c.status === "declared" ? "candidate" : (c.status === "ruled_out" || c.status === "dropped") ? "out" : c.launch > CONTENDER_AT ? "contender" : "watching";
+const phaseOf = c => c.status === "declared" ? "candidate" : (c.status === "ruled_out" || c.status === "dropped") ? "out" : "watching";
 
 /* Announcement odds: the chance they announce in the next 30 days.
    = chance they run x the share of announcements that land in the next 30 days.

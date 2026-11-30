@@ -101,7 +101,7 @@ outer = """<!doctype html>
 /* Unlock The Count: every page in one file. */
 const PAGES = __PAGES__;
 const frames = {};
-const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidates", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", methodology: "Methodology", contact: "Contact", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
+const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", methodology: "Methodology", contact: "Contact", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
 let toastT;
 function send(f, msg){ try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
 function show(view, hash){

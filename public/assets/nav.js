@@ -23,7 +23,7 @@ window.SITE = {
   sources: "UnlockTheCount.com",
   nav: [
     { id: "home",       label: "Home",            href: "" },
-    { id: "candidates", label: "Candidates",      href: "candidates/", children: [
+    { id: "candidates", label: "Candidate Watch",      href: "candidates/", children: [
       { id: "probability", label: "Presidential Probability", href: "candidates/",        note: "The chance each person declares a candidacy" },
       { id: "market",      label: "Viability Market",         href: "candidates/#market", note: "Unlocking the path to the nomination" }
     ] },
