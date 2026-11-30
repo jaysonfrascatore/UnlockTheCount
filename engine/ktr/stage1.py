@@ -148,10 +148,6 @@ class Stage1:
             m = s1["signals"].get(n["signal"])
             if not m:
                 continue
-            if m[0] == "website":
-                if "website" in seen:
-                    continue
-                seen.add("website")
             if m[0] == "travel":
                 st = (n.get("state") or "").upper()
                 if st not in s1["keyStates"] or st == s1["home"].get(name) or st in seen:
@@ -233,7 +229,7 @@ class Stage1:
                 status = self.status_on(n, self.today)
                 launch = self.launch_on(n, c["pct"], self.today)
                 announce30 = None if status == "declared" else launch * self.announce_share(self.today, self.recent_intent(n, self.today))
-                phase = "candidate" if status == "declared" else "out" if status in ("ruled_out", "dropped") else "contender" if launch > unlock else "watching"
+                phase = "candidate" if status == "declared" else "out" if status in ("ruled_out", "dropped") else "watching"
                 out["candidates"].append({
                     "name": n, "party": party, "pct": c["pct"], "status": status, "launch": launch,
                     "sim": simulate_declare(n, launch, self.s1["simulations"]), "phase": phase, "announce30": announce30,

@@ -369,7 +369,7 @@ function weightsHTML(){
   return `<section class="wts" aria-label="Weights"><div class="eyebrow">Weights</div>
     <p class="wts-how">Each input is read from −1 to +1 and multiplied by its weight. In order, from lightest to heaviest:</p>
     <ol class="wts-list">${list.map(e => `<li><span>${e.label}</span><b>${e.w.toFixed(2)}</b></li>`).join("")}</ol>
-    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.00 = <b>+1.00</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>. A rebuilt campaign website is 1 × 1.75 = <b>+1.75</b>.</p></section>`;
+    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.00 = <b>+1.00</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>.</p></section>`;
 }
 
 function profileHTML(c, M){

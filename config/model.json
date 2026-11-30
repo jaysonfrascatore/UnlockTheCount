@@ -112,11 +112,6 @@
         "w": 1.5,
         "kind": "strength"
       },
-      "website": {
-        "ring": 7,
-        "w": 1.75,
-        "kind": "intent"
-      },
       "statement": {
         "ring": 7,
         "w": 2.0,
@@ -159,10 +154,6 @@
       "noise_neg": [
         "noise",
         -1
-      ],
-      "website": [
-        "website",
-        1
       ]
     },
     "status": {

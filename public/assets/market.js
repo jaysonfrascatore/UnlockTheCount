@@ -130,7 +130,6 @@ const MAZE = {
     { id: "travel",      ring: 4, w: 1.00, kind: "intent",   label: "Early state trips",              level: "State",    how: "Each of IA, NH, OH, SC, NV, TX, MI and PA visited (outside their home state) = 1." , suggest: 1.0, why: "Suggested: 1.00 for Iowa, New Hampshire, South Carolina and Nevada (the early states), but 0.50 for Ohio and Texas, which are fundraising stops more than proving grounds." },
     { id: "govCurrent",  ring: 4, w: 1.00, kind: "strength", label: "Current office",                level: "National", how: "Government Ranking of the job they hold now: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0." },
     { id: "homeState",   ring: 5, w: 1.25, kind: "strength", label: "Home state",                    level: "State",    how: "A battleground (+0.5) and a big state with 15+ electoral votes (+0.5)." },
-    { id: "website",     ring: 7, w: 1.75, kind: "intent",   label: "Website change",                level: "National", how: "A major change to their website: a rebrand, a new look, or a page that's down \"for construction.\" Campaigns rebuild their sites just before an announcement. 1 if yes, counted once." },
     { id: "midterms",    ring: 6, w: 1.50, kind: "strength", label: "2026 midterms",                  level: "National", how: "Won their own race = +1. Campaigned for the party across states = +0.5. Lost = −1." , suggest: 1.5, why: "Keep it big, but score the person's own midterm (their race and who they campaigned for). The party-wide environment belongs in the general election forecast." },
 
   ],
@@ -212,7 +211,7 @@ function statementReading(list){
   return { reading: live.reduce((t, c) => t + c.r * c.share, 0), list: counted };
 }
 // news.csv "signal" column → maze element and reading (statements use the scale above)
-const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1], website: ["website", 1] };
+const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1] };
 STATEMENT_SCALE.forEach(s => SIGNAL_MAP[s.id] = ["statement", s.r]);
 const LW_START = "2026-06-01";   // Presidential Probability is scored from here (the Statement Scale's first dated entries)
 /* Presidential Probability: the chance each person declares a candidacy.
@@ -354,7 +353,6 @@ async function loadMarket(){
       news.forEach(n => {
         if (n.candidate !== name || !n.signal || n.date > d) return;
         const m = SIGNAL_MAP[n.signal]; if (!m || m[0] === "statement") return;
-        if (m[0] === "website") { if (seenStates.has("website")) return; seenStates.add("website"); }
         if (m[0] === "travel") {
           const stt = (n.state || "").toUpperCase();
           if (!MAZE.keyStates.includes(stt) || stt === MAZE.home[name] || seenStates.has(stt)) return;
