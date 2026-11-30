@@ -23,7 +23,7 @@ const pronoun = c => ({ "Kamala Harris": "she", "Alexandria Ocasio-Cortez": "she
 const theirs = c => pronoun(c) === "she" ? "her" : "his";
 const colorOf = c => window.candColor ? window.candColor(c.name) : "#8c949e";
 const trendOf = c => c.launchHistory.slice(-TREND_DAYS);
-const changeOf = c => { const t = trendOf(c); return t.at(-1).v - t[0].v; };
+const changeOf = c => { const h = c.launchHistory; return h.at(-1).v - h[Math.max(0, h.length - 31)].v; };   // the last 30 days
 // On a candidate's own page (candidates/<id>/ and candidates/<id>/market/) links go page to page;
 // everywhere else they open over the page as #c-<id> and #m-<id>
 const profileHref = c => window.CAND_PAGE ? (window.PAGE_ROOT || "../") + "candidates/" + c.id + "/" : "#c-" + c.id;
@@ -32,7 +32,7 @@ const isOpen = c => c.status === "declared";
 
 function changeHTML(c){
   const d = changeOf(c), t = trendOf(c), cls = d >= 0.05 ? "up" : d <= -0.05 ? "down" : "";
-  return `<span class="chg ${cls}">${cls === "up" ? "▲" : cls === "down" ? "▼" : "■"} ${Math.abs(d).toFixed(1)} since ${fd(t[0].d)}</span>`;
+  return `<span class="chg ${cls}">${cls === "up" ? "▲" : cls === "down" ? "▼" : "■"} ${Math.abs(d).toFixed(1)} in 30 days</span>`;
 }
 function phasePillHTML(c){
   const ph = phaseOf(c);
@@ -64,6 +64,24 @@ function trendSVG(c, o = {}){
     <polyline class="t-line" points="${line}" style="stroke:${colorOf(c)};stroke-width:${o.sw || 2.5}"/>${dots}
   </svg>`;
 }
+// Test: Yes and No over time on one chart (No = 100 − Yes)
+// Presidential Probability over time: the chance they run (green) and the chance they don't (red, 100 minus it)
+const RUN_LABEL = "2028 POTUS Campaign", NORUN_LABEL = "Does Not Run";
+function yesNoSVG(c, o = {}){
+  const W = o.w || 300, H = o.h || 84, pts = o.points || trendOf(c), n = pts.length, fs = o.fs || 10;
+  const x = i => n > 1 ? i / (n - 1) * W : W, y = v => H - Math.max(0, Math.min(100, v)) / 100 * H;
+  const yes = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const no = pts.map((p, i) => `${x(i).toFixed(1)},${y(100 - p.v).toFixed(1)}`).join(" ");
+  const ly = pts.at(-1).v;
+  return `<svg class="trend yn-trend" data-two="1" data-pts="${pts.map(p => p.d + "," + p.v.toFixed(2)).join(";")}" data-w="${W}" data-h="${H}" viewBox="-36 -10 ${W + 44} ${H + 20}" role="img" aria-label="${c.name}: ${RUN_LABEL} ${P1(ly)}, ${NORUN_LABEL} ${P1(100 - ly)}">
+    <g class="t-ax" font-size="${fs}" text-anchor="end"><text x="-8" y="${fs * 0.35}">100%</text><text x="-8" y="${H / 2 + fs * 0.35}">50%</text><text x="-8" y="${H + fs * 0.35}">0%</text></g>
+    <line x1="0" x2="${W}" y1="0" y2="0" class="t-top"/><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" class="t-mid"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" class="t-base"/>
+    <polyline points="${no}" fill="none" stroke="#d90429" stroke-width="${o.sw || 2.5}" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${yes}" fill="none" stroke="#008000" stroke-width="${o.sw || 2.5}" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${W}" cy="${y(ly).toFixed(1)}" r="3.5" fill="#008000"/><circle cx="${W}" cy="${y(100 - ly).toFixed(1)}" r="3.5" fill="#d90429"/>
+  </svg>`;
+}
+const ynKeyHTML = c => `<div class="cd-key"><span><i class="run"></i>${RUN_LABEL} <b>${P1(c.odds)}</b></span><span><i class="norun"></i>${NORUN_LABEL} <b>${P1(100 - c.odds)}</b></span></div>`;
 function barHTML(c, v = c.odds){
   return `<div class="p-bar"><i style="width:${Math.max(0, Math.min(100, v)).toFixed(1)}%;background:${colorOf(c)}"></i></div>`;
 }
@@ -78,12 +96,11 @@ function probCard(c, M){
     <p class="cd-role">${roleLine(c)}</p>
     <div class="cd-prob">
       <div class="cd-row"><span class="lbl">Presidential Probability</span>${changeHTML(c)}</div>
-      <div class="cd-sub">Chance to declare a candidacy</div>
-      <div class="cd-num"><b class="num">${P1(c.odds)}</b><span>${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</span></div>
-      ${barHTML(c)}
-      <div class="cd-yn"><span>Declares <b>${P1(c.odds)}</b></span><span>Doesn't <b>${P1(100 - c.odds)}</b></span></div>
+      <div class="cd-sub">Declares a 2028 Presidential Campaign</div>
+      <div class="cd-num"><i class="cd-dot" style="background:${colorOf(c)}"></i><b class="num">${P1(c.odds)}</b></div>
+      <div class="cd-sims">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</div>
     </div>
-    <div class="cd-trend"><span class="lbl">Trend</span>${trendSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div></div>
+    <div class="cd-trend"><span class="lbl">Presidential Probability over time</span>${yesNoSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div>${ynKeyHTML(c)}</div>
     <div class="cd-meta"><div><div class="lbl">Primary average</div><b>${pct(c.pct, c.rounded)}</b></div><div><div class="lbl">Last updated</div><b>${medDate(M.today)}</b></div></div>
     <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
     <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "The market opens at declaration. Until then it shows a polling forecast."}</p>
@@ -205,9 +222,19 @@ function renderCarousel(sel, list, M, opts = {}){
     const sx = (e.clientX - r.left) / r.width * vb.width + vb.x;
     const i = Math.max(0, Math.min(pts.length - 1, Math.round(sx / W * (pts.length - 1))));
     const [d, v] = pts[i], x = pts.length > 1 ? i / (pts.length - 1) * W : W, y = H - (+v) / 100 * H;
-    if (!dot || !svg.contains(dot)) { if (dot) dot.remove(); dot = document.createElementNS("http://www.w3.org/2000/svg", "circle"); dot.setAttribute("class", "t-hdot"); dot.setAttribute("r", 4.5); svg.appendChild(dot); }
-    dot.setAttribute("cx", x); dot.setAttribute("cy", y);
-    tip.innerHTML = `<b>${(+v).toFixed(1)}%</b><span>${medDate(d)}</span>`;
+    const two = !!svg.dataset.two;
+    if (!dot || !svg.contains(dot)) {
+      if (dot) dot.remove();
+      dot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      dot.innerHTML = two ? `<line class="t-hline" y1="0" y2="${H}"/><circle class="t-hdot run" r="4.5"/><circle class="t-hdot norun" r="4.5"/>` : `<circle class="t-hdot" r="4.5"/>`;
+      svg.appendChild(dot);
+    }
+    const [c1, c2] = dot.querySelectorAll("circle");
+    c1.setAttribute("cx", x); c1.setAttribute("cy", y);
+    if (two) { c2.setAttribute("cx", x); c2.setAttribute("cy", H - (100 - v) / 100 * H); const ln = dot.querySelector("line"); ln.setAttribute("x1", x); ln.setAttribute("x2", x); }
+    tip.innerHTML = two
+      ? `<span>${medDate(d)}</span><div class="tt-two"><span><i class="run"></i>${RUN_LABEL}</span><b>${(+v).toFixed(1)}%</b><span><i class="norun"></i>${NORUN_LABEL}</span><b>${(100 - v).toFixed(1)}%</b></div>`
+      : `<b>${(+v).toFixed(1)}%</b><span>${medDate(d)}</span>`;
     tip.hidden = false;
     const px = r.left + (x - vb.x) / vb.width * r.width, py = r.top + (y - vb.y) / vb.height * r.height;
     tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, px - tip.offsetWidth / 2)) + "px";
@@ -711,7 +738,7 @@ function renderYesNo(sel, M, opts = {}){
     host.innerHTML = `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${!sim ? "on" : ""}" role="tab" aria-selected="${!sim}">Current Scenario</button><button type="button" data-m="sim" class="${sim ? "on" : ""}" role="tab" aria-selected="${sim}">Simulated Announcements</button></div>
       ${sim ? `<p class="note yn-explain">${st.pick.size ? [yes.length ? `${words(yes)} ${yes.length > 1 ? "announce" : "announces"}.` : "", no.length ? `${words(no)} ${no.length > 1 ? "rule" : "rules"} it out.` : ""].join(" ") + " Everyone else in the party shifts, most of all those with the same coalition. Big names barely move, and someone who has never held office moves others less." : "Mark anyone Yes or No next to their name. Everyone else in their party shifts, and the change shows next to each bar."}${st.pick.size ? ` <button type="button" class="yn-reset">Clear</button>` : ""}</p>` : ""}
       <div class="yn-cols">${col("D")}${col("R")}</div>
-      <div class="yn-key"><span><i style="background:${YES}"></i>Yes: declares a candidacy</span><span><i style="background:${NO}"></i>No: doesn't run</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
+      <div class="cd-key"><span><i style="background:${YES}"></i>Yes: declares a candidacy</span><span><i style="background:${NO}"></i>No: doesn't run</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
   };
   host.addEventListener("click", e => {
     const t = e.target.closest(".yn-tabs button"); if (t) { st.mode = t.dataset.m; draw(); return; }
