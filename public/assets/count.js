@@ -311,6 +311,15 @@ function movesFor(c, M){
     return { ...m, n: i + 1, label: top ? top.e.label : "Polling", what };
   });
 }
+// How Presidential Probability is weighed: every input, lightest to heaviest
+function weightsHTML(){
+  const list = MAZE.elements.map((e, i) => ({ ...e, i })).sort((a, b) => a.w - b.w || a.i - b.i);
+  return `<section class="wts" aria-label="Weights"><div class="eyebrow">Weights</div>
+    <p class="wts-how">Each input is read from −1 to +1 and multiplied by its weight. In order, from lightest to heaviest:</p>
+    <ol class="wts-list">${list.map(e => `<li><span>${e.label}</span><b>${e.w.toFixed(2)}</b></li>`).join("")}</ol>
+    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.00 = <b>+1.00</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>. A rebuilt campaign website is 1 × 1.75 = <b>+1.75</b>.</p></section>`;
+}
+
 function profileHTML(c, M){
   const moves = movesFor(c, M), t = trendOf(c), yes = Math.round(c.odds);
   const marks = moves.map((m, i) => ({ d: m.d, n: m.n, up: i % 2 === 0 }));
@@ -328,6 +337,7 @@ function profileHTML(c, M){
         <div class="pf-sub">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations · Updated ${medDate(M.today)}</div>
         <a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></div>
     </section>
+    ${weightsHTML()}
     <div class="pf-cols">
       <div class="pf-main">
         <section class="panel"><div class="pf-row"><div class="eyebrow">Trend</div>${changeHTML(c)}</div>
@@ -384,6 +394,7 @@ const FORECAST = {
     "Jon Ossoff":               { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
     "Josh Shapiro":             { name: 0.5,  coalition: 0.66, nomination: 0,   standing: 0.75 },
     "JB Pritzker":              { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
+    "Ro Khanna":                { name: 0.25, coalition: 0.33, nomination: 0,   standing: 0.5 },
     "Rahm Emanuel":             { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
     "Cory Booker":              { name: 0.5,  coalition: 0.33, nomination: 0.5, standing: 0.75 },
     "Gretchen Whitmer":         { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 1 },

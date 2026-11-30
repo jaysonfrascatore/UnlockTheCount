@@ -1495,6 +1495,14 @@ a.tracker:hover .tracker-art img{transform:scale(1.03)}
 .pf-sub{display:block;font-size:13px;color:var(--ink-3)}
 .pf-sub b{color:var(--ink)}
 .btn-line.sm{margin-top:12px;padding:11px 20px;font-size:11px;font-weight:800}
+.wts{margin:26px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.wts-how,.wts-eg{margin:6px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.wts-eg b{color:var(--ink)}
+.wts-list{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0 4px;padding:0;counter-reset:w}
+.wts-list li{counter-increment:w;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:1px solid var(--line-2);border-radius:999px;font-size:13px;color:var(--ink)}
+.wts-list li::before{content:counter(w);font-size:11px;font-weight:700;color:var(--ink-3);min-width:16px;text-align:center}
+.wts-list li b{color:var(--gold);font-variant-numeric:tabular-nums}
+@media (max-width:600px){.wts{padding:16px 14px}.wts-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wts-list li{gap:5px;padding:5px 8px 5px 4px;font-size:12px;border-radius:10px}.wts-list li span{flex:1;line-height:1.2}.wts-list li::before{min-width:14px;font-size:10px}}
 .pf-cols{display:flex;flex-wrap:wrap;gap:24px;margin-top:30px}
 .pf-main{flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .pf-side{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:24px}

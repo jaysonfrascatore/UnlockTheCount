@@ -148,6 +148,10 @@ class Stage1:
             m = s1["signals"].get(n["signal"])
             if not m:
                 continue
+            if m[0] == "website":
+                if "website" in seen:
+                    continue
+                seen.add("website")
             if m[0] == "travel":
                 st = (n.get("state") or "").upper()
                 if st not in s1["keyStates"] or st == s1["home"].get(name) or st in seen:

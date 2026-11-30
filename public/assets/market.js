@@ -31,6 +31,7 @@ const PROFILES = {
   "Gavin Newsom":             { role: "Governor of California",           from: "California",     bio: "Governor of California since 2019, term-limited in January 2027. Previously lieutenant governor and mayor of San Francisco." },
   "Andy Beshear":             { role: "Governor of Kentucky",             from: "Kentucky",       bio: "Governor of Kentucky since 2019, reelected in 2023 in a state Trump won easily. His term ends in December 2027." },
   "Josh Shapiro":             { role: "Governor of Pennsylvania",         from: "Pennsylvania",   bio: "Governor of Pennsylvania since 2023 and reelected in November 2026. Previously the state's attorney general." },
+  "Ro Khanna":                { role: "U.S. Representative",            from: "California",     bio: "Congressman from California's Silicon Valley since 2017. National co-chair of Bernie Sanders's 2020 campaign, and a deputy assistant secretary of commerce under Obama from 2009 to 2011." },
   "Rahm Emanuel":             { role: "Former U.S. Ambassador to Japan",  from: "Illinois",       bio: "U.S. Ambassador to Japan from 2022 to 2025. Mayor of Chicago from 2011 to 2019, White House chief of staff under Obama from 2009 to 2010, and a congressman from Illinois from 2003 to 2009." },
   "JB Pritzker":              { role: "Governor of Illinois",             from: "Illinois",       bio: "Governor of Illinois since 2019. A businessman and philanthropist before taking office." },
   "Cory Booker":              { role: "U.S. Senator, New Jersey",         from: "New Jersey",     bio: "New Jersey senator since 2013 and a 2020 presidential candidate. Previously mayor of Newark." },
@@ -129,6 +130,7 @@ const MAZE = {
     { id: "travel",      ring: 4, w: 1.00, kind: "intent",   label: "Early state trips",              level: "State",    how: "Each of IA, NH, OH, SC, NV, TX, MI and PA visited (outside their home state) = 1." , suggest: 1.0, why: "Suggested: 1.00 for Iowa, New Hampshire, South Carolina and Nevada (the early states), but 0.50 for Ohio and Texas, which are fundraising stops more than proving grounds." },
     { id: "govCurrent",  ring: 4, w: 1.00, kind: "strength", label: "Current office",                level: "National", how: "Government Ranking of the job they hold now: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0." },
     { id: "homeState",   ring: 5, w: 1.25, kind: "strength", label: "Home state",                    level: "State",    how: "A battleground (+0.5) and a big state with 15+ electoral votes (+0.5)." },
+    { id: "website",     ring: 7, w: 1.75, kind: "intent",   label: "Website change",                level: "National", how: "A major change to their website: a rebrand, a new look, or a page that's down \"for construction.\" Campaigns rebuild their sites just before an announcement. 1 if yes, counted once." },
     { id: "midterms",    ring: 6, w: 1.50, kind: "strength", label: "2026 midterms",                  level: "National", how: "Won their own race = +1. Campaigned for the party across states = +0.5. Lost = −1." , suggest: 1.5, why: "Keep it big, but score the person's own midterm (their race and who they campaigned for). The party-wide environment belongs in the general election forecast." },
 
   ],
@@ -143,6 +145,7 @@ const MAZE = {
     "Andy Beshear":             { govCurrent: 0.7, lastElection: 0.5 },
     "Josh Shapiro":             { homeState: 1, midterms: 1, govCurrent: 0.7 },
     "JB Pritzker":              { homeState: 0.5, govCurrent: 0.7 },
+    "Ro Khanna":                { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45 },
     "Rahm Emanuel":             { national: 1, homeState: 0.5, govFormer: 0.85, lastElection: 1 },
     "Cory Booker":              { congress: 1, national: 1, govCurrent: 0.75 },
     "Gretchen Whitmer":         { homeState: 1, govCurrent: 0.7, lastElection: 1 },
@@ -156,7 +159,7 @@ const MAZE = {
     "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 }
   },
   home: { "Jon Ossoff": "GA", "Alexandria Ocasio-Cortez": "NY", "Pete Buttigieg": "MI", "Kamala Harris": "CA", "Mark Kelly": "AZ", "Gavin Newsom": "CA",
-    "Andy Beshear": "KY", "Josh Shapiro": "PA", "JB Pritzker": "IL", "Rahm Emanuel": "IL", "Cory Booker": "NJ", "Gretchen Whitmer": "MI", "Marco Rubio": "FL", "JD Vance": "OH",
+    "Andy Beshear": "KY", "Josh Shapiro": "PA", "JB Pritzker": "IL", "Rahm Emanuel": "IL", "Ro Khanna": "CA", "Cory Booker": "NJ", "Gretchen Whitmer": "MI", "Marco Rubio": "FL", "JD Vance": "OH",
     "Ron DeSantis": "FL", "Tucker Carlson": "DC", "Donald Trump Jr.": "FL", "Ted Cruz": "TX", "Glenn Youngkin": "VA", "Josh Hawley": "MO" },
   // Facts that need a source before they count. Each sits in the PDP until it's sourced.
   notes: {
@@ -209,7 +212,7 @@ function statementReading(list){
   return { reading: live.reduce((t, c) => t + c.r * c.share, 0), list: counted };
 }
 // news.csv "signal" column → maze element and reading (statements use the scale above)
-const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1] };
+const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1], website: ["website", 1] };
 STATEMENT_SCALE.forEach(s => SIGNAL_MAP[s.id] = ["statement", s.r]);
 const LW_START = "2026-06-01";   // Presidential Probability is scored from here (the Statement Scale's first dated entries)
 /* Presidential Probability: the chance each person declares a candidacy.
@@ -285,7 +288,7 @@ const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(
 const isNamed = c => !/^undecided|^other|^someone/i.test(c.name);
 
 // Tracked before any poll names them: they join their party's field at 0% until one does
-const UNPOLLED = { D: ["Rahm Emanuel"], R: [] };
+const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: [] };
 
 /* ---------- Build the market from the poll and news files ---------- */
 async function loadMarket(){
@@ -352,6 +355,7 @@ async function loadMarket(){
       news.forEach(n => {
         if (n.candidate !== name || !n.signal || n.date > d) return;
         const m = SIGNAL_MAP[n.signal]; if (!m || m[0] === "statement") return;
+        if (m[0] === "website") { if (seenStates.has("website")) return; seenStates.add("website"); }
         if (m[0] === "travel") {
           const stt = (n.state || "").toUpperCase();
           if (!MAZE.keyStates.includes(stt) || stt === MAZE.home[name] || seenStates.has(stt)) return;

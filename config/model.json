@@ -112,6 +112,11 @@
         "w": 1.5,
         "kind": "strength"
       },
+      "website": {
+        "ring": 7,
+        "w": 1.75,
+        "kind": "intent"
+      },
       "statement": {
         "ring": 7,
         "w": 2.0,
@@ -154,6 +159,10 @@
       "noise_neg": [
         "noise",
         -1
+      ],
+      "website": [
+        "website",
+        1
       ]
     },
     "status": {
@@ -218,6 +227,12 @@
       "JB Pritzker": {
         "homeState": 0.5,
         "govCurrent": 0.7
+      },
+      "Ro Khanna": {
+        "congress": 1,
+        "homeState": 0.5,
+        "midterms": 0.5,
+        "govCurrent": 0.45
       },
       "Rahm Emanuel": {
         "national": 1,
@@ -287,6 +302,7 @@
       "Andy Beshear": "KY",
       "Josh Shapiro": "PA",
       "JB Pritzker": "IL",
+      "Ro Khanna": "CA",
       "Rahm Emanuel": "IL",
       "Cory Booker": "NJ",
       "Gretchen Whitmer": "MI",
@@ -303,7 +319,8 @@
     "simulations": 11111,
     "unpolled": {
       "D": [
-        "Rahm Emanuel"
+        "Rahm Emanuel",
+        "Ro Khanna"
       ],
       "R": []
     }
@@ -554,6 +571,13 @@
             0.0,
             0.2,
             0.7
+          ],
+          "Ro Khanna": [
+            0.8,
+            0.0,
+            0.2,
+            0.3,
+            -0.6
           ]
         },
         "calendar": [

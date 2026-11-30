@@ -66,6 +66,7 @@ window.CAND_COLORS = {
   "Josh Shapiro": "#8e9aaf",
   "JB Pritzker": "#c9b38a",
   "Rahm Emanuel": "#4361ee",
+  "Ro Khanna": "#06d6a0",
   "Cory Booker": "#b8a1ff",
   "Gretchen Whitmer": "#f4a261",
   "Donald Trump Jr.": "#7d8597",
