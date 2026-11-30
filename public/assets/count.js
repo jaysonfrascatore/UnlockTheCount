@@ -262,6 +262,31 @@ function renderProbBars(sel, list, top = 4){
 }
 
 /* ---------- Part 2: who has declared, and who dropped out ---------- */
+// The Field: everyone who has declared, in the order they launched. Hidden until the first one does.
+function renderField(sel, M){
+  const host = document.querySelector(sel); if (!host) return;
+  const sec = host.closest("section");
+  const row = (c, st) => M.news.filter(n => n.candidate === c.name && n.status === st).at(-1) || {};
+  const list = M.all.filter(c => c.status === "declared" || c.status === "dropped")
+    .map(c => ({ c, on: row(c, "declared"), off: c.status === "dropped" ? row(c, "dropped") : null }))
+    .sort((a, b) => !!a.off - !!b.off || (a.on.date || "").localeCompare(b.on.date || ""));
+  if (sec) sec.hidden = !list.length;
+  if (!list.length) return;
+  const days = d => Math.max(1, Math.round((new Date(M.today) - new Date(d)) / 864e5) + 1);
+  const n = list.filter(x => !x.off).length;
+  const sub = sec && sec.querySelector("[data-field-sub]");
+  if (sub) sub.textContent = `${n} declared candidate${n === 1 ? "" : "s"} for president, in the order they launched.`;
+  host.innerHTML = `<ol class="fld">${list.map(({ c, on, off }) => `<li class="fld-row ${c.party}${off ? " out" : ""}">
+    ${photoHTML(c, "fld-ph")}
+    <div class="fld-id"><div class="fld-tags"><span class="lbl">${PARTY_ONE[c.party]}${c.meta.from ? " · " + c.meta.from : ""}</span></div>
+      <a class="fld-name" href="${profileHref(c)}">${c.name}</a><span class="fld-role">${c.meta.role}</span></div>
+    <div class="fld-when"><span class="lbl">${off ? "Dropped out" : "Launched"}</span><b>${medDate((off || on).date)}</b>
+      <span class="fld-sub">${off ? `Ran ${days(on.date) - days(off.date) + 1} days` : `Day ${days(on.date)} of the campaign`}</span></div>
+    <div class="fld-when"><span class="lbl">Primary average</span><b>${c.pct.toFixed(1)}%</b>
+      ${on.source_url ? `<a class="fld-sub" href="${on.source_url}" target="_blank" rel="noopener">${on.source || "Announcement"} →</a>` : ""}</div>
+    <a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></li>`).join("")}</ol>`;
+}
+
 function renderDeclared(sel, M){
   const host = document.querySelector(sel); if (!host) return;
   const dateOf = (c, st) => (M.news.filter(n => n.candidate === c.name && n.status === st).at(-1) || {}).date;

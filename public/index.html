@@ -107,9 +107,17 @@
   <div><b>Endless</b><span>Combinations</span></div>
 </div></div>
 
+<section class="hx-sec" hidden>
+  <div class="wrap">
+    <div class="hx-head"><span class="eyebrow">2028 Candidates</span><h2>The Field</h2>
+      <p data-field-sub></p></div>
+    <div id="field"></div>
+  </div>
+</section>
+
 <section class="hx-sec">
   <div class="wrap">
-    <div class="hx-head" data-reveal><span class="eyebrow">Presidential Probability</span><h2>The Field</h2>
+    <div class="hx-head" data-reveal><span class="eyebrow">Presidential Probability</span><h2>Current Outlook</h2>
       <p>The chance each person declares a candidacy for president. Switch to Simulated Announcements to see how one person's run changes everyone else's odds.</p></div>
     <div id="yesNo" data-reveal style="--rd:.15s"></div>
   </div>
@@ -4213,6 +4221,7 @@ loadMarket().then(M => {
   $("#hxCands").textContent = M.all.length;
   const now = new Date(), eday = new Date(2028, 10, 7);   // Tuesday, November 7, 2028
   $("#hxDays").textContent = Math.max(0, Math.ceil((eday - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)).toLocaleString("en-US");
+  renderField("#field", M);
   renderYesNo("#yesNo", M, { top: 6 });
   // Small live previews on the tool cards
   $("#vizProb").innerHTML = top.map(c => `<div><i style="width:${c.odds.toFixed(1)}%;background:#008000"></i><i style="width:${(100 - c.odds).toFixed(1)}%;background:#d90429"></i></div>`).join("");
