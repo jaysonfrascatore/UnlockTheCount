@@ -82,11 +82,11 @@
         <p>Dates, hosts, qualifying rules, and who made the stage.</p>
         <span class="chip soon">Coming soon</span>
       </div>
-      <div class="soon">
-        <div class="eyebrow">Campaign trail</div>
-        <h3>Every stop, mapped</h3>
-        <p>Rallies, town halls and early-state trips, logged for the Organization score.</p>
-        <span class="chip soon">Coming soon</span>
+      <div class="soon ed" id="election-dates">
+        <div class="eyebrow">Election Dates</div>
+        <h3>Early states and Super Tuesday</h3>
+        <ul class="ed-list" id="edList"></ul>
+        <p class="ed-note">Dates show once a party or state sets them.</p>
       </div>
     </div>
   </div>
@@ -101,6 +101,18 @@ const now = new Date();
 $("#calBody").innerHTML = CALENDAR.filter(e => new Date(e.date + "T23:59:59") >= now).map(e => {
   const d = new Date(e.date + "T12:00:00");
   return `<tr><td class="num">${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</td><td>${e.label}</td><td>${e.kind}</td><td class="num">${Math.ceil((d - now) / 864e5)}</td></tr>`;
+}).join("");
+// Early states and Super Tuesday, with a countdown to each date that's set
+const ED = [
+  { date: "2028-01-22", label: "South Carolina", party: "D" },
+  { date: "2028-02-01", label: "Nevada", party: "D" },
+  { date: null, label: "New Hampshire, New Mexico, Michigan, Virginia", party: "D", when: "February 2028" },
+  { date: null, label: "Iowa, New Hampshire, Nevada, South Carolina", party: "R", when: "Not set yet" },
+  { date: "2028-03-07", label: "Super Tuesday", party: "" }
+];
+$("#edList").innerHTML = ED.map(e => {
+  const d = e.date && new Date(e.date + "T12:00:00"), days = d ? Math.ceil((d - now) / 864e5) : null;
+  return `<li class="${e.party}"><div><span class="ed-p">${e.party === "D" ? "Democrats" : e.party === "R" ? "Republicans" : "Both parties"}</span><b>${e.label}</b><span class="ed-when">${d ? `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : e.when}</span></div><span class="ed-cd">${days != null ? `<b>${days}</b> days` : ""}</span></li>`;
 }).join("");
 startCountdown();
 </script>

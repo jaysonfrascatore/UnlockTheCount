@@ -15,6 +15,9 @@ const CALENDAR = [
   { date: "2027-04-15", label: "FEC first-quarter reports due", kind: "Money" },
   { date: "2027-07-15", label: "FEC second-quarter reports due", kind: "Money" },
   { date: "2027-10-15", label: "FEC third-quarter reports due", kind: "Money" },
+  { date: "2028-01-22", label: "South Carolina Democratic primary", kind: "Primary" },
+  { date: "2028-02-01", label: "Nevada Democratic primary",  kind: "Primary" },
+  { date: "2028-03-07", label: "Super Tuesday",              kind: "Primary" },
   { date: "2028-11-07", label: "Election Day",               kind: "Election" }
 ];
 
@@ -33,7 +36,7 @@ const TOOLS = [
   { key: "Tools",          name: "Primary Path",        page: "tools/#path",           desc: "Measures early state odds: a big map of the early states through Super Tuesday, with your own predictions.", status: "beta" },
   { key: "Trackers", name: "Whip Counts",        page: "legislation/",          desc: "Every big bill: all 535 members, where they stand and the chance it passes.", status: "beta" },
   { key: "Dates",           name: "Debates",             page: "dates/#debates",        desc: "Qualifying thresholds, stages and who made the cut.", status: "soon" },
-  { key: "Dates",           name: "Campaign Trail",      page: "dates/#trail",          desc: "Map of every stop, rally and early-state trip.", status: "soon" }
+  { key: "Dates",           name: "Election Dates",      page: "dates/#election-dates", desc: "Early states and Super Tuesday, with a countdown to each.", status: "live" }
 ];
 
 const FLORIDA_TOOLS = [

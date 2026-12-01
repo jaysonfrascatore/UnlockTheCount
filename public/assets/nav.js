@@ -102,7 +102,7 @@ window.setTheme = function (t, quiet) {
   const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>`;
   const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>`;
   const MENU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
-  const CAMERA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  const CAMERA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.2"/></svg>`;
   const CARET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   const CUP = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`;
 
@@ -130,7 +130,7 @@ window.setTheme = function (t, quiet) {
         </div>
         ${S.nav.filter(n => n.children).map(n => `<div class="dd-panel" id="dd-${n.id}" role="menu" aria-label="${n.label}">${n.children.map(k => `<a role="menuitem" data-id="${k.id}" class="${k.id === active ? "on" : ""}" href="${pageH(root, k.href)}"><b>${k.label}</b><span>${k.note}</span></a>`).join("")}${n.all ? `<a role="menuitem" class="dd-all" href="${page(root, n.href)}"><b>All of ${n.label}</b></a>` : ""}</div>`).join("")}
         <button class="icon-btn" id="themeBtn" type="button"></button>
-        <button class="icon-btn" id="shotBtn" type="button" aria-label="Take a screenshot of this page" title="Screenshot">${CAMERA}</button>
+        <button class="shot-btn" id="shotBtn" type="button" aria-label="Take a screenshot of what's on screen">${CAMERA}<span>Screenshot</span></button>
       </div>`;
     const links = el.querySelector(".navlinks"), on = el.querySelector(".navlinks .on");
     // Only scroll the row when the current page's link would be cut off
@@ -239,31 +239,33 @@ window.setTheme = function (t, quiet) {
       </div>
     </div>`);
   const modal = document.getElementById("shotModal");
+  const alertShot = () => { const t = document.createElement("div"); t.className = "shot-toast"; t.setAttribute("data-noshot", ""); t.textContent = "The screenshot didn't work this time. Try again in a moment."; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); };
   const close = () => modal.classList.remove("open");
   document.getElementById("shotClose").addEventListener("click", close);
   modal.addEventListener("click", e => { if (e.target === modal) close(); });
-  const loadLib = () => window.html2canvas ? Promise.resolve() : new Promise((ok, fail) => {
-    const s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-    s.onload = ok; s.onerror = fail; document.head.appendChild(s);
+  const LIB = (() => { const t = document.querySelector('script[src*="assets/nav.js"]'); return t ? t.src.replace(/nav\.js.*$/, "vendor/modern-screenshot.js") : "https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.6/dist/index.js"; })();
+  const loadLib = () => window.modernScreenshot ? Promise.resolve() : new Promise((ok, fail) => {
+    const s = document.createElement("script"); s.src = LIB; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
   });
   const btn = document.getElementById("shotBtn");
   if (btn) btn.addEventListener("click", async () => {
-    btn.disabled = true;
+    btn.disabled = true; btn.classList.add("busy");
     try {
       await loadLib();
-      const canvas = await html2canvas(document.body, {
+      // What's on screen right now, at the page's width, without the top bar or this button
+      const w = document.documentElement.clientWidth, h = window.innerHeight, y = window.scrollY;
+      const url = await modernScreenshot.domToPng(document.body, {
+        width: w, height: h, scale: Math.min(2, window.devicePixelRatio || 1),
         backgroundColor: getComputedStyle(document.body).backgroundColor,
-        scale: Math.min(2, window.devicePixelRatio || 1), useCORS: true,
-        windowWidth: document.documentElement.clientWidth,
-        ignoreElements: n => n.hasAttribute && n.hasAttribute("data-noshot")
+        style: { transform: `translateY(${-y}px)`, margin: "0" },
+        filter: n => !(n.hasAttribute && n.hasAttribute("data-noshot"))
       });
-      const url = canvas.toDataURL("image/png");
       document.getElementById("shotImg").src = url;
       document.getElementById("shotDownload").href = url;
       modal.classList.add("open");
     } catch (e) {
       console.warn("Screenshot failed", e);
-    } finally { btn.disabled = false; }
+      alertShot();
+    } finally { btn.disabled = false; btn.classList.remove("busy"); }
   });
 })();

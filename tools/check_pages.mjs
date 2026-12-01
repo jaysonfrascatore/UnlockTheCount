@@ -45,9 +45,9 @@ const audit = () => {
     let base = rgb(getComputedStyle(document.documentElement).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 }; if (base.a < 1) base = { ...base, a: 1 };
     return layers.reverse().reduce((u, t) => over(t, u), base);
   };
-  // The old green accent family. Green that means "yes" or "up" (--up, the yes squares) is meant to be green.
+  // The old green accent family. Green that means "yes" or "up" (--up, #008000 for Presidential Candidate) is meant to be green.
   const UP = (() => { const d = document.createElement("i"); d.style.color = "var(--up)"; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })();
-  const emerald = (c, raw) => raw !== UP && c && c.a > 0.2 && c.g > c.r + 30 && c.g > c.b + 10 && c.g < 200;
+  const emerald = (c, raw) => raw !== UP && raw !== "rgb(0, 128, 0)" && c && c.a > 0.2 && c.g > c.r + 30 && c.g > c.b + 10 && c.g < 200;
   const out = { lowContrast: [], oldColors: [], whitePanels: [] };
   const seen = new Set();
   document.querySelectorAll("body *").forEach(el => {
