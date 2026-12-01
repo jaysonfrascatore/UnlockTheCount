@@ -422,7 +422,7 @@ function profileHTML(c, M){
 
 /* ---------- The Viability Market: #m-<id> ----------
    Before a candidate declares, it shows where they are forecast to poll if they run.
-   Seven inputs, each read from 0 to 1, are weighted into a forecast strength S, and the
+   Six inputs, each read from 0 to 1, are weighted into a forecast strength S, and the
    forecast share is 45 × S². It's averaged over 14 days, and a new range has to hold
    for 7 days before it shows, so it can't jump in a week. */
 const FORECAST = {
@@ -432,38 +432,36 @@ const FORECAST = {
     { id: "rank",       w: 1.25, label: "Government Ranking",  how: () => "Highest office held" },
     { id: "coalition",  w: 1.25, label: "Coalition backing",   how: c => `The groups and leaders behind ${pronoun(c) === "she" ? "her" : "him"}` },
     { id: "nomination", w: 1.00, label: "Previous nomination", how: c => `Has ${pronoun(c)} won or sought a nomination` },
-    { id: "standing",   w: 1.00, label: "Party Position",      how: () => "Where they stand within the party" },
     { id: "last",       w: 0.50, label: "Last election",       how: c => `${theirs(c)[0].toUpperCase() + theirs(c).slice(1)} most recent general election` }
   ],
   // Readings from 0 to 1 (primary polling, Government Ranking and the last election come from the maze)
   readings: {
-    "Kamala Harris":            { name: 1,    coalition: 1,    nomination: 1,   standing: 1 },
-    "Pete Buttigieg":           { name: 0.75, coalition: 0.66, nomination: 0.5, standing: 0.75 },
-    "Alexandria Ocasio-Cortez": { name: 0.75, coalition: 0.66, nomination: 0,   standing: 0.5 },
-    "Gavin Newsom":             { name: 0.75, coalition: 0.66, nomination: 0,   standing: 0.75 },
-    "Mark Kelly":               { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Andy Beshear":             { name: 0.25, coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Jon Ossoff":               { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Josh Shapiro":             { name: 0.5,  coalition: 0.66, nomination: 0,   standing: 0.75 },
-    "JB Pritzker":              { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Ro Khanna":                { name: 0.25, coalition: 0.33, nomination: 0,   standing: 0.5 },
-    "Rahm Emanuel":             { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Cory Booker":              { name: 0.5,  coalition: 0.33, nomination: 0.5, standing: 0.75 },
-    "Gretchen Whitmer":         { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 1 },
-    "JD Vance":                 { name: 1,    coalition: 1,    nomination: 0,   standing: 1 },
-    "Marco Rubio":              { name: 0.75, coalition: 0.66, nomination: 0.5, standing: 0.75 },
-    "Ron DeSantis":             { name: 0.75, coalition: 0.33, nomination: 0.5, standing: 0.75 },
-    "Ted Cruz":                 { name: 0.75, coalition: 0.33, nomination: 0.5, standing: 0.5 },
-    "Josh Hawley":              { name: 0.5,  coalition: 0.33, nomination: 0,   standing: 0.5 },
-    "Glenn Youngkin":           { name: 0.25, coalition: 0.33, nomination: 0,   standing: 0.75 },
-    "Tucker Carlson":           { name: 0.75, coalition: 0.33, nomination: 0,   standing: 0.5 },
-    "Donald Trump Jr.":         { name: 1,    coalition: 0.66, nomination: 0,   standing: 0.75 }
+    "Kamala Harris":            { name: 1,    coalition: 1,    nomination: 1 },
+    "Pete Buttigieg":           { name: 0.75, coalition: 0.66, nomination: 0.5 },
+    "Alexandria Ocasio-Cortez": { name: 0.75, coalition: 0.66, nomination: 0 },
+    "Gavin Newsom":             { name: 0.75, coalition: 0.66, nomination: 0 },
+    "Mark Kelly":               { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Andy Beshear":             { name: 0.25, coalition: 0.33, nomination: 0 },
+    "Jon Ossoff":               { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Josh Shapiro":             { name: 0.5,  coalition: 0.66, nomination: 0 },
+    "JB Pritzker":              { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Ro Khanna":                { name: 0.25, coalition: 0.33, nomination: 0 },
+    "Rahm Emanuel":             { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Cory Booker":              { name: 0.5,  coalition: 0.33, nomination: 0.5 },
+    "Gretchen Whitmer":         { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "JD Vance":                 { name: 1,    coalition: 1,    nomination: 0 },
+    "Marco Rubio":              { name: 0.75, coalition: 0.66, nomination: 0.5 },
+    "Ron DeSantis":             { name: 0.75, coalition: 0.33, nomination: 0.5 },
+    "Ted Cruz":                 { name: 0.75, coalition: 0.33, nomination: 0.5 },
+    "Josh Hawley":              { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Glenn Youngkin":           { name: 0.25, coalition: 0.33, nomination: 0 },
+    "Tucker Carlson":           { name: 0.75, coalition: 0.33, nomination: 0 },
+    "Donald Trump Jr.":         { name: 1,    coalition: 0.66, nomination: 0 }
   },
   text: {
     name: { 1: "Known nationwide", 0.75: "Widely known", 0.5: "Known in the party", 0.25: "Known in their state", 0: "Little known" },
     coalition: { 1: "Strong", 0.66: "Solid", 0.33: "Some", 0: "Little" },
-    nomination: { 1: "Was the nominee", 0.5: "Ran before", 0: "Never ran" },
-    standing: { 1: "Party center", 0.75: "Near the center", 0.5: "One wing of the party", 0.25: "The edge of the party" }
+    nomination: { 1: "Was the nominee", 0.5: "Ran before", 0: "Never ran" }
   },
   scale: 45, average: 14, hold: 7, pollFull: 40
 };
@@ -477,7 +475,7 @@ const BANDS = [
   { id: "zero",   label: "0%",                    range: "Not registering",     say: "at 0%" }
 ];
 function forecastReadings(c, pctNow){
-  const st = MAZE.standing[c.name] || {}, r = FORECAST.readings[c.name] || { name: 0, coalition: 0, nomination: 0, standing: 0.5 };
+  const st = MAZE.standing[c.name] || {}, r = FORECAST.readings[c.name] || { name: 0, coalition: 0, nomination: 0 };
   const le = st.lastElection != null ? st.lastElection : st.midterms != null ? st.midterms : null;
   return { ...r, polling: Math.min(1, pctNow / FORECAST.pollFull), rank: Math.max(st.govCurrent || 0, st.govFormer || 0), last: le == null ? 0.5 : (le + 1) / 2, _le: le };
 }
@@ -520,7 +518,7 @@ function marketHTML(c, M){
   const shareUrl = location.protocol === "file:" || window.STANDALONE_LINKS ? location.href.split("#")[0] + marketHref(c) : new URL((window.PAGE_ROOT || "../") + "candidates/" + c.id + "/market/", location.href).href;
   const rd = {
     name: FORECAST.text.name[r.name] || "", polling: pct(c.pct, c.rounded), rank: OFFICE_NAME[r.rank] || (c.meta.role.match(/Commentator|Businessman/) ? "Never elected" : "None"),
-    coalition: FORECAST.text.coalition[r.coalition] || "", nomination: FORECAST.text.nomination[r.nomination] || "", standing: FORECAST.text.standing[r.standing] || "",
+    coalition: FORECAST.text.coalition[r.coalition] || "", nomination: FORECAST.text.nomination[r.nomination] || "",
     last: r._le == null ? "Never on a ballot" : st.lastElection != null ? LAST_TEXT[st.lastElection] : "2026: " + (MID_TEXT[st.midterms] || "").toLowerCase()
   };
   const s2 = c.stage2, open = isOpen(c), she = pronoun(c), She = she[0].toUpperCase() + she.slice(1);
