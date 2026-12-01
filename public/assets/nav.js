@@ -16,7 +16,7 @@ window.SITE = {
   name: "Unlock The Count",
   brandHTML: "Unlock The Count",
   domain: "UnlockTheCount.com",
-  descriptor: "Election data for every level.",
+  descriptor: "Follow the 2028 Presidential Election with every possibility along the way.",
   updated: "Last updated on November 20th, 2026",
   kofi: "https://ko-fi.com/jaysonfras",
   creator: "Jayson Frascatore",

@@ -1,6 +1,6 @@
 # Unlock The Count
 
-Election data for every level.
+Follow the 2028 Presidential Election with every possibility along the way. From campaigns, polls, forecasts, and newsworthy trackers, there's always something new to unlock.
 
 ## Folder layout
 
