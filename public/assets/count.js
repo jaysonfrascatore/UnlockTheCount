@@ -432,7 +432,7 @@ const FORECAST = {
     { id: "rank",       w: 1.25, label: "Government Ranking",  how: () => "Highest office held" },
     { id: "coalition",  w: 1.25, label: "Coalition backing",   how: c => `The groups and leaders behind ${pronoun(c) === "she" ? "her" : "him"}` },
     { id: "nomination", w: 1.00, label: "Previous nomination", how: c => `Has ${pronoun(c)} won or sought a nomination` },
-    { id: "standing",   w: 1.00, label: "Standing Point",      how: () => "Where they stand within the party" },
+    { id: "standing",   w: 1.00, label: "Party Position",      how: () => "Where they stand within the party" },
     { id: "last",       w: 0.50, label: "Last election",       how: c => `${theirs(c)[0].toUpperCase() + theirs(c).slice(1)} most recent general election` }
   ],
   // Readings from 0 to 1 (primary polling, Government Ranking and the last election come from the maze)
