@@ -40,8 +40,9 @@ window.SITE = {
   // The three line menu next to Home
   menu: [
     { id: "methodology", label: "Methodology", href: "methodology/", note: "How every number is built" },
-    { id: "contact",     label: "Contact",     href: "contact/",     note: "For press and questions" },
-    { id: "press",       label: "In the News", href: "press/",       note: "Coverage of the site" }
+    { id: "contact",     label: "Contact",     href: "contact/",     note: "Coming soon" },
+    { id: "press",       label: "In the News", href: "press/",       note: "Coverage of the site" },
+    { id: "privacy",     label: "Privacy Policy", href: "privacy/",  note: "Cookies and ads" }
   ]
 };
 
@@ -116,7 +117,7 @@ window.setTheme = function (t, quiet) {
         <a class="brand" href="${page(root, "")}" aria-label="${S.name} home">${KEY}<span class="brand-word">${S.brandHTML}</span></a>
         <div class="navrow">
           <div class="menu ${S.menu.some(m => m.id === active) ? "here" : ""}" id="siteMenu">
-            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="siteMenuPanel" aria-label="More: Methodology, Contact, In the News">${MENU}</button>
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="siteMenuPanel" aria-label="More: Methodology, Contact, In the News, Privacy Policy">${MENU}</button>
             <div class="menu-panel" id="siteMenuPanel">
               ${S.menu.map(m => `<a class="${m.id === active ? "on" : ""}" href="${page(root, m.href)}"><b>${m.label}</b><span>${m.note}</span></a>`).join("")}
               <p class="menu-by">Created by ${S.creator}</p>

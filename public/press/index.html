@@ -59,12 +59,19 @@
 
       <article id="press">
         <h2>Press</h2>
-        <p>Writing about the site, or want to use a chart? The <a href="../contact/">contact page</a> has everything you need.</p>
+        <p>Press inquiries are welcome. A <a href="../contact/">contact</a> is coming soon.</p>
       </article>
 
 <script type="text/plain" id="press-fallback">
 year,date,outlet,project,summary,url
-2026,,Newsweek,The 29th Vote,"During the Senate Majority Leader race, Newsweek featured The 29th Vote in three different articles. The 29th Vote tracked where each Senate Democrat stood on supporting Chuck Schumer or Chris Van Hollen as the next Senate Majority Leader. On X, the tracker drew 675,000 views in its first 24 hours. The website then went on to average about 1,200 clicks per day, with users on it at any given hour. In its first week alone, The 29th Vote reached people in the United States and 130 other countries and territories.",
+2026,,Newsweek,The 29th Vote,"During the Senate Majority Leader race, Newsweek featured The 29th Vote in several articles. The 29th Vote tracked where each Senate Democrat stood on supporting Chuck Schumer or Chris Van Hollen as the next Senate Majority Leader. On X, the tracker drew 675,000 views in its first 24 hours. The website then went on to average about 1,200 clicks per day, with users on it at any given hour. In its first week alone, The 29th Vote reached people in the United States and 130 other countries and territories.",
+2026,2026-11-13,Newsweek,The 29th Vote,Chris Van Hollen's chances of beating Chuck Schumer to become Senate leader|Aliss Higham,https://www.newsweek.com/chris-van-hollens-chances-of-beating-chuck-schumer-to-become-senate-leader-12709400
+2026,2026-11-16,Newsweek,The 29th Vote,Chris Van Hollen's stance on Israel could decide his duel with Chuck Schumer|Khaleda Rahman,https://www.newsweek.com/chris-van-hollen-stance-israel-could-decide-duel-chuck-schumer-12719764
+2026,2026-11-16,Yahoo News,The 29th Vote,"Chris Van Hollen's stance on Israel could decide his duel with Chuck Schumer|Khaleda Rahman, from Newsweek",https://www.yahoo.com/news/politics/articles/chris-van-hollen-stance-israel-135357861.html
+2026,2026-11-23,Newsweek,The 29th Vote,Chris Van Hollen unveils AI plan in Chuck Schumer Senate Majority Leader battle|Lauren Giella,https://www.newsweek.com/van-hollen-outlines-ai-plan-in-challenge-to-schumer-for-senate-leadership-12759872
+2026,2026-11-23,Yahoo News,The 29th Vote,"Chris Van Hollen unveils AI plan in Chuck Schumer Senate Majority Leader battle|Lauren Giella, from Newsweek",https://www.yahoo.com/news/politics/articles/chris-van-hollen-unveils-ai-235905692.html
+2026,2026-11-23,Daily Kos,The 29th Vote,Schumer lays low; Van Hollen lays out his case|Michael Eric Ross,https://www.dailykos.com/stories/2026/11/23/800133104/community/headline-to-come/
+2026,2026-12-01,Newsweek,The 29th Vote,Van Hollen makes final pitch as Democrats vote on majority leader|Sam Stevenson,https://www.newsweek.com/chris-van-hollen-democrats-vote-majority-leader-12781495
 </script>
     </div>
   </div>
@@ -83,15 +90,15 @@ year,date,outlet,project,summary,url
 loadCSV("../data/press.csv", "press-fallback").then(rows => {
   const box = document.getElementById("pressList");
   const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  rows = rows.filter(r => r.outlet).sort((a, b) => (b.date || b.year || "").localeCompare(a.date || a.year || ""));
+  rows = rows.filter(r => r.outlet).sort((a, b) => !!a.date - !!b.date || (b.date || b.year || "").localeCompare(a.date || a.year || ""));   // the overview first, then newest articles
   if (!rows.length) { box.innerHTML = '<p class="press-empty">Nothing here yet.</p>'; return; }
   const when = r => r.date ? new Date(r.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : esc(r.year);
   box.innerHTML = rows.map(r => `<div class="press-item">
       <div class="press-when">${when(r)}</div>
       <div class="press-what">
         <b>${esc(r.outlet)}</b>${r.project ? `<span>${esc(r.project)}</span>` : ""}
-        <p>${esc(r.summary)}</p>
-        ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Read it</a>` : ""}
+        ${r.summary.includes("|") ? (([t, by]) => `<p class="press-head">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</p><p class="press-by">By ${esc(by)}</p>`)(r.summary.split("|"))
+          : `<p>${esc(r.summary)}</p>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.outlet)}</a>` : ""}`}
       </div>
     </div>`).join("");
 });

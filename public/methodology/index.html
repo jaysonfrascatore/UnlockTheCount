@@ -71,20 +71,20 @@
 
       <article id="data">
         <h2>Data</h2>
-        <p>Everything the site uses lives in plain files that anyone can open. There is no hidden database. These are the main ones.</p>
+        <p>Everything the site uses is public, and every number can be traced back to where it came from. These are the main sources.</p>
         <div class="tbl-wrap"><table class="maze-tbl about-tbl">
-          <thead><tr><th>File</th><th>What it holds</th><th>Where it comes from</th></tr></thead>
+          <thead><tr><th>Data</th><th>What it holds</th><th>Where it comes from</th></tr></thead>
           <tbody>
-            <tr><td><b>polling/</b></td><td>One file for every poll. The site combines them into polls.csv: the pollster, the dates, the sample and each candidate's share.</td><td>The pollsters' own releases. Each row links to its source.</td></tr>
-            <tr><td><b>pollsters.csv</b></td><td>Each pollster's grade and who gave it.</td><td>Published pollster ratings. Each grade links to its source.</td></tr>
-            <tr><td><b>news.csv</b></td><td>Every dated statement, trip, ad and news event that moves a number.</td><td>News reports and public statements. Every row has a link.</td></tr>
-            <tr><td><b>The launch log</b></td><td>Each candidate's Presidential Probability, saved once per day.</td><td>The model itself. Past days are never rewritten.</td></tr>
-            <tr><td><b>primary.json</b></td><td>The results of the primary simulations.</td><td>The model, run in Python.</td></tr>
-            <tr><td><b>model.json</b></td><td>Every weight and setting the model uses, in one place, including the 11,111 simulations.</td><td>My choices, written down before the data they score.</td></tr>
+            <tr><td><b>Polls</b></td><td>Every poll: the pollster, the dates, the sample and each candidate's share.</td><td>The pollsters' own releases. Each poll links to its source.</td></tr>
+            <tr><td><b>Pollster grades</b></td><td>Each pollster's grade and who gave it.</td><td>Published pollster ratings. Each grade links to its source.</td></tr>
+            <tr><td><b>News</b></td><td>Every dated statement, trip, ad and news event that moves a number.</td><td>News reports and public statements. Every entry has a link.</td></tr>
+            <tr><td><b>Daily record</b></td><td>Each candidate's Presidential Probability, saved once per day.</td><td>The model itself. Past days are never rewritten.</td></tr>
+            <tr><td><b>Primary simulations</b></td><td>The results of the primary simulations.</td><td>The model, run in Python.</td></tr>
+            <tr><td><b>Settings</b></td><td>Every weight and setting the model uses, in one place, including the 11,111 simulations.</td><td>My choices, written down before the data they score.</td></tr>
           </tbody>
         </table></div>
-        <p>Right now the data is thin. As of November 2026, the primary averages rest on one poll from AtlasIntel. The general election side has one poll from McLaughlin and Associates. That will grow as more pollsters ask about 2028. Until then, a single new poll can move a lot.</p>
-        <p>Nothing updates on its own yet. A new poll or statement counts once it's added to the files above. After that, the numbers recalculate the moment the page loads.</p>
+        <p>Right now the data is still thin. Polling of the 2028 field is just getting started, so a single new poll can move a lot. That will settle as more pollsters ask about 2028.</p>
+        <p>A new poll or statement counts as soon as it's added. After that, the numbers recalculate the moment the page loads.</p>
       </article>
 
       <article id="polls">
@@ -398,7 +398,7 @@
           <li>Past state results and the midterm history table, which are rounded.</li>
           <li>The party starting points in the Trackers.</li>
         </ul>
-        <p>Every one of these lives in a single settings file. I wrote them down before scoring the data, and they only change on purpose.</p>
+        <p>Every one of these is kept in one place. I wrote them down before scoring the data, and they only change on purpose.</p>
       </article>
 
       <article id="limits">
@@ -415,8 +415,8 @@
 
       <article id="updates">
         <h2>Updates</h2>
-        <p>The site runs on plain files. When a new poll, statement or vote is added, every number recalculates the next time the page loads.</p>
-        <p>Behind the site, a Python version of the model runs every morning. It does three jobs. It checks that the Python version and the website give exactly the same answers. It runs the primary simulations. It saves each day to the history files.</p>
+        <p>When a new poll, statement or vote is added, every number recalculates the next time the page loads.</p>
+        <p>Behind the site, a Python version of the model runs every morning. It does three jobs. It checks that the Python version and the website give exactly the same answers. It runs the primary simulations. It saves each day to the daily record.</p>
         <p>Every run goes to a test version first. Nothing reaches the live site until it passes all of the checks. The "Last updated" line at the top of every page shows when the data last changed.</p>
       </article>
 
@@ -427,7 +427,7 @@
 
       <article id="corrections">
         <h2>Corrections</h2>
-        <p>If you find a mistake, I want to know. That includes a wrong number, a broken link, or a statement read the wrong way. Every correction is made in the open, and the history files show when it was made.</p>
+        <p>If you find a mistake, I want to know. That includes a wrong number, a broken link, or a statement read the wrong way. Every correction is made in the open, and the daily record shows when it was made.</p>
         <p>Members of the press can use the <a href="../contact/">contact page</a>. Everyone else can reach me on X at <a href="https://x.com/JaysonFras" target="_blank" rel="noopener">@JaysonFras</a>. If the site helps you, you can <a href="https://ko-fi.com/jaysonfras" target="_blank" rel="noopener">support it here</a>.</p>
       </article>
 

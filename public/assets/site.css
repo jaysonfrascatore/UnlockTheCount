@@ -1305,6 +1305,10 @@ a.tracker-art{display:block}
 .ed-cd{text-align:right;font-size:12px;color:var(--ink-2);white-space:nowrap;flex:none}
 .ed-list .ed-cd b{display:block;font-family:var(--serif);font-size:28px;font-weight:600;line-height:1;color:var(--gold)}
 .ed-note{font-size:13px;color:var(--ink-3);margin-top:10px}
+.press-what .press-head{margin:6px 0 0;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25}
+.press-what .press-head a{font:inherit;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--gold) 55%,transparent);text-underline-offset:4px;text-decoration-thickness:1px}
+.press-what .press-head a:hover{color:var(--gold)}
+.press-what .press-by{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
 .news-list{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
 .news-list a{display:grid;grid-template-columns:130px 1fr;gap:4px 18px;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .news-list a:hover b{color:var(--gold)}

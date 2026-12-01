@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy</title>
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="description" content="How Unlock The Count handles your information, including cookies and Google advertising.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body>
+
+<header class="nav" data-nav data-root="../" data-active="privacy"></header>
+
+<main>
+<section class="page-hero">
+  <div class="wrap" data-head>
+    <h1>Privacy Policy</h1>
+    <p>Effective December 1, 2026</p>
+  </div>
+</section>
+
+<section class="block about-page">
+  <div class="wrap">
+    <div class="about-body solo">
+      <article id="summary">
+        <h2>Summary</h2>
+        <p>Unlock The Count has no accounts, no sign-ups and no forms. I don't collect your name, your email or anything else about you. The site shows ads from Google, and Google uses cookies to do that. The details are below.</p>
+      </article>
+
+      <article id="browser">
+        <h2>Your browser</h2>
+        <p>The site remembers two things in your browser, and only for the current visit: whether you picked day or night mode, and whether you've already seen the opening animation. Both stay on your device and are cleared when you close the tab. Neither is sent to me.</p>
+      </article>
+
+      <article id="ads">
+        <h2>Advertising</h2>
+        <p>This site uses Google AdSense to show ads.</p>
+        <ul class="about-list dots">
+          <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+          <li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
+          <li>You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google's Ads Settings</a>. You can also opt out of some third-party vendors' use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>.</li>
+          <li>To learn more, see <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use its services</a>.</li>
+        </ul>
+        <p>If you visit from the European Economic Area, the United Kingdom or Switzerland, you'll be asked for your consent before personalized ads are shown, and you can change that choice at any time.</p>
+      </article>
+
+      <article id="services">
+        <h2>Other services</h2>
+        <p>The site is hosted by GitHub Pages, and its fonts are loaded from Google Fonts. Like any web host, these services receive basic technical information when your browser asks for a page, such as your IP address and browser type. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>
+        <p>Links to news articles, X and Ko-fi take you to other websites, which have their own privacy policies.</p>
+      </article>
+
+      <article id="children">
+        <h2>Children</h2>
+        <p>This site is not directed to children under 13, and I don't knowingly collect information from them.</p>
+      </article>
+
+      <article id="changes">
+        <h2>Changes</h2>
+        <p>If this policy changes, the new version will be posted here with a new effective date.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer data-footer data-root="../"></footer>
+
+<script>window.PAGE_ROOT = "../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/common.js"></script>
+</body>
+</html>
