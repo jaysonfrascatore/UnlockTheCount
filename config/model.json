@@ -62,6 +62,11 @@
         "w": 0.5,
         "kind": "strength"
       },
+      "draft": {
+        "ring": 2,
+        "w": 0.5,
+        "kind": "strength"
+      },
       "national": {
         "ring": 2,
         "w": 0.5,
@@ -154,6 +159,22 @@
       "noise_neg": [
         "noise",
         -1
+      ],
+      "draft_group": [
+        "draft",
+        0.25
+      ],
+      "draft_committee": [
+        "draft",
+        0.5
+      ],
+      "draft_org": [
+        "draft",
+        0.75
+      ],
+      "draft_major": [
+        "draft",
+        1
       ]
     },
     "status": {

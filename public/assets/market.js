@@ -122,6 +122,7 @@ const MAZE = {
     { id: "statement",   ring: 7, w: 2.00, kind: "intent",   label: "Statement",                     level: "Personal", how: "What they say on the record about running, read on the Statement Scale from +1 (preparing to run) to −1 (a binding pledge not to). Their strongest statement counts in full, the next half, then a quarter. A statement the other way wipes the slate." },
     { id: "favorability",ring: 2, w: 0.50, kind: "strength", label: "Favorability",                  level: "Personal", how: "Net favorability among their own party: +20 or better = +1, even = 0, −20 or worse = −1." },
     { id: "congress",    ring: 2, w: 0.50, kind: "strength", label: "Congress role",                 level: "Personal", how: "Sitting member of Congress with a national platform. 1 if yes." , suggest: 0.5, why: "About right. A big platform helps, but Senate votes also keep them in Washington and off the trail." },
+    { id: "draft",       ring: 2, w: 0.50, kind: "strength", label: "Outside encouragement",         level: "National", how: "Outside groups urging them to run. Only the strongest effort counts: a draft group or petition 0.25, an organized draft committee or PAC 0.5, several groups or an established organization formally urging a run 0.75, a draft with 100,000+ pledges or $1 million+ raised 1. More posts from the same group don't add more." },
     { id: "national",    ring: 2, w: 0.50, kind: "strength", label: "National figure",                level: "National", how: "Has run nationally, held national office, or is a household name. 1 if yes." , suggest: 1.0, why: "It's a national-level element, so it belongs on an outer ring. Name recognition is most of what early primary polls measure." },
     { id: "govFormer",   ring: 2, w: 0.50, kind: "strength", label: "Former office",                 level: "National", how: "Government Ranking of the highest job they held before. It counts only when it ranks above their current job." },
     { id: "lastElection",ring: 3, w: 0.75, kind: "strength", label: "Last election",                 level: "State",    how: "Their last general election before 2026: won by 10+ = +1, won by less = +0.5, lost by less than 10 = −0.5, lost by 10+ = −1. Anyone on the 2026 ballot is scored by the midterms instead." },
@@ -213,7 +214,8 @@ function statementReading(list){
   return { reading: live.reduce((t, c) => t + c.r * c.share, 0), list: counted };
 }
 // news.csv "signal" column → maze element and reading (statements use the scale above)
-const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1] };
+const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1],
+  draft_group: ["draft", 0.25], draft_committee: ["draft", 0.5], draft_org: ["draft", 0.75], draft_major: ["draft", 1] };
 STATEMENT_SCALE.forEach(s => SIGNAL_MAP[s.id] = ["statement", s.r]);
 const LW_START = "2026-06-01";   // Presidential Probability is scored from here (the Statement Scale's first dated entries)
 /* Presidential Probability: the chance each person declares a candidacy.
@@ -352,9 +354,11 @@ async function loadMarket(){
       if (said.length) rows.push({ id: "statement", e: MAZE_BY_ID.statement, reading: words.reading, pts: MAZE_BY_ID.statement.w * words.reading,
         note: `${said.length} statement${said.length === 1 ? "" : "s"} on the record`, words: words.list });
       const seenStates = new Set();
+      let draft = null;   // outside encouragement: only the strongest effort counts
       news.forEach(n => {
         if (n.candidate !== name || !n.signal || n.date > d) return;
         const m = SIGNAL_MAP[n.signal]; if (!m || m[0] === "statement") return;
+        if (m[0] === "draft") { if (!draft || m[1] > draft.r) draft = { r: m[1], text: n.headline, date: n.date }; return; }
         if (m[0] === "travel") {
           const stt = (n.state || "").toUpperCase();
           if (!MAZE.keyStates.includes(stt) || stt === MAZE.home[name] || seenStates.has(stt)) return;
@@ -362,6 +366,7 @@ async function loadMarket(){
         }
         add(m[0], m[1], n.headline, n.date);
       });
+      if (draft) add("draft", draft.r, draft.text, draft.date);
       const intent = rows.filter(r => r.e.kind === "intent").reduce((t, r) => t + r.pts, 0);
       const strength = rows.filter(r => r.e.kind === "strength").reduce((t, r) => t + r.pts, 0);
       return { rows, intent, strength, x: logit(MAZE.base) + MAZE.intentScale * intent + MAZE.strengthScale * strength };

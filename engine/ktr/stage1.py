@@ -142,11 +142,16 @@ class Stage1:
             rows.append({"id": "statement", "reading": reading, "pts": el["statement"]["w"] * reading, "kind": "intent",
                          "note": "%d statement%s on the record" % (len(said), "" if len(said) == 1 else "s"), "words": words})
         seen = set()
+        draft = None   # outside encouragement: only the strongest effort counts
         for n in self.news:
             if n["candidate"] != name or not n.get("signal") or n["date"] > d:
                 continue
             m = s1["signals"].get(n["signal"])
             if not m:
+                continue
+            if m[0] == "draft":
+                if draft is None or m[1] > draft[0]:
+                    draft = (m[1], n["headline"], n["date"])
                 continue
             if m[0] == "travel":
                 st = (n.get("state") or "").upper()
@@ -154,6 +159,8 @@ class Stage1:
                     continue
                 seen.add(st)
             add(m[0], m[1], n["headline"], n["date"])
+        if draft:
+            add("draft", draft[0], draft[1], draft[2])
         intent = sum(r["pts"] for r in rows if r["kind"] == "intent")
         strength = sum(r["pts"] for r in rows if r["kind"] == "strength")
         x = logit(s1["base"]) + s1["intentScale"] * intent + s1["strengthScale"] * strength
