@@ -56,7 +56,7 @@ window.CAND_COLORS = {
   "Andy Beshear": "#a7c957",
   "Jon Ossoff": "#e3f2fd",
   "Mark Kelly": "#004052",
-  "Marco Rubio": "#9d0208",
+  "Marco Rubio": "#FF4D00",
   "JD Vance": "#d00000",
   "Ron DeSantis": "#e56b6f",
   "Johnny McEntee": "#ee9b00",
@@ -72,7 +72,7 @@ window.CAND_COLORS = {
   "Gretchen Whitmer": "#f4a261",
   "Donald Trump Jr.": "#7d8597",
   "Ted Cruz": "#b08968",
-  "Rick Scott": "#bc4749"
+  "Rick Scott": "#FF6F52"
 };
 window.candColor = name => window.CAND_COLORS[name] || "#8c949e";
 
