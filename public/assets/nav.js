@@ -71,7 +71,8 @@ window.CAND_COLORS = {
   "Cory Booker": "#b8a1ff",
   "Gretchen Whitmer": "#f4a261",
   "Donald Trump Jr.": "#7d8597",
-  "Ted Cruz": "#b08968"
+  "Ted Cruz": "#b08968",
+  "Rick Scott": "#bc4749"
 };
 window.candColor = name => window.CAND_COLORS[name] || "#8c949e";
 

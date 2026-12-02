@@ -281,6 +281,12 @@
         "congress": 1,
         "govCurrent": 0.75,
         "lastElection": 1
+      },
+      "Rick Scott": {
+        "congress": 1,
+        "homeState": 0.5,
+        "govCurrent": 0.75,
+        "lastElection": 1
       }
     },
     "home": {
@@ -304,7 +310,8 @@
       "Donald Trump Jr.": "FL",
       "Ted Cruz": "TX",
       "Glenn Youngkin": "VA",
-      "Josh Hawley": "MO"
+      "Josh Hawley": "MO",
+      "Rick Scott": "FL"
     },
     "contenderAt": 0.649,
     "simulations": 11111,
@@ -313,7 +320,9 @@
         "Rahm Emanuel",
         "Ro Khanna"
       ],
-      "R": []
+      "R": [
+        "Rick Scott"
+      ]
     }
   },
   "polls": {
@@ -783,6 +792,12 @@
             0.3,
             0.8,
             0.1
+          ],
+          "Rick Scott": [
+            0.6,
+            0.4,
+            0.4,
+            0.2
           ]
         },
         "calendar": [

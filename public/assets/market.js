@@ -43,7 +43,8 @@ const PROFILES = {
   "Donald Trump Jr.":         { role: "Businessman",                      from: "New York",       bio: "Executive vice president of the Trump Organization and the president's eldest son. Has never run for office." },
   "Ted Cruz":                 { role: "U.S. Senator, Texas",              from: "Texas",          bio: "Texas senator since 2013 and runner-up for the 2016 Republican nomination. Previously Texas solicitor general." },
   "Glenn Youngkin":           { role: "Former Governor of Virginia",      from: "Virginia",       bio: "Governor of Virginia from 2022 to 2026. A former private-equity executive at the Carlyle Group." },
-  "Josh Hawley":              { role: "U.S. Senator, Missouri",           from: "Missouri",       bio: "Missouri senator since 2019. Previously the state's attorney general." }
+  "Josh Hawley":              { role: "U.S. Senator, Missouri",           from: "Missouri",       bio: "Missouri senator since 2019. Previously the state's attorney general." },
+  "Rick Scott":               { role: "U.S. Senator, Florida",            from: "Florida",        bio: "Florida senator since 2019 and governor of Florida from 2011 to 2019. Chaired the National Republican Senatorial Committee and ran for Senate Republican leader in 2022 and 2024." }
 };
 const slug = n => n.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 const initials = n => n.replace(/\bJr\.?/, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 3).replace(/^(\w)\w?(\w)$/, "$1$2");
@@ -155,11 +156,12 @@ const MAZE = {
     "Donald Trump Jr.":         { national: 1, homeState: 0.5 },
     "Ted Cruz":                 { congress: 1, national: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 0.5 },
     "Glenn Youngkin":           { govFormer: 0.7, lastElection: 0.5 },
-    "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 }
+    "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 },
+    "Rick Scott":               { congress: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 1 }
   },
   home: { "Jon Ossoff": "GA", "Alexandria Ocasio-Cortez": "NY", "Pete Buttigieg": "MI", "Kamala Harris": "CA", "Mark Kelly": "AZ", "Gavin Newsom": "CA",
     "Andy Beshear": "KY", "Josh Shapiro": "PA", "JB Pritzker": "IL", "Rahm Emanuel": "IL", "Ro Khanna": "CA", "Cory Booker": "NJ", "Gretchen Whitmer": "MI", "Marco Rubio": "FL", "JD Vance": "OH",
-    "Ron DeSantis": "FL", "Tucker Carlson": "DC", "Donald Trump Jr.": "FL", "Ted Cruz": "TX", "Glenn Youngkin": "VA", "Josh Hawley": "MO" },
+    "Ron DeSantis": "FL", "Tucker Carlson": "DC", "Donald Trump Jr.": "FL", "Ted Cruz": "TX", "Glenn Youngkin": "VA", "Josh Hawley": "MO", "Rick Scott": "FL" },
   // Facts that need a source before they count. Each sits in the PDP until it's sourced.
   notes: {
     "Marco Rubio": "Said in 2025 he would back Vance if Vance runs. Add it as a sourced statement (−1) to count it.",
@@ -286,7 +288,7 @@ const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(
 const isNamed = c => !/^undecided|^other|^someone/i.test(c.name);
 
 // Tracked before any poll names them: they join their party's field at 0% until one does
-const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: [] };
+const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: ["Rick Scott"] };
 
 /* ---------- Build the market from the poll and news files ---------- */
 async function loadMarket(){

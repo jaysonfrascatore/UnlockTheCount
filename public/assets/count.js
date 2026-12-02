@@ -454,6 +454,7 @@ const FORECAST = {
     "Ron DeSantis":             { name: 0.75, coalition: 0.33, nomination: 0.5 },
     "Ted Cruz":                 { name: 0.75, coalition: 0.33, nomination: 0.5 },
     "Josh Hawley":              { name: 0.5,  coalition: 0.33, nomination: 0 },
+    "Rick Scott":               { name: 0.5,  coalition: 0.33, nomination: 0 },
     "Glenn Youngkin":           { name: 0.25, coalition: 0.33, nomination: 0 },
     "Tucker Carlson":           { name: 0.75, coalition: 0.33, nomination: 0 },
     "Donald Trump Jr.":         { name: 1,    coalition: 0.66, nomination: 0 }
