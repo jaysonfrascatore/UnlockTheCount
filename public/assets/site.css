@@ -1363,6 +1363,7 @@ a.tracker-art{display:block}
 .pm-wrap svg{width:100%;height:auto;display:block}
 .pm-wrap path{stroke:var(--bg);stroke-width:1;stroke-linejoin:round;cursor:pointer;transition:opacity .2s}
 .pm-wrap path:hover{opacity:.82}
+.pm-wrap path.has{stroke:color-mix(in srgb,var(--ink) 45%,transparent)}
 .pm-wrap path.pick{stroke:var(--gold);stroke-width:2.5}
 .pm-badge{pointer-events:none}
 .pm-badge circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
