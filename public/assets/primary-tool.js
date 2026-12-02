@@ -199,7 +199,7 @@
         if (!inCal.has(ab)) { g += `<path d="${d}" class="pt-off"/>`; continue; }
         const s = cal.find(x => x.state === ab), w = winnerShown(ab);
         let fill = TOSS, op = 1;
-        if (w && w.c) { fill = colorOf(w.c); if (S.view === "forecast") op = 0.35 + 0.65 * Math.min(1, Math.max(0, (w.p - 0.3) / 0.5)); }
+        if (w && w.c) fill = colorOf(w.c);   // one solid color per candidate: shading by margin is for the general election only
         const cty = showCounties && CO.states[ab];
         g += `<path d="${d}" class="pt-st ${s.st ? "stt" : "early"} ${cty ? "has-cty" : ""} ${S.zoom === ab ? "sel" : ""}" data-st="${ab}" style="fill:${cty ? "transparent" : fill};fill-opacity:${op.toFixed(2)}"><title>${NAMES[ab]}${w && w.c ? ": " + w.c.name + (w.p ? " " + P0(w.p) : "") : ": tossup"}</title></path>`;
       }

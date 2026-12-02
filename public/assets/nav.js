@@ -49,7 +49,7 @@ window.SITE = {
 /* Candidate colors: every line graph and bar graph uses these.
    Add or change a color here and it changes everywhere. */
 window.CAND_COLORS = {
-  "Kamala Harris": "#03045e",
+  "Kamala Harris": "#0077b6",
   "Pete Buttigieg": "#b5e48c",
   "Alexandria Ocasio-Cortez": "#d100d1",
   "Gavin Newsom": "#00afb9",
