@@ -58,11 +58,11 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .ev270{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--faint);margin-top:6px;text-transform:uppercase}
 
 /* Map + side */
-.map-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;margin-top:22px}
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}
 .usmap{width:100%;height:auto;display:block}
 .usmap path{stroke:var(--bg);stroke-linejoin:round;stroke-width:1;cursor:pointer;transition:fill .35s,opacity .2s}
-.usmap path:hover,.usmap path.sel{stroke:var(--ink);stroke-width:2}
-.usmap text{font-family:var(--sans);font-size:11px;font-weight:800;fill:#fff;stroke:rgba(0,0,0,.4);stroke-width:2.4px;paint-order:stroke;pointer-events:none;text-anchor:middle}
+.usmap path:hover{stroke:var(--ink);stroke-width:1.6}.usmap path.sel{stroke:var(--gold);stroke-width:2.5}
+
 .usmap text .ev{font-size:9px;font-weight:600;opacity:.9}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .st-chip{font-size:11px;font-weight:800;padding:6px 9px;border-radius:999px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45);border:1px solid transparent;min-width:54px;text-align:center}
@@ -4508,6 +4508,7 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 <script src="../assets/common.js"></script>
 <script src="../assets/polls-core.js"></script>
 <script src="../assets/us-map.js"></script>
+<script src="../assets/map-zoom.js"></script>
 <script src="../assets/forecast.js"></script>
 <script src="../assets/market.js"></script>
 <script src="../assets/count.js"></script>
@@ -4524,14 +4525,19 @@ const RCOL = r => r ? `var(--${r})` : "var(--none)";
 const pc = p => (p * 100 >= 99.5 ? ">99" : p * 100 < 0.5 ? "<1" : Math.round(p * 100)) + "%";
 const pc1 = p => (p * 100).toFixed(1) + "%";
 
-function drawMap(svgSel, fillFor, onClick){
+function drawMap(svgSel, fillFor, onClick, zoomOnClick){
   const svg = $(svgSel);
-  svg.setAttribute("viewBox", `0 0 ${US_MAP.width} ${US_MAP.height}`);
+  // A big map that zooms: pinch on a phone, buttons or a double-click on a laptop
+  if (!svg._zoom) {
+    svg.setAttribute("viewBox", `0 0 ${US_MAP.width} ${US_MAP.height}`);
+    const box = document.createElement("div"); svg.parentNode.insertBefore(box, svg); box.appendChild(svg);
+    svg._zoom = MapZoom(box, { full: [0, 0, US_MAP.width, US_MAP.height],
+      labels: () => [...svg.querySelectorAll("path[data-st]")].filter(p => p.dataset.st !== "HI").map(p => ({ ab: p.dataset.st, sub: EV[p.dataset.st], fill: getComputedStyle(p).fill })) });
+  }
   svg.innerHTML = Object.entries(US_MAP.paths).map(([ab, d]) =>
-    `<path data-st="${ab}" d="${d}" fill="${fillFor(ab)}"><title>${STATE_NAMES[ab] || ab}${EV[ab] ? " · " + EV[ab] + " electoral votes" : ""}</title></path>`).join("") +
-    Object.entries(US_MAP.centers).filter(([ab]) => !SMALL.includes(ab) && ab !== "HI").map(([ab, [x, y]]) =>
-    `<text x="${x}" y="${y}">${ab}<tspan class="ev" x="${x}" dy="11">${EV[ab] || ""}</tspan></text>`).join("");
-  svg.querySelectorAll("path").forEach(p => p.addEventListener("click", () => onClick(p.dataset.st)));
+    `<path data-st="${ab}" d="${d}" fill="${fillFor(ab)}"><title>${STATE_NAMES[ab] || ab}${EV[ab] ? " · " + EV[ab] + " electoral votes" : ""}</title></path>`).join("");
+  svg.querySelectorAll("path").forEach(p => p.addEventListener("click", () => { onClick(p.dataset.st); if (zoomOnClick) svg._zoom.zoomTo(pathBox(p.dataset.st, US_MAP.paths[p.dataset.st]), 0.7); }));
+  svg._zoom.relabel();
 }
 function chipRow(sel, list, fillFor, ratingOf, onClick){
   $(sel).innerHTML = list.map(ab => `<button class="st-chip ${ratingOf(ab) === "toss" ? "toss" : ""} r-${ratingOf(ab) || "none"}" data-st="${ab}" style="background:${fillFor(ab)}">${ab} <small>${EV[ab]}</small></button>`).join("");
@@ -4557,7 +4563,7 @@ function renderForecast(){
   $("#fLegend").innerHTML = R7.map(r => `<span><i style="background:${RCOL(r)}"></i>${RLABEL[r]} <b>${counts[r]}</b></span>`).join("");
   const byId = Object.fromEntries(states.map(s => [s.st, s]));
   const fill = st => byId[st] ? RCOL(byId[st].rating) : "var(--none)";
-  drawMap("#fMap", fill, showState);
+  drawMap("#fMap", fill, showState, true);
   chipRow("#fChips", [...SMALL, ...DISTRICTS], fill, st => byId[st] && byId[st].rating, showState);
   showState(sim.tipping[0] ? sim.tipping[0].st : "PA");
 
@@ -4681,6 +4687,7 @@ function blank(){ rating = {}; Object.keys(EV).forEach(s => rating[s] = "toss");
 function paint(st){ rating[st] = brush; paintBuild(); }
 function paintBuild(){
   $$("#bMap path").forEach(p => p.setAttribute("fill", RCOL(rating[p.dataset.st])));
+  if ($("#bMap")._zoom) $("#bMap")._zoom.relabel();
   chipRow("#bChips", [...SMALL, ...DISTRICTS], s => RCOL(rating[s]), s => rating[s], paint);
   const c = Object.fromEntries(R7.map(r => [r, 0]));
   Object.entries(EV).forEach(([s, v]) => { if (rating[s]) c[rating[s]] += v; });

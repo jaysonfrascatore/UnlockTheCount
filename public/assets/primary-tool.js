@@ -213,13 +213,18 @@
         // state outlines on top of the counties
         g += cal.filter(s => CO.states[s.state]).map(s => `<path d="${US_MAP.paths[s.state]}" class="pt-line"/>`).join("");
       }
-      const k = +vb().split(" ")[2] / Math.max(280, $h("#ptMap").clientWidth || W) * 1.1;   // about 12px on screen at any zoom or width
-      const labels = cal.map(s => { const b = bboxOf(s.state); return b ? `<text class="pt-ab" x="${b.x + b.w / 2}" y="${(b.y + b.h / 2 + 4 * k).toFixed(1)}" style="font-size:${(11 * k).toFixed(2)}px;stroke-width:${(2.6 * k).toFixed(2)}px">${s.state}</text>` : ""; }).join("");
-      $h("#ptMap").innerHTML = `<svg viewBox="${vb()}" role="img" aria-label="${p === "D" ? "Democratic" : "Republican"} primary map, early states through Super Tuesday">${g}${labels}</svg>`;
+      // Labels come from the zoom system: the same size on screen at any zoom, Northeast ones out in the Atlantic
+      LABELS = cal.map(s => { const w = winnerShown(s.state); return { ab: s.state, fill: w && w.c ? colorOf(w.c) : TOSS }; });
+      const box = $h("#ptMap"), tmp = document.createElement("div");
+      tmp.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p === "D" ? "Democratic" : "Republican"} primary map, early states through Super Tuesday">${g}</svg>`;
+      const old = box.querySelector("svg"); if (old) old.replaceWith(tmp.firstChild); else box.prepend(tmp.firstChild);
+      if (!ZOOM) ZOOM = MapZoom(box, { full: [0, 0, W, H], labels: () => LABELS, onReset: () => { if (S.zoom) { S.zoom = null; drawMap(); statePanel(); } } });
+      ZOOM.relabel();
       $h("#ptMapTitle").textContent = S.zoom ? NAMES[S.zoom] : (p === "D" ? "Democratic Primary" : "Republican Primary") + " · early states through Super Tuesday";
-      $h("#ptOut").hidden = !S.zoom;
+      $h("#ptOut").hidden = true;   // the map's own Full map button does this now
       legend();
     }
+    let ZOOM = null, LABELS = [];
     const BB = {};
     function bboxOf(ab){
       if (BB[ab]) return BB[ab];
@@ -227,26 +232,16 @@
       for (let i = 0; i + 1 < nums.length; i += 2) { x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]); y0 = Math.min(y0, nums[i + 1]); y1 = Math.max(y1, nums[i + 1]); }
       return BB[ab] = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     }
-    function vb(){
-      if (!S.zoom) return `0 0 ${W} ${H}`;
-      const b = bboxOf(S.zoom), pad = Math.max(b.w, b.h) * 0.18, ar = W / H;
-      let w = b.w + pad * 2, h = b.h + pad * 2; if (w / h < ar) w = h * ar; else h = w / ar;
-      return `${(b.x + b.w / 2 - w / 2).toFixed(1)} ${(b.y + b.h / 2 - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
-    }
-    // Smooth zoom: animate the viewBox
+    // Click a state: the map glides in to it
     function zoomTo(ab){
-      const svg = $h("#ptMap svg"), from = svg.getAttribute("viewBox").split(" ").map(Number);
-      S.zoom = ab; drawMap(); const to = $h("#ptMap svg").getAttribute("viewBox").split(" ").map(Number), el = $h("#ptMap svg");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { statePanel(); return; }
-      const t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
-      const step = now => { const t = Math.min(1, (now - t0) / 650), k = ease(t); el.setAttribute("viewBox", from.map((v, i) => (v + (to[i] - v) * k).toFixed(1)).join(" ")); if (t < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
+      S.zoom = ab; drawMap();
+      if (ZOOM) ZOOM.zoomTo(bboxOf(ab), 0.8);
       statePanel();
     }
     function legend(){
       const p = S.party, list = listOf(p);
       const leaders = S.view === "forecast" ? [...new Set(calStates().map(st => (winnerShown(st.state) || {}).c).filter(Boolean))] : [];
-      $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${dispName(c.name)} leads</span>`).join("") + `<span>Deeper color: a likelier win</span>`
+      $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${dispName(c.name)} leads</span>`).join("") 
         : `<span><i style="background:${TOSS}"></i>Tossup (left to the simulations)</span>`) + `<span><i class="off"></i>Votes later</span>`;
       $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${S.county ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state.`;
       $h("#ptBrushes").innerHTML = list.map(c => { const src = photoSrc(c.id);
@@ -353,11 +348,11 @@
       const v = e.target.closest("#ptView button"), pa = e.target.closest("#ptParty button"), lv = e.target.closest("#ptLevel button");
       if (v || pa || lv) {
         const grp = (v || pa || lv).parentElement; grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === (v || pa || lv)));
-        if (v) S.view = v.dataset.v; if (pa) { S.party = pa.dataset.p; S.brush = null; S.zoom = null; } if (lv) { S.county = lv.dataset.l === "county"; S.brush = null; }
+        if (v) S.view = v.dataset.v; if (pa) { S.party = pa.dataset.p; S.brush = null; S.zoom = null; if (ZOOM) ZOOM.reset(); } if (lv) { S.county = lv.dataset.l === "county"; S.brush = null; }
         full(); return;
       }
       const br = e.target.closest(".pt-brush"); if (br) { S.brush = S.brush === br.dataset.b ? null : br.dataset.b; legend(); return; }
-      if (e.target.closest("#ptOut")) { S.zoom = null; full(); return; }
+      if (e.target.closest("#ptOut")) { S.zoom = null; if (ZOOM) ZOOM.reset(); full(); return; }
       if (e.target.closest("#ptClear")) { S.picks[S.party] = {}; S.cpicks[S.party] = {}; changed(); return; }
       if (e.target.closest("#ptAll")) { paintAll(); return; }
       if (e.target.closest("#ptShot")) { const m = $h("#ptSaveMenu"); m.hidden = !m.hidden; $h("#ptShot").setAttribute("aria-expanded", !m.hidden); return; }
@@ -387,11 +382,13 @@
     /* ---------- Save Map: a branded image, night or day ---------- */
     function saveImage(theme){
       const p = S.party, list = S.sim[p].list, svg = $h("#ptMap svg").cloneNode(true);
-      svg.querySelectorAll("title").forEach(t => t.remove());
+      svg.querySelectorAll("title, g.zm-labels").forEach(t => t.remove());
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.removeAttribute("style");
+      usLabels(svg, LABELS, [0, 0, W, H]);
       const T = theme === "light"
         ? { bg: "#e7ecef", panel: "#f3f6f8", ink: "#1b1424", soft: "#544d60", off: "#cfd6db", line: "rgba(90,24,154,.22)", accent: "#5a189a" }
         : { bg: "#0b0a08", panel: "#14120e", ink: "#f3eee3", soft: "#a39a88", off: "#2b2822", line: "rgba(214,178,94,.24)", accent: "#c9a24a" };
-      const css = `.pt-off{fill:${T.off};stroke:${T.bg};stroke-width:.6}.pt-st,.pt-cty path{stroke:${T.bg};stroke-width:.6}.pt-line{fill:none;stroke:${T.bg};stroke-width:1.6}.pt-ab{font:800 13px Helvetica,Arial,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3}`;
+      const css = `.pt-off{fill:${T.off};stroke:${T.bg};stroke-width:.6}.pt-st,.pt-cty path{stroke:${T.bg};stroke-width:.6}.pt-line{fill:none;stroke:${T.bg};stroke-width:1.6}.pt-ab{font:800 13px Helvetica,Arial,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3}.zm-lab{font-family:Helvetica,Arial,sans-serif;font-weight:700;fill:#fff;text-anchor:middle}.zm-lab.dk{fill:#14110c}.zm-lab.far{fill:${T.soft}}.zm-sub{font-weight:600}.zm-co{stroke:${T.soft}}`;
       svg.querySelectorAll(".pt-st.has-cty").forEach(n => n.style.fill = "transparent");
       const rows = [...$h("#ptDel").querySelectorAll(".pt-dels span[data-n]")].slice(0, 6).map(sp => { const b = sp.querySelector("b"); const c = list.find(x => x.name === sp.dataset.n); return { nm: c ? c.name : sp.dataset.n, d: b ? b.textContent : "", c }; });
       const esc = v => String(v).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);

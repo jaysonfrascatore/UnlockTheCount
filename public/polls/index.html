@@ -309,6 +309,7 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 
 <script src="../assets/nav.js"></script>
 <script src="../assets/us-map.js"></script>
+<script src="../assets/map-zoom.js"></script>
 <script src="../assets/polls-core.js"></script>
 <script src="../assets/common.js"></script>
 <script src="../assets/market.js"></script>
@@ -420,7 +421,7 @@ function pgRender(polls, race, today){
 /* ---------- State map: each state in the color of whoever leads its polls ---------- */
 const ST_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
 const RACE_LABEL = { dem_primary: "Democratic primary", rep_primary: "Republican primary", general: "General election" };
-let ST_PICK = null;
+let ST_PICK = null, ST_ZOOM = null, ST_LABELS = [], ST_LEAD = {}, ST_RACE = "", ST_COUNT = () => 0, ST_REDRAW = () => {};
 function stRender(statePolls, race, today){
   PG_PARTY = race === "rep_primary" ? "R" : "D";
   const since = statePolls.filter(p => p.end >= PG_FROM);   // state polls are rare: one still in the field after the midterms counts
@@ -433,26 +434,38 @@ function stRender(statePolls, race, today){
   const nStates = Object.keys(leader).length, nPolls = since.filter(p => p.races[race]).length;
   $("#stTitle").textContent = `${RACE_LABEL[race]} · state polls · ${PG_MODE === "u" ? "unweighted" : "weighted"}`;
   $("#stSub").textContent = nPolls ? `${nPolls} poll${nPolls === 1 ? "" : "s"} in ${nStates} state${nStates === 1 ? "" : "s"} since the midterms. Each state is in the color of whoever leads its polls. Click a state for its polls.` : "No state polls of this primary since the midterms yet.";
-  const M = window.US_MAP, bk = matchMedia("(max-width: 700px)").matches ? 1.8 : 1;   // bigger poll counts on phones
+  const M = window.US_MAP;
   const paths = Object.entries(M.paths).map(([st, d]) => {
     const L = leader[st], fill = L ? candColor(L.name) : "var(--pm-empty)";
     return `<path d="${d}" data-st="${st}" class="${L ? "has" : ""}${st === ST_PICK ? " pick" : ""}" style="fill:${fill}"/>`;
   }).join("");
-  const badges = Object.keys(leader).map(st => { const c = M.centers[st]; if (!c) return ""; const n = countOf(st, race);
-    return `<g class="pm-badge" transform="translate(${c[0]},${c[1]}) scale(${bk})"><circle r="11"/><text dy="4">${n}</text></g>`; }).join("");
-  $("#stMap").innerHTML = `<div class="pm-wrap"><svg viewBox="0 0 ${M.width} ${M.height}" role="img" aria-label="${RACE_LABEL[race]} poll leaders by state">${paths}${badges}</svg><div class="pg-tip" hidden></div></div>
-    <div class="pm-key">${[...new Set(Object.values(leader).map(l => l.name))].map(n => `<span><i style="background:${candColor(n)}"></i>${pgShort(n)}</span>`).join("")}<span><i class="pm-empty"></i>No polls yet</span><span class="pm-key-n"><b class="pm-badge-k">3</b> = number of polls</span></div>`;
+  // One map box that keeps its zoom; only the shapes inside it are redrawn
+  if (!$("#stMap .pm-wrap")) {
+    $("#stMap").innerHTML = `<div class="pm-wrap"><svg viewBox="0 0 ${M.width} ${M.height}" role="img"></svg><div class="pg-tip" hidden></div></div><div class="pm-key"></div>`;
+    ST_ZOOM = MapZoom($("#stMap .pm-wrap"), { full: [0, 0, M.width, M.height], labels: () => ST_LABELS });
+  }
+  ST_LABELS = Object.keys(M.paths).filter(st => st !== "HI" || leader[st]).map(st => ({ ab: st, sub: leader[st] ? countOf(st, race) : null, fill: leader[st] ? candColor(leader[st].name) : "" }));
+  const svgNew = $("#stMap svg");
+  svgNew.setAttribute("aria-label", `${RACE_LABEL[race]} poll leaders by state`);
+  svgNew.innerHTML = paths;
+  ST_ZOOM.relabel();
+  $("#stMap .pm-key").innerHTML = `${[...new Set(Object.values(leader).map(l => l.name))].map(n => `<span><i style="background:${candColor(n)}"></i>${pgShort(n)}</span>`).join("")}<span><i class="pm-empty"></i>No polls yet</span><span class="pm-key-n">The number under a state is how many polls it has</span>`;
   const svg = $("#stMap svg"), tip = $("#stMap .pg-tip"), wrap = $("#stMap .pm-wrap");
-  svg.addEventListener("pointermove", e => {
-    const st = e.target.dataset && e.target.dataset.st; if (!st) { tip.hidden = true; return; }
-    const L = leader[st], wr = wrap.getBoundingClientRect();
-    tip.innerHTML = `<div class="pg-tip-h">${ST_NAMES[st] || st}</div>${L ? `<div class="pg-tip-r"><span>${pgPhoto(L.name, "sm")}${pgShort(L.name)} leads</span><b>${L.avg.toFixed(1)}%</b></div>` : ""}<div class="pg-tip-r"><span>${RACE_LABEL[race]} polls</span><b>${countOf(st, race)}</b></div>`;
-    tip.hidden = false;
-    tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, e.clientX - wr.left + 16)) + "px";
-    tip.style.top = Math.max(0, e.clientY - wr.top - tip.offsetHeight - 10) + "px";
-  });
-  svg.addEventListener("pointerleave", () => { tip.hidden = true; });
-  svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; ST_PICK = st; stRender(statePolls, race, today); $("#stPanel").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  if (!wrap.dataset.wired) {
+    wrap.dataset.wired = "1";
+    svg.addEventListener("pointermove", e => {
+      const st = e.target.dataset && e.target.dataset.st; if (!st || e.pointerType === "touch") { tip.hidden = true; return; }
+      const L = ST_LEAD[st], wr = wrap.getBoundingClientRect();
+      tip.innerHTML = `<div class="pg-tip-h">${ST_NAMES[st] || st}</div>${L ? `<div class="pg-tip-r"><span>${pgPhoto(L.name, "sm")}${pgShort(L.name)} leads</span><b>${L.avg.toFixed(1)}%</b></div>` : ""}<div class="pg-tip-r"><span>${RACE_LABEL[ST_RACE]} polls</span><b>${ST_COUNT(st)}</b></div>`;
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, e.clientX - wr.left + 16)) + "px";
+      tip.style.top = Math.max(0, e.clientY - wr.top - tip.offsetHeight - 10) + "px";
+    });
+    svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+    svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; ST_PICK = st; tip.hidden = true;
+      ST_ZOOM.zoomTo(pathBox(st, M.paths[st]), 0.6); ST_REDRAW(); });
+  }
+  ST_LEAD = leader; ST_RACE = race; ST_COUNT = st => countOf(st, race); ST_REDRAW = () => stRender(statePolls, race, today);
   // the clicked state's polls
   const st = ST_PICK, panel = $("#stPanel");
   if (!st) { panel.innerHTML = `<p class="note">Click a state to see its polls.</p>`; return; }
