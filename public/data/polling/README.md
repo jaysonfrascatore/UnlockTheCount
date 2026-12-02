@@ -7,8 +7,10 @@ One file per poll. The site reads every file in this folder.
 **Columns** (the first line of every file):
 
 ```
-poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url
+poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url,state
 ```
+
+`state` is optional. Leave it blank (or leave the column out) for a national poll.
 
 One row per candidate. A poll that asks both primaries has rows for both.
 
@@ -28,6 +30,7 @@ One row per candidate. A poll that asks both primaries has rows for both.
 | pct | The number published: `17` or `17.6`. |
 | rounded | `0` almost always. `1` only if the pollster rounded a number it also published with decimals. |
 | source_url | The pollster's own release when possible. |
+| state | Blank for a national poll. For a poll of one state, its two-letter code: `ID`. State polls show on the Polls map and never count toward the national averages. |
 
 **After adding a file** on GitHub, the Polls workflow checks it and rebuilds `polls.csv` by itself.
 On your computer, run `python tools/merge_polls.py`. If something is wrong, it names the file and the line.

@@ -1355,6 +1355,32 @@ a.tracker-art{display:block}
 .part-tabs a span{font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
 .part-tabs a b{font-size:14px}
 .part-tabs a.on{background:var(--gold);color:var(--on-accent)}.part-tabs a.on span{color:inherit}
+.pg-ctrls{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px}
+.pg-ctrls .pseg{margin-top:0}
+.pseg.sm button{padding:8px 16px;font-size:10.5px}
+:root{--pm-empty:color-mix(in srgb,var(--ink) 9%,transparent)}
+.pm-wrap{position:relative;margin-top:14px}
+.pm-wrap svg{width:100%;height:auto;display:block}
+.pm-wrap path{stroke:var(--bg);stroke-width:1;stroke-linejoin:round;cursor:pointer;transition:opacity .2s}
+.pm-wrap path:hover{opacity:.82}
+.pm-wrap path.pick{stroke:var(--gold);stroke-width:2.5}
+.pm-badge{pointer-events:none}
+.pm-badge circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
+.pm-badge text{fill:var(--ink);font:800 12px var(--sans);text-anchor:middle}
+.pm-key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--ink-2);align-items:center}
+.pm-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pm-key i.pm-empty{background:var(--pm-empty)}
+.pm-badge-k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.2px solid var(--ink);font-size:11px;color:var(--ink);margin-right:4px}
+.pm-panel{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.pm-head h3{margin:0;font-family:var(--serif);font-size:30px;font-weight:600}
+.pm-head .note{margin:4px 0 0}
+.pm-head .note b{color:var(--ink)}
+.pm-bars{display:grid;gap:8px;margin:16px 0}
+.pm-bar{display:grid;grid-template-columns:auto 150px 1fr 56px;align-items:center;gap:10px;font-size:14px}
+.pm-n{color:var(--ink);font-weight:600}
+.pm-track{height:10px;border-radius:999px;background:var(--pm-empty);overflow:hidden}.pm-track i{display:block;height:100%;border-radius:999px}
+.pm-bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.pm-bar{grid-template-columns:auto 1fr 50px}.pm-track{grid-column:2/4;grid-row:2}}
 .pseg{display:inline-flex;gap:4px;margin-top:24px;padding:4px;border:1px solid var(--line-2);border-radius:999px}
 .pseg button{border:0;border-radius:999px;padding:10px 20px;background:transparent;color:var(--ink-2);font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .pseg button.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--ink)}

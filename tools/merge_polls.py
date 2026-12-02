@@ -12,11 +12,13 @@ import csv, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "public" / "data" / "polling"
 OUT = ROOT / "public" / "data" / "polls.csv"
+OUT_STATES = ROOT / "public" / "data" / "state-polls.csv"   # polls of one state (the state column filled in)
 COLUMNS = ["poll_id", "pollster", "start_date", "end_date", "release_date", "race", "matchup", "population", "total_sample",
            "sample_type", "moe", "candidate", "party", "pct", "rounded", "source_url"]
 REQUIRED = ["poll_id", "pollster", "start_date", "end_date", "race", "candidate", "pct"]
 NOT_A_CANDIDATE = {"undecided", "unsure", "not sure", "someone else", "other", "others", "none"}
 RACES = {"dem_primary", "rep_primary", "general", "senate", "house", "governor"}
+STATES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split())
 
 
 def is_date(s):
@@ -43,6 +45,8 @@ def check(path, rows, seen):
             problems.append(f"{where}: pct should be a number, not {r.get('pct')!r}")
         if r.get("race") and r["race"].split(":")[0] not in RACES:
             problems.append(f"{where}: race {r['race']!r} isn't one of {', '.join(sorted(RACES))}")
+        if r.get("state") and r["state"] not in STATES:
+            problems.append(f"{where}: state should be a two-letter code like ID, or blank for a national poll, not {r['state']!r}")
         if r.get("race") == "general" and not r.get("matchup"):
             problems.append(f"{where}: general election rows need a matchup, like vance-ocasio-cortez")
         if not r.get("party") and r.get("candidate", "").strip().lower() not in NOT_A_CANDIDATE:
@@ -69,19 +73,27 @@ def merge(verbose=True):
             if missing:
                 problems.append(f"{path.name}: missing columns {', '.join(missing)}")
                 continue
-            got = [{c: (r.get(c) or "").strip() for c in COLUMNS} for r in reader if any((v or "").strip() for v in r.values())]
+            got = [{c: (r.get(c) or "").strip() for c in COLUMNS + ["state"]} for r in reader if any((v or "").strip() for v in r.values())]
+            for r in got: r["state"] = r["state"].upper()
         problems += check(path, got, seen)
         rows += got
     if problems:
         print("Polls not merged. Fix these first:", *problems, sep="\n  ", file=sys.stderr)
         return False
     rows.sort(key=lambda r: (r["end_date"], r["poll_id"]), reverse=True)
+    # National polls feed every average on the site; state polls only feed the Polls map
+    national = [{c: r[c] for c in COLUMNS} for r in rows if not r["state"]]
+    states = [r for r in rows if r["state"]]
     with OUT.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
-        w.writerows(rows)
+        w.writerows(national)
+    with OUT_STATES.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS + ["state"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(states)
     if verbose:
-        print(f"Merged {len(files)} poll files ({len({r['poll_id'] for r in rows})} polls, {len(rows)} rows) into public/data/polls.csv")
+        print(f"Merged {len(files)} poll files ({len({r['poll_id'] for r in rows})} polls, {len(rows)} rows) into public/data/polls.csv ({len({r['poll_id'] for r in states})} state polls into state-polls.csv)")
     return True
 
 

@@ -136,16 +136,36 @@ html.dark .m-bar span{color:#0b0a08}
   <div class="wrap">
     <div class="eyebrow">Unlock The Data</div>
     <h1>Polls</h1>
-    <p class="lead">The weighted average of every national 2028 primary poll since the 2026 midterms.</p>
+    <p class="lead">Every 2028 primary poll since the 2026 midterms, national and state by state, weighted or unweighted.</p>
     <p class="upd" id="pgUpd"></p>
     <div class="pseg" id="pgParty" role="tablist" aria-label="Party">
       <button type="button" data-r="dem_primary" class="on" role="tab" aria-selected="true">Democratic Primary</button>
       <button type="button" data-r="rep_primary" role="tab" aria-selected="false">Republican Primary</button>
     </div>
+    <div class="pg-ctrls">
+      <div class="pseg sm" id="pgScope" role="tablist" aria-label="National or state">
+        <button type="button" data-s="national" class="on" role="tab" aria-selected="true">National</button>
+        <button type="button" data-s="state" role="tab" aria-selected="false">State</button>
+      </div>
+      <div class="pseg sm" id="pgMode" role="tablist" aria-label="Weighted or unweighted">
+        <button type="button" data-m="w" class="on" role="tab" aria-selected="true">Weighted</button>
+        <button type="button" data-m="u" role="tab" aria-selected="false">Unweighted</button>
+      </div>
+    </div>
   </div>
 </section>
 
-<section style="padding:10px 0 40px">
+<section style="padding:10px 0 40px" id="stSec" hidden>
+  <div class="wrap wrap-wide">
+    <div class="pg-card">
+      <div class="pg-top"><div><div class="lbl" id="stTitle"></div><p class="note" id="stSub" style="margin:4px 0 0"></p></div></div>
+      <div class="pm-map" id="stMap"></div>
+      <div class="pm-panel" id="stPanel"></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:10px 0 40px" id="natSec">
   <div class="wrap wrap-wide">
     <div class="pg-card">
       <div class="pg-top"><div><div class="lbl" id="pgTitle"></div><p class="note" id="pgSub" style="margin:4px 0 0"></p></div><div class="pg-legend" id="pgLegend"></div></div>
@@ -175,6 +195,9 @@ html.dark .m-bar span{color:#0b0a08}
 pollster,grade,rated_by,source_url
 AtlasIntel,A+,Silver Bulletin 2025 pollster ratings,https://atlasintel.org/media/atlasintel-has-an-a-rating-and-is-the-no1-pollster-in-america-according-to-the-2025-us-pollster-ratings
 McLaughlin & Associates,D,Listed as D-rated by Political Polls,https://x.com/PpollingNumbers/status/2118805862596612366
+</script>
+<script type="text/plain" id="state-polls-fallback">
+poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url,state
 </script>
 <script type="text/plain" id="polls-fallback">
 poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url
@@ -258,6 +281,7 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 </script>
 
 <script src="../assets/nav.js"></script>
+<script src="../assets/us-map.js"></script>
 <script src="../assets/polls-core.js"></script>
 <script src="../assets/common.js"></script>
 <script src="../assets/market.js"></script>
@@ -276,16 +300,17 @@ const PG_FROM = "2026-11-04";              // polls fielded after the 2026 midte
 const PG_GRADE = { A: 1.00, B: 0.85, C: 0.65, D: 0.25 }, PG_NOGRADE = 0.5, PG_HALF = 14, PG_WINDOW = 30;
 const pgGrade = p => PG_GRADE[letterOf(p.pollster)] ?? PG_NOGRADE;
 const pgSample = p => Math.max(0.5, Math.min(1.5, Math.sqrt((p.sample || 1000) / 1000)));
-const pgWeight = (p, asOf) => pgGrade(p) * pgSample(p) * Math.pow(0.5, Math.max(0, (day(asOf) - day(p.end)) / MS_DAY) / PG_HALF);
+let PG_MODE = "w";   // "w" weighted, "u" unweighted (every poll counts the same)
+const pgWeight = (p, asOf) => PG_MODE === "u" ? 1 : pgGrade(p) * pgSample(p) * Math.pow(0.5, Math.max(0, (day(asOf) - day(p.end)) / MS_DAY) / PG_HALF);
 const pgShort = n => ({ "Alexandria Ocasio-Cortez": "AOC", "Donald Trump Jr.": "Trump Jr." })[n] || n;
 const pgId = n => n.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 let PG_PARTY = "D";
 const pgPhoto = (n, cls = "") => { const src = photoSrc(pgId(n)); return `<span class="yn-ph ${PG_PARTY} ${cls}">${src ? `<img src="${src}" alt="">` : `<b>${n.split(" ").map(w => w[0]).join("").slice(0, 3)}</b>`}</span>`; };
 const pgDays = (a, b) => { const out = []; for (let d = day(a); d <= day(b); d = new Date(+d + MS_DAY)) out.push(d.toISOString().slice(0, 10)); return out; };
 
-function pgAverage(polls, race, asOf){
+function pgAverage(polls, race, asOf, win = PG_WINDOW){
   const latest = {};
-  polls.forEach(p => { if (!p.races[race] || p.end > asOf || (day(asOf) - day(p.end)) / MS_DAY > PG_WINDOW) return;
+  polls.forEach(p => { if (!p.races[race] || p.end > asOf || (day(asOf) - day(p.end)) / MS_DAY > win) return;
     if (!latest[p.pollster] || p.end > latest[p.pollster].end) latest[p.pollster] = p; });
   const used = Object.values(latest), by = {};
   used.forEach(p => { const w = pgWeight(p, asOf); p.races[race].forEach(c => { if (/^(Undecided|Someone else|Other)/i.test(c.name)) return;
@@ -365,20 +390,79 @@ function pgRender(polls, race, today){
   </tbody></table>`;
 }
 
-Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(async ([rows, graded]) => {
+/* ---------- State map: each state in the color of whoever leads its polls ---------- */
+const ST_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
+const RACE_LABEL = { dem_primary: "Democratic primary", rep_primary: "Republican primary", general: "General election" };
+let ST_PICK = null;
+function stRender(statePolls, race, today){
+  PG_PARTY = race === "rep_primary" ? "R" : "D";
+  const since = statePolls.filter(p => p.start >= PG_FROM);
+  const byState = {};
+  since.forEach(p => (byState[p.state] = byState[p.state] || []).push(p));
+  // every poll since the midterms counts in a state, with the latest from each pollster
+  const avgOf = st => pgAverage((byState[st] || []).filter(p => p.races[race]), race, today, 9999).sort((a, b) => b.avg - a.avg);
+  const countOf = (st, r) => (byState[st] || []).filter(p => p.races[r]).length;
+  const leader = {}; Object.keys(byState).forEach(st => { const a = avgOf(st); if (a.length) leader[st] = a[0]; });
+  const nStates = Object.keys(leader).length, nPolls = since.filter(p => p.races[race]).length;
+  $("#stTitle").textContent = `${RACE_LABEL[race]} · state polls · ${PG_MODE === "u" ? "unweighted" : "weighted"}`;
+  $("#stSub").textContent = nPolls ? `${nPolls} poll${nPolls === 1 ? "" : "s"} in ${nStates} state${nStates === 1 ? "" : "s"} since the midterms. Each state is in the color of whoever leads its polls. Click a state for its polls.` : "No state polls of this primary since the midterms yet.";
+  const M = window.US_MAP, bk = matchMedia("(max-width: 700px)").matches ? 1.8 : 1;   // bigger poll counts on phones
+  const paths = Object.entries(M.paths).map(([st, d]) => {
+    const L = leader[st], fill = L ? candColor(L.name) : "var(--pm-empty)";
+    return `<path d="${d}" data-st="${st}" class="${L ? "has" : ""}${st === ST_PICK ? " pick" : ""}" style="fill:${fill}"/>`;
+  }).join("");
+  const badges = Object.keys(leader).map(st => { const c = M.centers[st]; if (!c) return ""; const n = countOf(st, race);
+    return `<g class="pm-badge" transform="translate(${c[0]},${c[1]}) scale(${bk})"><circle r="11"/><text dy="4">${n}</text></g>`; }).join("");
+  $("#stMap").innerHTML = `<div class="pm-wrap"><svg viewBox="0 0 ${M.width} ${M.height}" role="img" aria-label="${RACE_LABEL[race]} poll leaders by state">${paths}${badges}</svg><div class="pg-tip" hidden></div></div>
+    <div class="pm-key">${[...new Set(Object.values(leader).map(l => l.name))].map(n => `<span><i style="background:${candColor(n)}"></i>${pgShort(n)}</span>`).join("")}<span><i class="pm-empty"></i>No polls yet</span><span class="pm-key-n"><b class="pm-badge-k">3</b> = number of polls</span></div>`;
+  const svg = $("#stMap svg"), tip = $("#stMap .pg-tip"), wrap = $("#stMap .pm-wrap");
+  svg.addEventListener("pointermove", e => {
+    const st = e.target.dataset && e.target.dataset.st; if (!st) { tip.hidden = true; return; }
+    const L = leader[st], wr = wrap.getBoundingClientRect();
+    tip.innerHTML = `<div class="pg-tip-h">${ST_NAMES[st] || st}</div>${L ? `<div class="pg-tip-r"><span>${pgPhoto(L.name, "sm")}${pgShort(L.name)} leads</span><b>${L.avg.toFixed(1)}%</b></div>` : ""}<div class="pg-tip-r"><span>${RACE_LABEL[race]} polls</span><b>${countOf(st, race)}</b></div>`;
+    tip.hidden = false;
+    tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, e.clientX - wr.left + 16)) + "px";
+    tip.style.top = Math.max(0, e.clientY - wr.top - tip.offsetHeight - 10) + "px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+  svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; ST_PICK = st; stRender(statePolls, race, today); $("#stPanel").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  // the clicked state's polls
+  const st = ST_PICK, panel = $("#stPanel");
+  if (!st) { panel.innerHTML = `<p class="note">Click a state to see its polls.</p>`; return; }
+  const avg = avgOf(st), list = (byState[st] || []).sort((a, b) => b.end.localeCompare(a.end));
+  const counts = ["dem_primary", "rep_primary", "general"].map(r => `${RACE_LABEL[r]}: <b>${countOf(st, r)}</b>`).join(" · ");
+  const top = Math.max(1, ...avg.map(c => c.avg));
+  panel.innerHTML = `<div class="pm-head"><h3>${ST_NAMES[st] || st}</h3><p class="note">${counts}</p></div>
+    ${avg.length ? `<div class="pm-bars">${avg.filter(c => c.avg >= 0.5).map(c => `<div class="pm-bar">${pgPhoto(c.name, "sm")}<span class="pm-n">${pgShort(c.name)}</span><span class="pm-track"><i style="width:${c.avg / top * 100}%;background:${candColor(c.name)}"></i></span><b>${c.avg.toFixed(1)}%</b></div>`).join("")}</div>`
+      : `<p class="note">No ${RACE_LABEL[race].toLowerCase()} polls here since the midterms yet.</p>`}
+    ${list.length ? `<div class="tbl-box"><table class="tbl-d"><thead><tr><th>Pollster</th><th>Field dates</th><th>Race</th><th>Sample</th><th>Grade</th><th>Leader</th><th>Source</th></tr></thead><tbody>
+      ${list.map(p => Object.keys(p.races).map(r => { const lead = [...p.races[r]].filter(c => !/^(Undecided|Someone else|Other)/i.test(c.name)).sort((a, b) => b.pct - a.pct)[0];
+        return `<tr><td><b>${p.pollster}</b></td><td>${range(p.start, p.end)}</td><td>${RACE_LABEL[r.split(":")[0]] || r}</td><td>${p.sample ? p.sample.toLocaleString("en-US") : "—"}</td><td>${letterOf(p.pollster) || "No grade"}</td><td>${lead ? `${pgShort(lead.name)} ${lead.pct}%` : "—"}</td><td>${p.sources.size ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${p.pollster}</a>` : "—"}</td></tr>`; }).join("")).join("")}
+    </tbody></table></div>` : ""}`;
+}
+
+Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback"), loadCSV(DATA_URL.replace("polls.csv", "state-polls.csv"), "state-polls-fallback").catch(() => [])]).then(async ([rows, graded, stateRows]) => {
   GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
   const polls = buildPolls(rows);
-  const names = [...new Set(rows.map(r => r.candidate))].map(n => ({ id: pgId(n), name: n }));
+  const statePolls = buildPolls(stateRows).map(p => Object.assign(p, { state: (stateRows.find(r => r.poll_id === p.id) || {}).state }));
+  const names = [...new Set(rows.concat(stateRows).map(r => r.candidate))].map(n => ({ id: pgId(n), name: n }));
   await findPhotos(names);
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#pgUpd").textContent = "Last updated " + new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  let race = "dem_primary";
-  pgRender(polls, race, today);
-  $$("#pgParty button").forEach(b => b.addEventListener("click", () => {
-    $$("#pgParty button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
-    race = b.dataset.r; pgRender(polls, race, today);
+  let race = "dem_primary", scope = "national";
+  const draw = () => {
+    $("#natSec").hidden = scope !== "national"; $("#stSec").hidden = scope !== "state";
+    if (scope === "national") pgRender(polls, race, today); else stRender(statePolls, race, today);
+  };
+  const seg = (sel, key, set) => $$(sel + " button").forEach(b => b.addEventListener("click", () => {
+    $$(sel + " button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
+    set(b.dataset[key]); draw();
   }));
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => pgRender(polls, race, today), 200); });
+  seg("#pgParty", "r", v => race = v);
+  seg("#pgScope", "s", v => scope = v);
+  seg("#pgMode", "m", v => PG_MODE = v);
+  if (location.hash === "#map") $("#pgScope [data-s=state]").click(); else draw();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 200); });
 });
 </script>
 </body>
