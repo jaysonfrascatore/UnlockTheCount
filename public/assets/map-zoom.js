@@ -83,7 +83,9 @@ window.MapZoom = function (box, opts) {
   box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up); box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") up(e); });
   // a drag or pinch is not a click on a state
   box.addEventListener("click", e => { if (Date.now() - dragged < 350 && !e.target.closest(".zm-ui")) { e.stopPropagation(); e.preventDefault(); } }, true);
-  box.addEventListener("dblclick", e => { if (e.target.closest(".zm-ui")) return; e.preventDefault(); const [mx, my] = toMap(e.clientX, e.clientY); const w = vb[2] / 2;
+  box.addEventListener("dblclick", e => { if (e.target.closest(".zm-ui")) return; e.preventDefault();
+    if (opts.onDblClick && opts.onDblClick(e)) return;   // the map can use a double-click for itself (county views)
+    const [mx, my] = toMap(e.clientX, e.clientY); const w = vb[2] / 2;
     animate([mx - w / 2, my - w / ar / 2, w, w / ar], 420); });
   box.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); const [mx, my] = toMap(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * 0.012), mx, my); clearTimeout(box._wt); box._wt = setTimeout(() => set(vb, true), 180); }, { passive: false });
 

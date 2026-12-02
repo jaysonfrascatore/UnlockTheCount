@@ -12,7 +12,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
-<meta name="description" content="Every 2028 presidential primary and general election poll, with grade-weighted averages.">
+<meta name="description" content="The 2028 presidential primary polling average, national and state by state, with every poll behind it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -143,10 +143,7 @@ html.dark .m-bar span{color:#0b0a08}
       <button type="button" data-r="rep_primary" role="tab" aria-selected="false">Republican Primary</button>
     </div>
     <div class="pg-ctrls">
-      <div class="pseg sm" id="pgScope" role="tablist" aria-label="National or state">
-        <button type="button" data-s="national" class="on" role="tab" aria-selected="true">National</button>
-        <button type="button" data-s="state" role="tab" aria-selected="false">State</button>
-      </div>
+      <label class="pg-where"><span class="sr-only">National or a state</span><select id="pgWhere" aria-label="National or a state"></select></label>
       <div class="pseg sm" id="pgMode" role="tablist" aria-label="Weighted or unweighted">
         <button type="button" data-m="w" class="on" role="tab" aria-selected="true">Weighted</button>
         <button type="button" data-m="u" role="tab" aria-selected="false">Unweighted</button>
@@ -160,7 +157,6 @@ html.dark .m-bar span{color:#0b0a08}
     <div class="pg-card">
       <div class="pg-top"><div><div class="lbl" id="stTitle"></div><p class="note" id="stSub" style="margin:4px 0 0"></p></div></div>
       <div class="pm-map" id="stMap"></div>
-      <div class="pm-panel" id="stPanel"></div>
     </div>
   </div>
 </section>
@@ -170,16 +166,25 @@ html.dark .m-bar span{color:#0b0a08}
     <div class="pg-card">
       <div class="pg-top"><div><div class="lbl" id="pgTitle"></div><p class="note" id="pgSub" style="margin:4px 0 0"></p></div><div class="pg-legend" id="pgLegend"></div></div>
       <div class="pg-chart" id="pgChart"></div>
-      <p class="note" style="margin:10px 0 0">The shaded band around each line shows the bounds of its average. Dots are single polls, sized by their weight.</p>
+      <p class="note" style="margin:10px 0 0">Each line is a candidate's polling average. The shaded band shows how far the polls spread around it. Dots are single polls.</p>
     </div>
   </div>
 </section>
 
-<section class="u-sec" style="padding-top:50px">
+<section style="padding:10px 0 40px" id="oneSec" hidden>
   <div class="wrap wrap-wide">
-    <h2 style="margin:0">Weights</h2>
-    <p class="lead">Every poll counts toward the average by its weight: its pollster's grade, its sample size and how recent it is. It's a blended average, not a simple one.</p>
-    <div class="tbl-box" id="pgPolls"></div>
+    <div class="pg-card">
+      <div class="pg-top"><div><div class="lbl" id="oneTitle"></div><p class="note" id="oneSub" style="margin:4px 0 0"></p></div></div>
+      <div id="oneBars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="u-sec pl-sec">
+  <div class="wrap wrap-wide">
+    <h2 style="margin:0">Polls</h2>
+    <p class="note pl-how" id="plHow"></p>
+    <div class="pl-list" id="pgPolls"></div>
   </div>
 </section>
 </main>
@@ -392,7 +397,7 @@ function pgRender(polls, race, today){
     labs = L2.map(l => `<div class="pg-lab" style="top:${(l.y / H * 100).toFixed(2)}%;--c:${col(l.n)}">${pgPhoto(l.n, "sm")}<span><b>${pgShort(l.n)}</b>${series[l.n].pts[today].avg.toFixed(1)}%</span></div>`).join("");
   }
   host.innerHTML = `<div class="pg-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${race === "dem_primary" ? "Democratic" : "Republican"} primary polling average since the midterms">${g}<line class="pg-hover" x1="0" x2="0" y1="${T}" y2="${T + ih}" style="display:none"/></svg><div class="pg-labs" style="left:${((L + iw) / W * 100).toFixed(2)}%">${labs}</div><div class="pg-tip" hidden></div></div>`;
-  $("#pgTitle").textContent = (race === "dem_primary" ? "Democratic" : "Republican") + " primary · weighted average";
+  $("#pgTitle").textContent = (race === "dem_primary" ? "Democratic" : "Republican") + " primary · national average" + (PG_MODE === "u" ? ", unweighted" : "");
   $("#pgSub").textContent = `${P.length} poll${P.length === 1 ? "" : "s"} since the midterms · ${fd(first)} to ${fd(today)}`;
   $("#pgLegend").innerHTML = now.filter(c => c.avg >= 1).slice(0, 9).map(c => `<span style="--c:${col(c.name)}">${pgPhoto(c.name, "sm")}<b>${pgShort(c.name)}</b><em>${c.avg.toFixed(1)}%</em></span>`).join("");
   // the tooltip: a frosted card that follows the pointer
@@ -412,10 +417,25 @@ function pgRender(polls, race, today){
   };
   const hide = () => { tip.hidden = true; hv.style.display = "none"; };
   svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", hide);
-  // the weights table
-  $("#pgPolls").innerHTML = `<table class="tbl-d"><thead><tr><th>Pollster</th><th>Field dates</th><th>Sample</th><th>Grade</th><th>Weight today</th><th>Source</th></tr></thead><tbody>
-    ${P.sort((a, b) => b.end.localeCompare(a.end)).map(p => `<tr><td><b>${p.pollster}</b></td><td>${range(p.start, p.end)}</td><td>${p.sample ? p.sample.toLocaleString("en-US") : "—"}</td><td>${gradeOf(p.pollster) || "Not graded"}</td><td><b>${pgWeight(p, today).toFixed(2)}</b></td><td>${[...p.sources][0] ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${sourceName([...p.sources][0])}</a>` : "—"}</td></tr>`).join("")}
-  </tbody></table>`;
+  pgList(P, race);
+}
+
+/* ---------- The list of polls: newest first, no grades or weights ---------- */
+const PUB = { "nypost.com": "New York Post", "newsweek.com": "Newsweek", "thehill.com": "The Hill", "realclearpolling.com": "RealClearPolling", "yahoo.com": "Yahoo News" };
+function pgList(list, race, withState){
+  const how = PG_MODE === "u" ? "In the unweighted average every poll counts the same." : "In the weighted average, newer polls, larger samples and pollsters with stronger track records count for more.";
+  $("#plHow").textContent = `Newest first. The average uses each pollster's latest poll. ${how}`;
+  if (!list.length) { $("#pgPolls").innerHTML = `<p class="note">No polls here since the midterms yet.</p>`; return; }
+  $("#pgPolls").innerHTML = [...list].sort((a, b) => b.end.localeCompare(a.end)).map(p => {
+    const src = [...p.sources][0], host = (() => { try { return new URL(src).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })();
+    const name = src ? `<a href="${src}" target="_blank" rel="noopener">${p.pollster}</a>` : p.pollster;
+    const via = PUB[host] ? ` <span class="pl-via">via <a href="${src}" target="_blank" rel="noopener">${PUB[host]}</a></span>` : "";
+    const pop = p.sampleType ? ` ${p.sampleType}` : "";
+    const res = [...p.races[race]].filter(c => !/^(Undecided|Someone else|Other)/i.test(c.name)).sort((a, b) => b.pct - a.pct);
+    return `<article class="pl-item">
+      <div class="pl-top"><b class="pl-who">${PUB[host] ? p.pollster : name}${via}</b>${withState && p.state ? `<span class="pl-st">${ST_NAMES[p.state] || p.state}</span>` : ""}<span class="pl-when">${range(p.start, p.end)}</span>${p.sample ? `<span class="pl-n">${p.sample.toLocaleString("en-US")}${pop}</span>` : ""}</div>
+      <div class="pl-res">${res.map((c, i) => `<span class="${i ? "" : "first"}"><i style="background:${candColor(c.name)}"></i>${pgShort(c.name)} <b>${c.pct}%</b></span>`).join("")}</div>
+    </article>`; }).join("");
 }
 
 /* ---------- State map: each state in the color of whoever leads its polls ---------- */
@@ -462,23 +482,22 @@ function stRender(statePolls, race, today){
       tip.style.top = Math.max(0, e.clientY - wr.top - tip.offsetHeight - 10) + "px";
     });
     svg.addEventListener("pointerleave", () => { tip.hidden = true; });
-    svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; ST_PICK = st; tip.hidden = true;
-      ST_ZOOM.zoomTo(pathBox(st, M.paths[st]), 0.6); ST_REDRAW(); });
+    svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; tip.hidden = true;
+      if (ST_COUNT(st) && window.pgGo) window.pgGo(st); });
   }
   ST_LEAD = leader; ST_RACE = race; ST_COUNT = st => countOf(st, race); ST_REDRAW = () => stRender(statePolls, race, today);
-  // the clicked state's polls
-  const st = ST_PICK, panel = $("#stPanel");
-  if (!st) { panel.innerHTML = `<p class="note">Click a state to see its polls.</p>`; return; }
-  const avg = avgOf(st), list = (byState[st] || []).sort((a, b) => b.end.localeCompare(a.end));
-  const counts = ["dem_primary", "rep_primary", "general"].map(r => `${RACE_LABEL[r]}: <b>${countOf(st, r)}</b>`).join(" · ");
-  const top = Math.max(1, ...avg.map(c => c.avg));
-  panel.innerHTML = `<div class="pm-head"><h3>${ST_NAMES[st] || st}</h3><p class="note">${counts}</p></div>
-    ${avg.length ? `<div class="pm-bars">${avg.filter(c => c.avg >= 0.5).map(c => `<div class="pm-bar">${pgPhoto(c.name, "sm")}<span class="pm-n">${pgShort(c.name)}</span><span class="pm-track"><i style="width:${c.avg / top * 100}%;background:${candColor(c.name)}"></i></span><b>${c.avg.toFixed(1)}%</b></div>`).join("")}</div>`
-      : `<p class="note">No ${RACE_LABEL[race].toLowerCase()} polls here since the midterms yet.</p>`}
-    ${list.length ? `<div class="tbl-box"><table class="tbl-d"><thead><tr><th>Pollster</th><th>Field dates</th><th>Race</th><th>Sample</th><th>Grade</th><th>Leader</th><th>Source</th></tr></thead><tbody>
-      ${list.map(p => Object.keys(p.races).map(r => { const lead = [...p.races[r]].filter(c => !/^(Undecided|Someone else|Other)/i.test(c.name)).sort((a, b) => b.pct - a.pct)[0];
-        return `<tr><td><b>${p.pollster}</b></td><td>${range(p.start, p.end)}</td><td>${RACE_LABEL[r.split(":")[0]] || r}</td><td>${p.sample ? p.sample.toLocaleString("en-US") : "—"}</td><td>${letterOf(p.pollster) || "No grade"}</td><td>${lead ? `${pgShort(lead.name)} ${lead.pct}%` : "—"}</td><td>${p.sources.size ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${p.pollster}</a>` : "—"}</td></tr>`; }).join("")).join("")}
-    </tbody></table></div>` : ""}`;
+  pgList(since.filter(p => p.races[race]), race, true);
+}
+
+/* ---------- One state: its average, then its polls ---------- */
+function oneRender(statePolls, race, today, st){
+  PG_PARTY = race === "rep_primary" ? "R" : "D";
+  const list = statePolls.filter(p => p.end >= PG_FROM && p.state === st && p.races[race]);
+  const avg = pgAverage(list, race, today, 9999).sort((a, b) => b.avg - a.avg), top = Math.max(1, ...avg.map(c => c.avg));
+  $("#oneTitle").textContent = `${ST_NAMES[st] || st} · ${RACE_LABEL[race].toLowerCase()} average` + (PG_MODE === "u" ? ", unweighted" : "");
+  $("#oneSub").textContent = `${list.length} poll${list.length === 1 ? "" : "s"} since the midterms. With few polls in a state, one new poll can move this a lot.`;
+  $("#oneBars").innerHTML = avg.length ? `<div class="pm-bars">${avg.filter(c => c.avg >= 0.5).map(c => `<div class="pm-bar">${pgPhoto(c.name, "sm")}<span class="pm-n">${pgShort(c.name)}</span><span class="pm-track"><i style="width:${c.avg / top * 100}%;background:${candColor(c.name)}"></i></span><b>${c.avg.toFixed(1)}%</b></div>`).join("")}</div>` : `<p class="note">No ${RACE_LABEL[race].toLowerCase()} polls here since the midterms yet.</p>`;
+  pgList(list, race);
 }
 
 Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback"), loadCSV(DATA_URL.replace("polls.csv", "state-polls.csv"), "state-polls-fallback").catch(() => [])]).then(async ([rows, graded, stateRows]) => {
@@ -489,19 +508,29 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   await findPhotos(names);
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   $("#pgUpd").textContent = "Last updated " + new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  let race = "dem_primary", scope = "national";
-  const draw = () => {
-    $("#natSec").hidden = scope !== "national"; $("#stSec").hidden = scope !== "state";
-    if (scope === "national") pgRender(polls, race, today); else stRender(statePolls, race, today);
+  let race = "dem_primary", where = "national";
+  // The menu: National, every state on a map, then each state with at least one poll of this primary
+  const menu = () => {
+    const sts = [...new Set(statePolls.filter(p => p.end >= PG_FROM && p.races[race]).map(p => p.state))].filter(Boolean).sort((a, b) => (ST_NAMES[a] || a).localeCompare(ST_NAMES[b] || b));
+    if (where !== "national" && where !== "map" && !sts.includes(where)) where = "national";
+    $("#pgWhere").innerHTML = `<option value="national">National</option><option value="map">All states (map)</option>` + (sts.length ? `<optgroup label="States">${sts.map(st => `<option value="${st}">${ST_NAMES[st] || st}</option>`).join("")}</optgroup>` : "");
+    $("#pgWhere").value = where;
   };
+  const draw = () => {
+    menu();
+    $("#natSec").hidden = where !== "national"; $("#stSec").hidden = where !== "map"; $("#oneSec").hidden = where === "national" || where === "map";
+    if (where === "national") pgRender(polls, race, today); else if (where === "map") stRender(statePolls, race, today); else oneRender(statePolls, race, today, where);
+  };
+  window.pgGo = st => { where = st; draw(); window.scrollTo({ top: $("#oneSec").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); };
+  $("#pgWhere").addEventListener("change", e => { where = e.target.value; draw(); });
   const seg = (sel, key, set) => $$(sel + " button").forEach(b => b.addEventListener("click", () => {
     $$(sel + " button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
     set(b.dataset[key]); draw();
   }));
   seg("#pgParty", "r", v => race = v);
-  seg("#pgScope", "s", v => scope = v);
   seg("#pgMode", "m", v => PG_MODE = v);
-  if (location.hash === "#map") $("#pgScope [data-s=state]").click(); else draw();
+  if (location.hash === "#map") where = "map";
+  draw();
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 200); });
 });
 </script>

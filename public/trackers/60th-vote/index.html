@@ -55,9 +55,10 @@
     <div class="sv-card">
       <div class="sv-count" id="svCount"></div>
       <div class="sv-bar" id="svBar"></div>
-      <div class="sv-chips" id="svChips" role="toolbar" aria-label="Show one position"></div>
+      <div class="sv-key" id="svKey" role="toolbar" aria-label="Show one position"></div>
+      <div class="sv-pick" id="svPick" hidden></div>
       <div class="sv-chamber" id="svChamber"></div>
-      <p class="note sv-how">Blue seats are Democrats, red seats are Republicans. Seats are grouped by where each senator stands, from ending the filibuster on the left to keeping it on the right. The dashed line is the 51st vote. Tap or hover a seat for what they've said.</p>
+      <p class="note sv-how">Each marble is a senator, filled with where they stand. The ring is their party: blue for Democrats, red for Republicans. The dashed line is the 51st vote. Click a bar or a key to see who's in it, and tap or hover a marble for what they've said.</p>
     </div>
   </div>
 </section>
@@ -85,18 +86,18 @@ Richard Blumenthal,D,CT,none,Hasn't said publicly since the midterms whether the
 Chris Murphy,D,CT,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Chris Coons,D,DE,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Lisa Blunt Rochester,D,DE,none,Hasn't said publicly since the midterms whether they'd end the filibuster.,
-Raphael Warnock,D,GA,reform,Supports an exception for voting rights legislation.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
+Raphael Warnock,D,GA,exceptions,Supports an exception for voting rights legislation.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Jon Ossoff,D,GA,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Brian Schatz,D,HI,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
-Mazie Hirono,D,HI,reform,"Wants parameters on the filibuster so it isn't used just to stall: ""I think we should have a discussion about it.""",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
-Josh Turek,D,IA,reform,"Backs a talking filibuster, where senators must stay on the floor and speak the entire time.",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
+Mazie Hirono,D,HI,unclear,"Wants parameters on the filibuster so it isn't used just to stall: ""I think we should have a discussion about it.""",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
+Josh Turek,D,IA,unclear,"Backs a talking filibuster, where senators must stay on the floor and speak the entire time.",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Tammy Duckworth,D,IL,undecided,"""Start with reconciliation, and then we'll talk about the filibuster.""",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
 Juliana Stratton,D,IL,end,Said she would support abolishing or seriously reforming the filibuster.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Adam Hamilton,D,KS,keep,"Favors keeping the 60-vote threshold, saying it ""cuts two ways.""",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
-Elizabeth Warren,D,MA,reform,"Would clear away the filibuster for bills like a stock trading ban: ""then let's clear away Senate filibuster rules and pass the laws anyway.""",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
+Elizabeth Warren,D,MA,exceptions,"Would clear away the filibuster for bills like a stock trading ban: ""then let's clear away Senate filibuster rules and pass the laws anyway.""",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Ed Markey,D,MA,end,Supports ending the filibuster entirely.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Angela Alsobrooks,D,MD,none,Hasn't said publicly since the midterms whether they'd end the filibuster.,
-Chris Van Hollen,D,MD,reform,"""So yes, I'm in favor of filibuster reform."" Calls it anti-democratic but says the caucus should decide how and when.",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
+Chris Van Hollen,D,MD,unclear,"""So yes, I'm in favor of filibuster reform."" Calls it anti-democratic but says the caucus should decide how and when.",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Angus King,D,ME,keep,"""I think it would be a mistake, and we just learned over the last two years why.""",https://world-today-journal.com/senate-democrats-split-over-filibuster-reform-after-winning-56-seat-majority/
 Troy Jackson,D,ME,none,Hasn't said publicly since the midterms whether they'd end the filibuster.,
 Elissa Slotkin,D,MI,none,Hasn't said publicly since the midterms whether they'd end the filibuster.,
@@ -117,14 +118,14 @@ Chuck Schumer,D,NY,undecided,"Hasn't said where he stands since the midterms: ""
 Kirsten Gillibrand,D,NY,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Sherrod Brown,D,OH,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Ron Wyden,D,OR,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
-Jeff Merkley,D,OR,reform,"Wants a talking filibuster, where the minority has to keep debating on the floor, plus faster cloture.",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
+Jeff Merkley,D,OR,unclear,"Wants a talking filibuster, where the minority has to keep debating on the floor, plus faster cloture.",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
 John Fetterman,D,PA,keep,"Ran on ending it in 2022, now says he was ""absolutely wrong"" and ""could never vote to remove the filibuster.""",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
 Sheldon Whitehouse,D,RI,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
 Jack Reed,D,RI,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
-Annie Andrews,D,SC,reform,Supports ending the filibuster for abortion rights legislation.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
+Annie Andrews,D,SC,exceptions,Supports ending the filibuster for abortion rights legislation.,https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 James Talarico,D,TX,end,"Calls the filibuster ""a Jim Crow relic"" and says the majority has the right to govern. Earlier backed keeping a talking filibuster.",https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/
 Mark Warner,D,VA,keep,"""The filibuster saved, I think, our country's bacon."" Opposes eliminating it.",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
-Tim Kaine,D,VA,reform,Supports Merkley's talking filibuster proposal.,https://world-today-journal.com/senate-democrats-split-over-filibuster-reform-after-winning-56-seat-majority/
+Tim Kaine,D,VA,unclear,Supports Merkley's talking filibuster proposal.,https://world-today-journal.com/senate-democrats-split-over-filibuster-reform-after-winning-56-seat-majority/
 Bernie Sanders,D,VT,undecided,"""I haven't reached an answer on it."" Suggests starting with reconciliation.",https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/
 Peter Welch,D,VT,none,Hasn't said publicly since the midterms whether they'd end the filibuster.,
 Maria Cantwell,D,WA,none,Hasn't said publicly since the midterms whether they'd end the filibuster. Voted in January 2022 to change the filibuster for voting rights legislation.,
@@ -184,16 +185,18 @@ Ron Johnson,R,WI,none,Republicans will be in the minority. Hasn't said publicly 
    The data is data/filibuster.csv: one row per senator, with a position, a note and a source. */
 const UPDATED = "December 2, 2026";
 const POS = [
-  { id: "end",       label: "End it",              short: "End it",     color: "#c9a24a", help: "Supports ending the filibuster" },
-  { id: "reform",    label: "Reform it",           short: "Reform",     color: "#e6cd85", help: "Supports a talking filibuster or carve-outs" },
-  { id: "undecided", label: "Undecided",           short: "Undecided",  color: "#8e9aaf", help: "Says they haven't decided" },
-  { id: "none",      label: "No public position",  short: "No position", color: "#5c6470", help: "Hasn't said since the midterms" },
-  { id: "keep",      label: "Keep it",             short: "Keep it",    color: "#2b2f36", help: "Opposes ending the filibuster" }
+  { id: "end",        label: "End filibuster",          color: "#008000", help: "Supports ending the filibuster" },
+  { id: "exceptions", label: "End with exceptions",     color: "#ff6b35", help: "Supports ending it for certain bills, like voting rights or abortion rights" },
+  { id: "undecided",  label: "Undecided",               color: "#7b2cbf", help: "Says they haven't decided" },
+  { id: "unclear",    label: "Unclear",                 color: "#8c949e", help: "Wants changes, like a talking filibuster, but hasn't said whether to end it" },
+  { id: "none",       label: "No public position",      color: "var(--sv-none)", help: "Hasn't said since the midterms" },
+  { id: "keep",       label: "Keep filibuster",         color: "#111111", help: "Opposes ending the filibuster" }
 ];
 const POS_BY = Object.fromEntries(POS.map(p => [p.id, p]));
 const PARTY = { D: "#3f6ac2", R: "#c2524d" };
-const photoOf = name => { const last = name.split(" ").slice(name.includes("Blunt Rochester") || name.includes("Van Hollen") || name.includes("Cortez Masto") ? -2 : -1).join("_").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return (window.SV_PHOTOS || {})[last] || `photos/${last}.webp`; };
+const photoOf = name => { const last = name.split(" ").slice(name.includes("Blunt Rochester") || name.includes("Van Hollen") || name.includes("Cortez Masto") ? -2 : -1).join("_").normalize("NFD").replace(/[̀-ͯ]/g, ""); return (window.SV_PHOTOS || {})[last] || `photos/${last}.webp`; };
 let FILTER = null, ROWS = [];
+const lastName = s => s.senator.split(" ").pop();
 
 // 100 seats in a half circle, left to right
 function seatXY(n){
@@ -206,36 +209,38 @@ function render(){
   const order = POS.map(p => p.id), rank = s => order.indexOf(s.position) * 2 + (s.party === "D" ? 0 : 1);
   const seats = [...ROWS].sort((a, b) => rank(a) - rank(b));
   const n = id => ROWS.filter(s => s.position === id).length, nD = id => ROWS.filter(s => s.position === id && s.party === "D").length;
-  const forIt = nD("end") + nD("reform");
+  const forIt = nD("end") + nD("exceptions");
   document.getElementById("svUpdated").textContent = "Last updated " + UPDATED;
-  document.getElementById("svCount").innerHTML = `<div><b>${forIt}</b><span>of 51</span></div><p>Democrats on record for ending or reforming the filibuster. It takes 51 votes to change the rule, so ${51 - forIt} more would be needed if every one of them voted to change it.</p>`;
-  document.getElementById("svBar").innerHTML = POS.map(p => n(p.id) ? `<span style="flex:${n(p.id)};background:${p.color}" title="${p.label}: ${n(p.id)}"><b>${n(p.id) >= 5 ? n(p.id) : ""}</b></span>` : "").join("") + `<i class="sv-51" style="left:51%"><em>51</em></i>`;
-  document.getElementById("svChips").innerHTML = POS.map(p => `<button type="button" class="sv-chip ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}"><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></button>`).join("");
+  document.getElementById("svCount").innerHTML = `<div><b>${forIt}</b><span>of 51</span></div><p>Democrats on record for ending the filibuster, fully or for certain bills. It takes 51 votes to change the rule, so ${51 - forIt} more would be needed if every one of them voted to change it.</p>`;
+  // The bar: click a piece to see who's in it
+  document.getElementById("svBar").innerHTML = POS.map(p => n(p.id) ? `<button type="button" class="sv-seg ${FILTER && FILTER !== p.id ? "dim" : ""} ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}" style="flex:${n(p.id)};--c:${p.color}" aria-label="${p.label}: ${n(p.id)}">${n(p.id) >= 5 ? `<b>${n(p.id)}</b>` : ""}</button>` : "").join("") + `<i class="sv-51" style="left:51%"><em>51</em></i>`;
+  document.getElementById("svKey").innerHTML = POS.map(p => `<button type="button" class="sv-k ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}"><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></button>`).join("");
+  // Who's in the piece that was clicked
+  const pick = document.getElementById("svPick");
+  if (FILTER) { const p = POS_BY[FILTER], who = ROWS.filter(s => s.position === FILTER).sort((a, b) => a.party.localeCompare(b.party) || lastName(a).localeCompare(lastName(b)));
+    pick.hidden = false;
+    pick.innerHTML = `<div class="sv-pick-h"><span><i style="background:${p.color}"></i>${p.label} <b>${who.length}</b></span><button type="button" class="sv-x" aria-label="Close">×</button></div><p class="note">${p.help}.</p>
+      <div class="sv-names">${who.map(s => `<a href="#sv-${ROWS.indexOf(s)}" class="sv-name">${face(s)}<span>${s.senator}</span><em class="${s.party}">${s.party}-${s.state}</em></a>`).join("")}</div>`;
+  } else pick.hidden = true;
   // the chamber
   const pts = seatXY(100);
-  const byPos = {}; seats.forEach((s, i) => (byPos[s.position] = byPos[s.position] || []).push(i));
-  const brackets = POS.map(p => { const ix = byPos[p.id]; if (!ix) return ""; const a0 = Math.max(...ix.map(i => pts[i].a)), a1 = Math.min(...ix.map(i => pts[i].a)), R = 326, cx = 320, cy = 330;
-    const P = a => [cx + R * Math.cos(a), cy - R * Math.sin(a)], [x0, y0] = P(a0 + .012), [x1, y1] = P(a1 - .012), am = (a0 + a1) / 2, [lx, ly] = [cx + (R + 22) * Math.cos(am), cy - (R + 22) * Math.sin(am)];
-    return `<path class="sv-arc" d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" style="stroke:${p.color}"/>${ix.length >= 4 ? `<text class="sv-arcl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${am > 1.75 ? "end" : am < 1.39 ? "start" : "middle"}">${p.short} ${ix.length}</text>` : ""}`; }).join("");
-  // the 51st seat: a line between seat 51 and 52 in this order
   const a51 = (pts[50].a + pts[51].a) / 2, L = (r) => [320 + r * Math.cos(a51), 330 - r * Math.sin(a51)], [ax, ay] = L(100), [bx, by] = L(318);
-  document.getElementById("svChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-120 -40 880 400" role="img" aria-label="All 100 senators by position on the filibuster">
-    ${brackets}
+  document.getElementById("svChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 350" role="img" aria-label="All 100 senators by position on the filibuster">
     <line class="sv-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>
-    ${seats.map((s, i) => `<circle class="sv-seat ${FILTER && FILTER !== s.position ? "dim" : ""}" data-i="${ROWS.indexOf(s)}" cx="${pts[i].x.toFixed(1)}" cy="${pts[i].y.toFixed(1)}" r="12.5" style="fill:${PARTY[s.party]}"/>`).join("")}
-    <text class="sv-mid" x="320" y="300" text-anchor="middle">${forIt}</text><text class="sv-midl" x="320" y="326" text-anchor="middle">for ending or reforming it</text>
+    ${seats.map((s, i) => `<circle class="sv-seat ${FILTER && FILTER !== s.position ? "dim" : ""}" data-i="${ROWS.indexOf(s)}" cx="${pts[i].x.toFixed(1)}" cy="${pts[i].y.toFixed(1)}" r="11.5" style="fill:${POS_BY[s.position].color};stroke:${PARTY[s.party]}"/>`).join("")}
+    <text class="sv-mid" x="320" y="300" text-anchor="middle">${forIt}</text><text class="sv-midl" x="320" y="326" text-anchor="middle">for ending it</text>
   </svg><div class="pg-tip sv-tip" hidden></div></div>`;
   // the lists
   document.getElementById("svLists").innerHTML = POS.filter(p => n(p.id)).map(p => `<section class="sv-list" id="pos-${p.id}"><h2><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></h2><p class="note">${p.help}.</p>
-    <div class="sv-rows">${ROWS.filter(s => s.position === p.id).sort((a, b) => a.party.localeCompare(b.party) || a.senator.split(" ").pop().localeCompare(b.senator.split(" ").pop())).map(row).join("")}</div></section>`).join("");
+    <div class="sv-rows">${ROWS.filter(s => s.position === p.id).sort((a, b) => a.party.localeCompare(b.party) || lastName(a).localeCompare(lastName(b))).map(row).join("")}</div></section>`).join("");
   wire();
 }
 const face = s => s.party === "D" ? `<span class="sv-ph D"><img src="${photoOf(s.senator)}" alt="" loading="lazy" onerror="this.remove()"></span>` : `<span class="sv-ph R"><b>${s.senator.split(" ").map(w => w[0]).join("").slice(0, 2)}</b></span>`;
-const row = s => `<div class="sv-row">${face(s)}<div><b>${s.senator}</b> <span class="sv-ps ${s.party}">${s.party}-${s.state}</span><p>${s.note}${s.source_url ? ` <a href="${s.source_url}" target="_blank" rel="noopener">Source</a>` : ""}</p></div></div>`;
+const row = s => `<div class="sv-row" id="sv-${ROWS.indexOf(s)}">${face(s)}<div><b>${s.senator}</b> <span class="sv-ps ${s.party}">${s.party}-${s.state}</span><p>${s.note}${s.source_url ? ` <a href="${s.source_url}" target="_blank" rel="noopener">Source</a>` : ""}</p></div></div>`;
 function wire(){
   const wrap = document.querySelector(".sv-wrap"), tip = wrap.querySelector(".sv-tip");
   const show = (el, x, y) => { const s = ROWS[+el.dataset.i], p = POS_BY[s.position], r = wrap.getBoundingClientRect();
-    tip.innerHTML = `<div class="sv-tip-h">${face(s)}<div><b>${s.senator}</b><span class="sv-ps ${s.party}">${s.party}-${s.state}</span></div></div><div class="sv-tag" style="--c:${p.color}">${p.label}</div><p>${s.note}</p>`;
+    tip.innerHTML = `<div class="sv-tip-h">${face(s)}<div><b>${s.senator}</b><span class="sv-ps ${s.party}">${s.party}-${s.state}</span></div></div><div class="sv-tag"><i style="background:${p.color}"></i>${p.label}</div><p>${s.note}</p>`;
     tip.hidden = false;
     if (r.width < 600) { tip.classList.add("below"); tip.style.left = "0px"; tip.style.top = ""; return; }   // on a phone the card sits under the seats
     tip.classList.remove("below"); tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x - r.left - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(0, y - r.top - tip.offsetHeight - 16) + "px"; };
@@ -244,7 +249,8 @@ function wire(){
     el.addEventListener("click", e => show(el, e.clientX, e.clientY));
   });
   wrap.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.hidden = true; });
-  document.querySelectorAll(".sv-chip").forEach(b => b.addEventListener("click", () => { FILTER = FILTER === b.dataset.pos ? null : b.dataset.pos; render(); }));
+  document.querySelectorAll(".sv-seg, .sv-k").forEach(b => b.addEventListener("click", () => { FILTER = FILTER === b.dataset.pos ? null : b.dataset.pos; render(); }));
+  const x = document.querySelector(".sv-x"); if (x) x.addEventListener("click", () => { FILTER = null; render(); });
 }
 loadCSV(DATA_ROOT + "filibuster.csv", "filibuster-fallback").then(rows => { ROWS = rows.filter(r => r.senator); render(); });
 </script>

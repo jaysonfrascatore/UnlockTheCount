@@ -121,10 +121,14 @@
   let COUNTIES = null;
   async function counties(){ if (!COUNTIES) COUNTIES = (await loadJSON((window.DATA_ROOT || "../data/") + "early-counties.json", "counties-fallback")) || { states: {} }; return COUNTIES; }
 
+  // County predictions: only the three states that will matter most early on, for now
+  const CSTATES = ["SC", "NV", "NH"];
+
   window.renderPrimaryTool = async function (sel, M){
     const host = document.querySelector(sel); if (!host) return;
-    const CO = await counties();
-    const S = { view: "forecast", party: "D", county: false, brush: null, zoom: null, picks: { D: {}, R: {} }, cpicks: { D: {}, R: {} }, base: {}, sim: {} };
+    const CO0 = await counties(), CO = { states: {} };
+    CSTATES.forEach(ab => { if (CO0.states[ab]) CO.states[ab] = CO0.states[ab]; });
+    const S = { view: "forecast", party: "D", cstate: null, brush: null, zoom: null, picks: { D: {}, R: {} }, cpicks: { D: {}, R: {} }, base: {}, sim: {} };
     const listOf = p => [...M[p]].sort((a, b) => b.odds - a.odds);
     const colorOf = c => window.candColor ? candColor(c.name) : "#8c949e";
     const byName = n => M.all.find(c => c.name === n);
@@ -133,26 +137,23 @@
       <div class="pt-bar">
         <div class="pseg" id="ptView" role="tablist" aria-label="View"><button type="button" data-v="forecast" class="on">Forecast</button><button type="button" data-v="predict">Predictions</button></div>
         <div class="pseg" id="ptParty" role="tablist" aria-label="Party"><button type="button" data-p="D" class="on">Democratic Primary</button><button type="button" data-p="R">Republican Primary</button></div>
-        <div class="pseg pt-only" id="ptLevel" role="tablist" aria-label="Level"><button type="button" data-l="state" class="on">Statewide</button><button type="button" data-l="county">Advanced: County Predictions</button></div>
       </div>
       <div class="pt-main">
         <aside class="pt-side pt-only" aria-label="Candidates">
           <div class="lbl">Candidate Mode</div>
           <p class="pt-hint" id="ptHint"></p>
           <div class="pt-brushes" id="ptBrushes"></div>
-          <button type="button" class="btn-line sm pt-all" id="ptAll" disabled>Win Every State</button>
           <button type="button" class="pt-link" id="ptClear">Clear my map</button>
         </aside>
         <div class="pt-mapwrap">
           <div class="pt-maptop"><span class="lbl" id="ptMapTitle"></span><div class="pt-tools"><button type="button" class="pt-link" id="ptOut" hidden>← Full map</button>
-            <div class="pt-savewrap"><button type="button" class="btn-gold sm" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu">Save Map</button>
+            <div class="pt-savewrap"><button type="button" class="pt-save" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Save map</button>
               <div class="pt-savemenu" id="ptSaveMenu" hidden><span class="lbl">Download as</span><button type="button" data-theme="dark">Night version</button><button type="button" data-theme="light">Day version</button></div></div></div></div>
           <div class="pt-map" id="ptMap"></div>
           <div class="pt-legend" id="ptLegend"></div>
         </div>
       </div>
       <div class="pt-state panel" id="ptState" hidden></div>
-      <div class="pt-cal" id="ptCal"></div>
       <div class="pt-results">
         <section class="panel"><div class="pf-row"><div class="eyebrow">Delegates</div><span class="note" style="margin:0" id="ptDelNote"></span></div><div id="ptDel"></div></section>
         <section class="panel"><div class="pf-row"><div class="eyebrow">Nomination</div><span class="note" style="margin:0" id="ptSims"></span></div><div id="ptNom"></div></section>
@@ -176,7 +177,7 @@
     function effectivePicks(p){
       const out = {};
       Object.entries(S.picks[p]).forEach(([st, v]) => out[st] = v);
-      if (S.county) Object.keys(CO.states).forEach(st => { const w = countyWinner(p, st); if (w && !(out[st] && out[st].shares)) out[st] = { winner: w.winner }; });
+      Object.keys(CO.states).forEach(st => { const w = countyWinner(p, st); if (w) out[st] = { winner: w.winner }; });
       return out;
     }
     const calStates = () => calendarOf(S.party);
@@ -193,34 +194,34 @@
     const W = US_MAP.width, H = US_MAP.height;
     function drawMap(){
       const p = S.party, cal = calStates(), inCal = new Set(cal.map(s => s.state));
-      const showCounties = S.view === "predict" && S.county;
+      const showCounties = S.view === "predict" && S.cstate && S.zoom === S.cstate;
       let g = "";
       for (const [ab, d] of Object.entries(US_MAP.paths)) {
         if (!inCal.has(ab)) { g += `<path d="${d}" class="pt-off"/>`; continue; }
         const s = cal.find(x => x.state === ab), w = winnerShown(ab);
         let fill = TOSS, op = 1;
         if (w && w.c) fill = colorOf(w.c);   // one solid color per candidate: shading by margin is for the general election only
-        const cty = showCounties && CO.states[ab];
+        const cty = showCounties && ab === S.cstate;
         g += `<path d="${d}" class="pt-st ${s.st ? "stt" : "early"} ${cty ? "has-cty" : ""} ${S.zoom === ab ? "sel" : ""}" data-st="${ab}" style="fill:${cty ? "transparent" : fill};fill-opacity:${op.toFixed(2)}"><title>${NAMES[ab]}${w && w.c ? ": " + w.c.name + (w.p ? " " + P0(w.p) : "") : ": tossup"}</title></path>`;
       }
       if (showCounties) {
         const pk = S.cpicks[p];
         for (const [ab, cs] of Object.entries(CO.states)) {
-          if (!inCal.has(ab)) continue;
+          if (!inCal.has(ab) || ab !== S.cstate) continue;
           g += `<g class="pt-cty" data-st="${ab}">` + cs.map(c => { const w = (pk[ab] || {})[c.id], col = w ? colorOf(byName(w)) : TOSS;
             return `<path d="${c.d}" data-c="${c.id}" style="fill:${col}"><title>${c.name}, ${ab}: ${w || "tossup"}</title></path>`; }).join("") + `</g>`;
         }
         // state outlines on top of the counties
-        g += cal.filter(s => CO.states[s.state]).map(s => `<path d="${US_MAP.paths[s.state]}" class="pt-line"/>`).join("");
+        g += `<path d="${US_MAP.paths[S.cstate]}" class="pt-line"/>`;
       }
       // Labels come from the zoom system: the same size on screen at any zoom, Northeast ones out in the Atlantic
-      LABELS = cal.map(s => { const w = winnerShown(s.state); return { ab: s.state, fill: w && w.c ? colorOf(w.c) : TOSS }; });
+      LABELS = cal.filter(s => !(showCounties && s.state === S.cstate)).map(s => { const w = winnerShown(s.state); return { ab: s.state, fill: w && w.c ? colorOf(w.c) : TOSS }; });
       const box = $h("#ptMap"), tmp = document.createElement("div");
       tmp.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p === "D" ? "Democratic" : "Republican"} primary map, early states through Super Tuesday">${g}</svg>`;
       const old = box.querySelector("svg"); if (old) old.replaceWith(tmp.firstChild); else box.prepend(tmp.firstChild);
-      if (!ZOOM) ZOOM = MapZoom(box, { full: [0, 0, W, H], labels: () => LABELS, onReset: () => { if (S.zoom) { S.zoom = null; drawMap(); statePanel(); } } });
+      if (!ZOOM) ZOOM = MapZoom(box, { full: [0, 0, W, H], labels: () => LABELS, onDblClick: dbl, onReset: () => { if (S.zoom || S.cstate) { S.zoom = null; S.cstate = null; drawMap(); statePanel(); legend(); } } });
       ZOOM.relabel();
-      $h("#ptMapTitle").textContent = S.zoom ? NAMES[S.zoom] : (p === "D" ? "Democratic Primary" : "Republican Primary") + " · early states through Super Tuesday";
+      $h("#ptMapTitle").textContent = S.zoom ? NAMES[S.zoom] + (showCounties ? " · counties" : "") : (p === "D" ? "Democratic Primary" : "Republican Primary") + " · early states through Super Tuesday";
       $h("#ptOut").hidden = true;   // the map's own Full map button does this now
       legend();
     }
@@ -234,20 +235,36 @@
     }
     // Click a state: the map glides in to it
     function zoomTo(ab){
-      S.zoom = ab; drawMap();
+      if (S.zoom === ab) return;
+      if (S.cstate && S.cstate !== ab) S.cstate = null;
+      S.zoom = ab; drawMap(); legend();
       if (ZOOM) ZOOM.zoomTo(bboxOf(ab), 0.8);
       statePanel();
+    }
+    // Double-click South Carolina, Nevada or New Hampshire: predict it county by county
+    function countyView(ab){
+      if (!CO.states[ab]) return false;
+      if (S.view !== "predict") { S.view = "predict"; host.querySelectorAll("#ptView button").forEach(b => b.classList.toggle("on", b.dataset.v === "predict")); }
+      S.cstate = ab; S.brush = null;
+      if (S.zoom !== ab) { S.zoom = ab; if (ZOOM) ZOOM.zoomTo(bboxOf(ab), 0.8); }
+      full(); return true;
+    }
+    let LAST = null;   // the state under the first click: the map may glide away before the double-click lands
+    function dbl(e){
+      const el = document.elementFromPoint(e.clientX, e.clientY), st = el && el.closest("[data-st]");
+      const ab = LAST && Date.now() - LAST.t < 800 ? LAST.ab : st ? st.dataset.st : null;
+      return ab && CO.states[ab] && calStates().some(s => s.state === ab) ? countyView(ab) : false;
     }
     function legend(){
       const p = S.party, list = listOf(p);
       const leaders = S.view === "forecast" ? [...new Set(calStates().map(st => (winnerShown(st.state) || {}).c).filter(Boolean))] : [];
       $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${dispName(c.name)} leads</span>`).join("") 
         : `<span><i style="background:${TOSS}"></i>Tossup (left to the simulations)</span>`) + `<span><i class="off"></i>Votes later</span>`;
-      $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${S.county ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state.`;
+      const cv = S.cstate && S.zoom === S.cstate;
+      $h("#ptHint").textContent = S.brush ? (S.brush === "toss" ? "Click to set back to a tossup." : `Click ${cv ? "a county" : "a state"} to give it to ${byName(S.brush).name}.`) : `Pick a candidate, then click the map. With no one picked, a click zooms into the state. Double-click South Carolina, Nevada or New Hampshire to call it county by county.`;
       $h("#ptBrushes").innerHTML = list.map(c => { const src = photoSrc(c.id);
           return `<button type="button" class="pt-brush ${S.brush === c.name ? "on" : ""}" data-b="${c.name}" style="--c:${colorOf(c)}"><span class="yn-ph sm ${c.party || S.party}">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span><span class="pt-bn">${dispName(c.name)}</span><i></i></button>`; }).join("")
         + `<button type="button" class="pt-brush ${S.brush === "toss" ? "on" : ""}" data-b="toss" style="--c:${TOSS}"><span class="yn-ph sm toss"></span><span class="pt-bn">Tossup</span><i></i></button>`;
-      const all = $h("#ptAll"); all.disabled = !S.brush; all.textContent = S.county ? (S.zoom ? `Win Every County in ${NAMES[S.zoom]}` : "Win Every County") : "Win Every State";
     }
 
     /* ---------- The state panel (zoomed) ---------- */
@@ -257,10 +274,11 @@
       if (!s) { box.hidden = true; return; }
       const list = sim.list, order = list.map((c, i) => i).sort((a, b) => s.win[b] - s.win[a]);
       const note = (NOTES[p] || {})[S.zoom], pk = S.picks[p][S.zoom] || {}, shares = pk.shares || {};
-      const cw = S.county ? countyWinner(p, S.zoom) : null;
+      const cv = S.cstate === S.zoom, cw = cv ? countyWinner(p, S.zoom) : null;
+      const ctyBtn = CO.states[S.zoom] ? `<button type="button" class="pt-link" id="ptCty">${cv ? "Back to statewide" : "Call it county by county"}</button>` : "";
       box.hidden = false;
       box.innerHTML = `<div class="pt-sh"><div><div class="eyebrow">${s.st ? "Super Tuesday" : "Contest " + s.order} · ${dshort(s.date)}${s.confirmed ? "" : " (not final)"}</div><h3>${NAMES[S.zoom]}</h3>
-          <p class="note">${NUMF(s.delegates)} delegates · ${RULE_TEXT[p]}${s.note ? " " + s.note + "." : ""}${note ? " " + note : ""} <b>Subject to change.</b></p></div></div>
+          <p class="note">${NUMF(s.delegates)} delegates · ${RULE_TEXT[p]}${s.note ? " " + s.note + "." : ""}${note ? " " + note : ""} <b>Subject to change.</b></p></div>${ctyBtn}</div>
         <div class="pt-cols">
           <div><div class="lbl">Chance to win ${NAMES[S.zoom]}, and what it does</div>
             <div class="tbl-wrap"><table class="tbl-in pt-if"><thead><tr><th>Candidate</th><th class="n">Wins ${S.zoom}</th><th class="n">Nomination</th><th class="n">Nominee if they win ${S.zoom}</th></tr></thead><tbody>
@@ -272,8 +290,8 @@
               <p><b>Nomination:</b> the chance they become the ${p === "D" ? "Democratic" : "Republican"} nominee, as things stand.</p>
               <p><b>Nominee if they win ${S.zoom}:</b> what winning ${NAMES[S.zoom]} would do for them. The model plays out the whole primary ${NUMF(base.n)} times. Out of only the runs where they win ${NAMES[S.zoom]}, this is how often they go on to win the nomination. It's higher than their overall chance because winning an early state usually means they're doing well everywhere else too.</p>
               ${runs ? `<p class="pt-eg">${dispName(c.name)} wins ${NAMES[S.zoom]} in ${NUMF(runs)} of the ${NUMF(base.n)} runs, and goes on to be the nominee in ${NUMF(noms)} of those: ${P0(noms / runs)}.</p>` : ""}</div>`; })()}</div>
-          ${S.view === "predict" ? `<div class="pt-sliders"><div class="lbl">${S.county ? "Your counties" : "Your vote shares"}</div>
-            ${S.county ? countySummary(cw) : `<p class="note">Set each candidate's share. The leader wins the state, and delegates split by the rules above.</p>
+          ${S.view === "predict" ? `<div class="pt-sliders"><div class="lbl">${cv ? "Your counties" : "Your vote shares"}</div>
+            ${cv ? countySummary(cw) : `<p class="note">Set each candidate's share. The leader wins the state, and delegates split by the rules above.</p>
             ${listOf(p).slice(0, 8).map(c => `<label class="pt-sl"><span><i class="dot" style="background:${colorOf(c)}"></i>${dispName(c.name)}</span><input type="range" min="0" max="80" step="1" value="${Math.round((shares[c.name] || 0) * 100)}" data-n="${c.name}" aria-label="${c.name} vote share in ${NAMES[S.zoom]}"><b>${Math.round((shares[c.name] || 0) * 100)}%</b></label>`).join("")}
             <div id="ptSplit">${splitText()}</div>
             <button type="button" class="pt-link" id="ptReset">Clear ${NAMES[S.zoom]}</button>`}</div>` : ""}
@@ -284,6 +302,7 @@
         if (!Object.values(pk.shares).some(v => v > 0)) delete S.picks[p][S.zoom];
         $h("#ptSplit").innerHTML = splitText(); changed(true);
       }));
+      const cb = box.querySelector("#ptCty"); if (cb) cb.addEventListener("click", () => { if (cv) { S.cstate = null; S.brush = null; full(); } else countyView(S.zoom); });
       const rs = box.querySelector("#ptReset"); if (rs) rs.addEventListener("click", () => { delete S.picks[p][S.zoom]; changed(); statePanel(); });
     }
     function splitText(){
@@ -306,12 +325,6 @@
     }
 
     /* ---------- Calendar strip, delegates and nomination bars ---------- */
-    function strip(){
-      const p = S.party, sim = S.sim[p];
-      $h("#ptCal").innerHTML = `<div class="pt-strip">${sim.states.map(s => { const w = winnerShown(s.state);
-        return `<button type="button" class="pt-day ${s.st ? "stt" : ""} ${S.zoom === s.state ? "on" : ""}" data-st="${s.state}" style="--c:${w && w.c ? colorOf(w.c) : TOSS}">
-          <span class="lbl">${s.st ? "Super Tue" : dshort(s.date)}</span><b>${s.state}</b><span>${s.delegates}</span><em>${w && w.c ? short(w.c.name) + (w.p ? " " + P0(w.p) : "") : "Tossup"}</em></button>`; }).join("")}</div>`;
-    }
     function results(){
       const p = S.party, sim = S.sim[p], base = S.base[p], list = sim.list;
       // Delegates: from the picks (Predictions) or the forecast average
@@ -337,7 +350,7 @@
     let rt;
     function changed(soft){
       clearTimeout(rt);
-      const go = () => { run(); drawMap(); strip(); results(); soft ? statePanelKeepFocus() : statePanel(); };
+      const go = () => { run(); drawMap(); results(); soft ? statePanelKeepFocus() : statePanel(); };
       if (soft) rt = setTimeout(go, 160); else go();
     }
     function statePanelKeepFocus(){
@@ -345,23 +358,22 @@
       statePanel();
       if (focus) { const el = $h(`#ptState .pt-sl input[data-n="${CSS.escape(focus)}"]`); if (el) el.focus(); }
     }
-    function full(){ run(); drawMap(); strip(); results(); statePanel(); $h(".pt-tool").classList.toggle("predict", S.view === "predict"); }
+    function full(){ run(); drawMap(); results(); statePanel(); legend(); $h(".pt-tool").classList.toggle("predict", S.view === "predict"); }
 
     /* ---------- Clicks ---------- */
     host.addEventListener("click", e => {
-      const v = e.target.closest("#ptView button"), pa = e.target.closest("#ptParty button"), lv = e.target.closest("#ptLevel button");
-      if (v || pa || lv) {
-        const grp = (v || pa || lv).parentElement; grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === (v || pa || lv)));
-        if (v) S.view = v.dataset.v; if (pa) { S.party = pa.dataset.p; S.brush = null; S.zoom = null; if (ZOOM) ZOOM.reset(); } if (lv) { S.county = lv.dataset.l === "county"; S.brush = null; }
+      { const t = e.target.closest && e.target.closest("#ptMap [data-st]"); if (t) LAST = { ab: t.dataset.st, t: Date.now() }; }
+      const v = e.target.closest("#ptView button"), pa = e.target.closest("#ptParty button");
+      if (v || pa) {
+        const grp = (v || pa).parentElement; grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === (v || pa)));
+        if (v) { S.view = v.dataset.v; if (S.view !== "predict") S.cstate = null; } if (pa) { S.party = pa.dataset.p; S.brush = null; S.zoom = null; S.cstate = null; if (ZOOM) ZOOM.reset(); }
         full(); return;
       }
       const br = e.target.closest(".pt-brush"); if (br) { S.brush = S.brush === br.dataset.b ? null : br.dataset.b; legend(); return; }
       if (e.target.closest("#ptOut")) { S.zoom = null; if (ZOOM) ZOOM.reset(); full(); return; }
       if (e.target.closest("#ptClear")) { S.picks[S.party] = {}; S.cpicks[S.party] = {}; changed(); return; }
-      if (e.target.closest("#ptAll")) { paintAll(); return; }
       if (e.target.closest("#ptShot")) { const m = $h("#ptSaveMenu"); m.hidden = !m.hidden; $h("#ptShot").setAttribute("aria-expanded", !m.hidden); return; }
       const sv = e.target.closest("#ptSaveMenu button"); if (sv) { $h("#ptSaveMenu").hidden = true; saveImage(sv.dataset.theme); return; }
-      const day = e.target.closest(".pt-day"); if (day) { if (S.view === "predict" && S.brush && !S.county) paintState(day.dataset.st); else zoomTo(day.dataset.st); strip(); return; }
       const cty = e.target.closest(".pt-cty path"); const st = e.target.closest("[data-st]");
       if (S.view === "predict" && S.brush) {
         if (cty) { const ab = cty.parentElement.dataset.st, pk = S.cpicks[S.party][ab] = S.cpicks[S.party][ab] || {}; if (S.brush === "toss") delete pk[cty.dataset.c]; else pk[cty.dataset.c] = S.brush; changed(); return; }
@@ -371,15 +383,8 @@
       if (st && st.dataset.st && US_MAP.paths[st.dataset.st] && calStates().some(s => s.state === st.dataset.st)) zoomTo(st.dataset.st);
     });
     function paintState(ab){
-      if (S.county && CO.states[ab]) { const pk = S.cpicks[S.party][ab] = {}; if (S.brush !== "toss") CO.states[ab].forEach(c => pk[c.id] = S.brush); }
-      else if (S.brush === "toss") delete S.picks[S.party][ab]; else S.picks[S.party][ab] = { winner: S.brush };
-      changed();
-    }
-    function paintAll(){
-      if (!S.brush) return;
-      const cal = calStates().map(s => s.state);
-      if (S.county) (S.zoom ? [S.zoom] : cal).filter(ab => CO.states[ab]).forEach(ab => { const pk = S.cpicks[S.party][ab] = {}; if (S.brush !== "toss") CO.states[ab].forEach(c => pk[c.id] = S.brush); });
-      else cal.forEach(ab => { if (S.brush === "toss") delete S.picks[S.party][ab]; else S.picks[S.party][ab] = { winner: S.brush }; });
+      delete S.cpicks[S.party][ab];   // a statewide call replaces any county calls
+      if (S.brush === "toss") delete S.picks[S.party][ab]; else S.picks[S.party][ab] = { winner: S.brush };
       changed();
     }
 
@@ -399,7 +404,7 @@
       const F = "Helvetica Neue, Helvetica, Arial, sans-serif", SERIF = "Georgia, 'Times New Roman', serif";
       const Wd = 1200, vbx = svg.viewBox.baseVal, Hm = Math.round((Wd - 120) * vbx.height / vbx.width);
       const top = 150, legY = top + Hm + 34, legRows = Math.ceil(rows.length / 3), foot = legY + legRows * 40 + 40, Ht = foot + 118;
-      const head = (p === "D" ? "2028 Democratic Primary" : "2028 Republican Primary") + (S.county ? " · County Predictions" : "");
+      const head = (p === "D" ? "2028 Democratic Primary" : "2028 Republican Primary") + (S.cstate ? " · " + NAMES[S.cstate] + " Counties" : "");
       const leg = rows.map((r, i) => `<g transform="translate(${60 + (i % 3) * 360},${legY + Math.floor(i / 3) * 40})"><rect width="20" height="20" rx="5" fill="${r.c ? colorOf(r.c) : TOSS}"/><text x="32" y="15" font-family="${F}" font-size="17" fill="${T.ink}"><tspan font-weight="700">${esc(r.nm)}</tspan><tspan fill="${T.soft}">  ${esc(r.d)} delegates</tspan></text></g>`).join("");
       const key = `<g transform="translate(60,${foot + 38}) scale(1.5)" fill="none" stroke="${T.accent}" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="12" r="4.5"/><path d="M12 12h10M18 12v3.5M21 12v2.5"/></g>`;
       const inner = new XMLSerializer().serializeToString(svg).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
@@ -428,6 +433,9 @@
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(out);
     }
 
+    // Links like Tools#path-SC open the map on a state
+    window.ptFocus = ab => { if (US_MAP.paths[ab] && calStates().some(s => s.state === ab)) zoomTo(ab); };
     full();
+    if (window.PT_FOCUS) { const f = window.PT_FOCUS; window.PT_FOCUS = null; setTimeout(() => window.ptFocus(f), 300); }
   };
 })();

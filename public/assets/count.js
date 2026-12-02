@@ -649,39 +649,89 @@ function renderDecisionMaze(sel, M){
   const host = document.querySelector(sel); if (!host) return;
   const logit = q => Math.log(q / (1 - q));
   let party = "D", picked = ([...M.D].sort((a, b) => b.odds - a.odds)[0] || M.all[0]).id;
-  // The serpentine path: four rows of 25 points each, the exit at the end of the last row
-  const X0 = 96, X1 = 540, ROWS = [52, 142, 232, 316], R = 45;
-  const at = p => { p = Math.max(0, Math.min(100, p)); const row = Math.min(3, Math.floor(p / 25)), f = (p - row * 25) / 25;
-    return [row % 2 ? X1 - f * (X1 - X0) : X0 + f * (X1 - X0), ROWS[row]]; };
-  const trail = p => {   // the path from the start to p, turns included
-    p = Math.max(0, Math.min(100, p)); let d = `M${X0},${ROWS[0]}`;
-    for (let row = 0; row < 4; row++) {
-      const end = (row + 1) * 25;
-      if (p <= end) { const [x, y] = at(p); d += ` L${x.toFixed(1)},${y}`; break; }
-      const xe = row % 2 ? X0 : X1; d += ` L${xe},${ROWS[row]}`;
-      if (row < 3) d += ` A${R},${R} 0 0 ${row % 2 ? 0 : 1} ${xe},${ROWS[row + 1]}`;
+  // A square maze with dead ends, the same every time. The way out runs from Start (top left) to the exit (bottom right).
+  // Above 50%, a candidate is on the way out: the higher their chance, the closer to the exit.
+  // Below 50%, they've turned down a dead end: the lower their chance, the deeper in.
+  const COLS = 15, ROWS = 9, S = 38, MX = 14, MT = 34, MB = 40, W = COLS * S + MX * 2, H = ROWS * S + MT + MB;
+  const MZ = (() => {
+    const N = COLS * ROWS, id = (x, y) => y * COLS + x;
+    const build = seed => {
+      let a = seed >>> 0; const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const open = [...Array(N)].map(() => new Set()), seen = new Uint8Array(N), stack = [0]; seen[0] = 1;
+      while (stack.length) {
+        const c = stack.at(-1), x = c % COLS, y = (c / COLS) | 0;
+        const nb = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([u, v]) => u >= 0 && v >= 0 && u < COLS && v < ROWS && !seen[id(u, v)]);
+        if (!nb.length) { stack.pop(); continue; }
+        const [u, v] = nb[Math.floor(r() * nb.length)], n = id(u, v);
+        open[c].add(n); open[n].add(c); seen[n] = 1; stack.push(n);
+      }
+      // the way out, by walking the tree from the start
+      const prev = new Int32Array(N).fill(-1), q = [0]; prev[0] = 0;
+      while (q.length) { const c = q.shift(); open[c].forEach(n => { if (prev[n] < 0) { prev[n] = c; q.push(n); } }); }
+      const path = []; for (let c = N - 1; ; c = prev[c]) { path.unshift(c); if (c === 0) break; }
+      return { open, path };
+    };
+    let m = null;
+    for (let seed = 7; seed < 400 && !m; seed++) { const t = build(seed); if (t.path.length >= N * 0.36 && t.path.length <= N * 0.5) m = t; }
+    m = m || build(7);
+    const on = new Set(m.path);
+    // the dead ends off the way out: from each cell on it, the longest branch that leads nowhere
+    m.branches = [];
+    m.path.forEach((c, i) => m.open[c].forEach(n => { if (on.has(n)) return;
+      const prev = { [n]: c }, q = [n]; let far = n;
+      while (q.length) { const k = q.shift(); far = k; m.open[k].forEach(j => { if (j !== prev[k] && !on.has(j) && !(j in prev)) { prev[j] = k; q.push(j); } }); }
+      const arm = []; for (let k = far; k !== c; k = prev[k]) arm.unshift(k);
+      if (arm.length >= 3) m.branches.push({ i, arm }); }));
+    return m;
+  })();
+  const ctr = c => [MX + (c % COLS + 0.5) * S, MT + (((c / COLS) | 0) + 0.5) * S];
+  // The cells a candidate has walked, and how far into the last one
+  const route = p => {
+    p = Math.max(0, Math.min(100, p));
+    const L = MZ.path.length - 1;
+    if (p >= 50 || !MZ.branches.length) return { cells: MZ.path, at: p / 100 * L + (p >= 99.9 ? 0.6 : 0), dead: false };
+    const want = p / 100 * L, br = MZ.branches.filter(b => b.i <= Math.max(want, MZ.branches[0].i)).sort((a, b) => b.i - a.i)[0] || MZ.branches[0];
+    const deep = Math.min(1, (50 - p) / 40), cells = [...MZ.path.slice(0, br.i + 1), ...br.arm];
+    return { cells, at: br.i + Math.max(1, deep * br.arm.length), dead: true };
+  };
+  const walk = p => {   // points from the start to where they are
+    const { cells, at, dead } = route(p), k = Math.floor(at), f = at - k;
+    const pts = [[MX + 0.5 * S, MT - 2], ...cells.slice(0, Math.min(cells.length, k + 1)).map(ctr)];
+    if (k + 1 < cells.length && f > 0) { const [x0, y0] = ctr(cells[k]), [x1, y1] = ctr(cells[k + 1]); pts.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]); }
+    else if (k + 1 >= cells.length && !dead && f > 0) { const [x0, y0] = ctr(cells.at(-1)); pts.push([x0, y0 + S * f]); }
+    return { pts, dead };
+  };
+  const line = pts => "M" + pts.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" L");
+  const WALLS = (() => {
+    let d = ""; const has = (c, n) => MZ.open[c].has(n);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const c = y * COLS + x, X = MX + x * S, Y = MT + y * S;
+      if (y === 0 ? x !== 0 : !has(c, c - COLS)) d += `M${X},${Y}h${S}`;
+      if (x === 0 || !has(c, c - 1)) d += `M${X},${Y}v${S}`;
+      if (x === COLS - 1) d += `M${X + S},${Y}v${S}`;
+      if (y === ROWS - 1 && x !== COLS - 1) d += `M${X},${Y + S}h${S}`;
     }
     return d;
-  };
+  })();
   const GATES = [10, 25, 50, 75];
   const mazeSVG = c => {
-    const col = colorOf(c), [cx, cy] = at(c.odds), h = c.launchHistory, ago = h[Math.max(0, h.length - 31)].v, [gx, gy] = at(ago);
-    const gates = GATES.map(g => { const [x, y] = at(g), turn = g % 25 === 0, near = Math.abs(g - c.odds) < 7;
-      return turn ? `<g class="dm-gate"><circle cx="${x}" cy="${y}" r="5"/>${near ? "" : `<text x="${x + (Math.floor(g / 25) % 2 ? -14 : 14)}" y="${y - 14}" text-anchor="${Math.floor(g / 25) % 2 ? "end" : "start"}">${g}%</text>`}</g>`
-        : `<g class="dm-gate"><line x1="${x}" x2="${x}" y1="${y - 16}" y2="${y + 16}"/>${near ? "" : `<text x="${x}" y="${y - 22}" text-anchor="middle">${g}%</text>`}</g>`; }).join("");
-    const src = photoSrc(c.id);
-    return `<svg class="dm-svg" viewBox="0 0 600 372" role="img" aria-label="${c.name} is ${P1(c.odds)} of the way to declaring">
-      <path class="dm-road" d="${trail(100)}"/>
-      <path class="dm-done" d="${trail(c.odds)}" style="stroke:${col}"/>
+    const col = colorOf(c), out = c.status === "declared" ? 100 : c.odds, me = walk(out), [cx, cy] = me.pts.at(-1);
+    const h = c.launchHistory, ago = h[Math.max(0, h.length - 31)].v, then = walk(ago).pts.at(-1);
+    const gates = GATES.map(g => { const [x, y] = ctr(MZ.path[Math.round(g / 100 * (MZ.path.length - 1))]); return `<g class="dm-gate"><circle cx="${x}" cy="${y}" r="3.5"/></g>`; }).join("");
+    const src = photoSrc(c.id), ex = MX + (COLS - 0.5) * S, ey = MT + ROWS * S;
+    return `<svg class="dm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name}: ${P1(c.odds)}, ${me.dead ? "headed down a dead end" : "on the way out of the maze"}">
+      <path class="dm-walls" d="${WALLS}"/>
       ${gates}
-      <g class="dm-start"><text x="${X0 - 14}" y="${ROWS[0] + 5}" text-anchor="end">Start</text></g>
-      <g class="dm-exit"><path d="M${X0},${ROWS[3]} L${X0 - 40},${ROWS[3]} M${X0 - 40},${ROWS[3] - 9} L${X0 - 52},${ROWS[3]} L${X0 - 40},${ROWS[3] + 9}"/><text x="${X0 - 52}" y="${ROWS[3] + 40}">EXIT · DECLARES</text></g>
-      ${Math.abs(ago - c.odds) >= 1 ? `<g class="dm-ago"><circle cx="${gx.toFixed(1)}" cy="${gy}" r="9" style="stroke:${col}"/><text x="${gx.toFixed(1)}" y="${gy + 26}" text-anchor="middle">30 days ago</text></g>` : ""}
-      <defs><clipPath id="dmClip"><circle cx="${cx.toFixed(1)}" cy="${cy}" r="24"/></clipPath></defs>
-      <circle class="dm-me" cx="${cx.toFixed(1)}" cy="${cy}" r="26" style="stroke:${col}"/>
-      ${src ? `<image href="${src}" x="${(cx - 24).toFixed(1)}" y="${cy - 24}" width="48" height="48" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${cy + 6}" text-anchor="middle">${c.mono}</text>`}
-      <text class="dm-pct" x="${cx.toFixed(1)}" y="${cy - 34}" text-anchor="middle">${P1(c.odds)}</text>
-    </svg>`;
+      <text class="dm-se" x="${MX + S + 6}" y="${MT - 10}">START</text><path class="dm-in" d="M${MX + 0.5 * S},${MT - 20} v14 m-6,-6 l6,6 l6,-6"/>
+      <g class="dm-exit"><path d="M${ex},${ey + 4} v14 m-7,-7 l7,7 l7,-7"/><text x="${ex}" y="${ey + 34}" text-anchor="end">EXIT · DECLARES</text></g>
+      <path class="dm-done" d="${line(me.pts)}" style="stroke:${col}" pathLength="1"/>
+      ${Math.abs(ago - c.odds) >= 1 ? `<g class="dm-ago"><circle cx="${then[0].toFixed(1)}" cy="${then[1].toFixed(1)}" r="9" style="stroke:${col}"><title>30 days ago: ${P1(ago)}</title></circle></g>` : ""}
+      <defs><clipPath id="dmClip"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14"/></clipPath></defs>
+      <circle class="dm-me" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15.5" style="stroke:${col}"/>
+      ${src ? `<image href="${src}" x="${(cx - 14).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="28" height="28" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="middle">${c.mono}</text>`}
+    </svg>
+    <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
+    <p class="note dm-how">Above 50%, a candidate is on the way out: the higher their chance, the closer to the exit. Below 50%, they've turned down a dead end: the lower their chance, the deeper in.</p>`;
   };
   const why = c => {
     const by = {};

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedules</title>
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="description" content="Schedules: countdowns to the first 2028 primaries in South Carolina, Nevada and New Hampshire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../../" data-active="trackers"></header>
+
+<main>
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Trackers</a>
+    <div class="eyebrow">Schedules · 2028 primaries</div>
+    <h1>The first three stops</h1>
+    <p class="lead">South Carolina, Nevada and New Hampshire vote first. Each countdown runs to the day of that state's primary. Pick a state to open it on the Primary Path map.</p>
+  </div>
+</section>
+
+<section class="sv-sec">
+  <div class="wrap">
+    <div class="sc-grid" id="scGrid"></div>
+    <p class="note sc-note">Dates come from the party calendars. A date marked "not set" hasn't been made official by the party or the state yet, and its countdown starts once it is.</p>
+  </div>
+</section>
+</main>
+
+<footer data-footer data-root="../../"></footer>
+
+<script>window.PAGE_ROOT = "../../";</script>
+<script src="../../assets/nav.js"></script>
+<script src="../../assets/common.js"></script>
+<script src="../../assets/us-map.js"></script>
+<script src="../../assets/primary-rules.js"></script>
+<script>
+/* Schedules: the first three contests, with a countdown to each one. The dates live in primary-rules.js, the same calendar the Primary Path map uses. */
+const STATES = [["SC", "South Carolina"], ["NV", "Nevada"], ["NH", "New Hampshire"]];
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const PARTY_NAME = { D: "Democrats", R: "Republicans" };
+const entry = (p, ab) => PRIMARY_RULES.parties[p].calendar.find(c => c.state === ab);
+const dayOf = c => new Date(c.date + "T00:00:00");
+function shape(ab){
+  const d = US_MAP.paths[ab], n = d.match(/-?\d+(\.\d+)?/g).map(Number); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.06;
+  return `<svg viewBox="${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+function left(c){
+  const ms = dayOf(c) - Date.now(); if (ms <= 0) return null;
+  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60 };
+}
+function render(){
+  document.getElementById("scGrid").innerHTML = STATES.map(([ab, name]) => {
+    const D = entry("D", ab), R = entry("R", ab), main = [D, R].filter(c => c && c.confirmed).sort((a, b) => dayOf(a) - dayOf(b))[0], t = main && left(main);
+    const ord = k => k + (k % 10 === 1 && k !== 11 ? "st" : k % 10 === 2 && k !== 12 ? "nd" : k % 10 === 3 && k !== 13 ? "rd" : "th");
+    const line = p => { const cal = PRIMARY_RULES.parties[p].calendar, c = entry(p, ab); if (!c) return ""; const x = dayOf(c), k = cal.indexOf(c) + 1;
+      return `<li class="${p}"><span>${PARTY_NAME[p]}</span><b>${c.confirmed ? `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}` : "Date not set"}</b><em>${ord(k)} to vote${c.confirmed ? "" : ", expected"}</em></li>`; };
+    return `<a class="sc-card" href="${window.STANDALONE_LINKS ? "ktr:tools" : "../../tools/"}#path-${ab}">
+      <div class="sc-art">${shape(ab)}</div>
+      <div class="sc-body"><div class="eyebrow">2028 primary</div>
+        <h2>${name}</h2>
+        <div class="sc-cd">${t ? `<b>${t.d}</b><span>days</span><b>${t.h}</b><span>hrs</span><b>${t.m}</b><span>min</span>` : `<span class="sc-tbd">Countdown starts when the date is set</span>`}</div>
+        <ul class="sc-dates">${line("D")}${line("R")}</ul>
+        <span class="go">Open on the map →</span></div>
+    </a>`; }).join("");
+}
+render(); setInterval(render, 30000);
+</script>
+</body>
+</html>

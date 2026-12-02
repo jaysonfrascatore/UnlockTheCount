@@ -40,7 +40,7 @@ for src, dst in PAGES.items():
 # Each page sits in its own frame inside one file, and the tabs switch between them.
 import json
 ALL = [("index.html", "landing", ""), ("unlock/index.html", "unlock", "unlock/"), ("candidates/index.html", "candidates", "candidates/"), ("polls/index.html", "polls", "polls/"),
-       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/60th-vote/index.html", "sixty", "trackers/60th-vote/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
+       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/60th-vote/index.html", "sixty", "trackers/60th-vote/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
        ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/")]
 ALL_LINKS = {href: "ktr:" + view for _, view, href in ALL}
 BRIDGE = """<script>
@@ -87,8 +87,8 @@ for src, view, _ in ALL:
     def relink(m):
         to = posixpath.normpath(posixpath.join(posixpath.dirname(src), m.group(1))).lstrip("./") + "/"
         to = "" if to in ("/", "./") else to
-        return 'href="%s"' % ALL_LINKS[to] if to in ALL_LINKS else m.group(0)
-    html = re.sub(r'href="((?:\.\./)*[\w-]*/?)"', lambda m: relink(m) if m.group(1).endswith("/") else m.group(0), html)
+        return 'href="%s%s"' % (ALL_LINKS[to], m.group(2) or "") if to in ALL_LINKS else m.group(0)
+    html = re.sub(r'href="((?:\.\./)*[\w-]*/?)(#[\w-]+)?"', lambda m: relink(m) if m.group(1).endswith("/") else m.group(0), html)
     pages[view] = html
 pages_json = json.dumps(pages).replace("</", "<\\/")
 outer = """<!doctype html>
@@ -113,7 +113,7 @@ outer = """<!doctype html>
 /* Unlock The Count: every page in one file. */
 const PAGES = __PAGES__;
 const frames = {};
-const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", sixty: "The 60th Vote", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
+const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", sixty: "The 60th Vote", schedules: "Schedules", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
 let toastT;
 function send(f, msg){ try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
 function show(view, hash){

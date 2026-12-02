@@ -4329,7 +4329,7 @@ function renderDIS(){
 
 const TOOL_HEAD = {
   maze: ["Decision Maze", "Every candidate is somewhere on the road to running. Pick one to see how far along they are, what is pushing them toward a run, what is holding them back, and what it would take to reach the next gate."],
-  path: ["Primary Path", "The early states through Super Tuesday. See the forecast, or call every state and county yourself and watch the nomination odds move."],
+  path: ["Primary Path", "The early states through Super Tuesday. See the forecast, or call every state yourself and watch the nomination odds move. Double-click South Carolina, Nevada or New Hampshire to call it county by county."],
   dis:  ["Authentication Key", "Every primary debate, scored by how much it moved each candidate."]
 };
 loadMarket().then(M => {
@@ -4357,9 +4357,13 @@ loadMarket().then(M => {
     open(n.dataset.tab, true); n.focus();
   });
   // Old links (#chain, #launch, #road) land on the maze
-  const fromHash = () => { const t = location.hash.slice(1); if (RENDER[t]) open(t); else if (/^(chain|launch|road)$/.test(t)) open("maze"); };
+  // #path-SC opens the Primary Path map on that state (from the Schedules tracker)
+  const stOf = t => { const m = /^path-([A-Z]{2})$/.exec(t); return m ? m[1] : null; };
+  const fromHash = () => { const t = location.hash.slice(1), st = stOf(t);
+    if (st) { window.PT_FOCUS = st; open("path"); if (window.ptFocus) { window.PT_FOCUS = null; window.ptFocus(st); } return; }
+    if (RENDER[t]) open(t); else if (/^(chain|launch|road)$/.test(t)) open("maze"); };
   window.addEventListener("hashchange", fromHash);
-  open(RENDER[location.hash.slice(1)] ? location.hash.slice(1) : "maze");
+  { const t = location.hash.slice(1), st = stOf(t); if (st) window.PT_FOCUS = st; open(st ? "path" : RENDER[t] ? t : "maze"); }
   PDP.route();
 });
 </script>
