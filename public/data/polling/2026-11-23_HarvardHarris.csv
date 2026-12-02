@@ -1,0 +1,10 @@
+poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url,state
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Kamala Harris,D,34,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Gavin Newsom,D,20,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Alexandria Ocasio-Cortez,D,11,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Jon Ossoff,D,9,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Pete Buttigieg,D,9,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Josh Shapiro,D,6,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,JB Pritzker,D,3,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Andy Beshear,D,2,1,,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Someone else,,6,1,,
