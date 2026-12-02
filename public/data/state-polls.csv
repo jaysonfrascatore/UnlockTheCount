@@ -1,10 +1,10 @@
 poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url,state
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Alexandria Ocasio-Cortez,D,20.4,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Pete Buttigieg,D,18.9,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Jon Ossoff,D,12.1,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Kamala Harris,D,11.5,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Mark Kelly,D,11.5,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Gavin Newsom,D,8.1,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Cory Booker,D,3.2,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Andy Beshear,D,2.2,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
-votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Idaho Democratic primary voters,,,,Josh Shapiro,D,1.8,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Alexandria Ocasio-Cortez,D,20.4,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Pete Buttigieg,D,18.9,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Jon Ossoff,D,12.1,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Kamala Harris,D,11.5,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Mark Kelly,D,11.5,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Gavin Newsom,D,8.1,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Cory Booker,D,3.2,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Andy Beshear,D,2.2,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
+votenexus-2026-11-21,VoteNexus,2026-11-18,2026-11-21,,dem_primary,,Registered Democrats (n=610),610,RV,,Josh Shapiro,D,1.8,0,https://drive.google.com/file/d/1YQ7vJVvEbsV9q300tExT0U3LGJ4iDNVZ/view,ID
