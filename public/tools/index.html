@@ -56,14 +56,7 @@
 
 <section class="tool-panel" data-tab="maze" role="tabpanel" hidden id="maze" style="padding:20px 0 90px">
   <div class="wrap">
-    <div class="mz-wrap">
-      <div class="panel mz-panel">
-        <div class="mz-key"><div style="display:flex;gap:14px"><span class="lbl D">● Democrats left</span><span class="lbl R">● Republicans right</span></div><span class="lbl" id="mzDate"></span></div>
-        <div id="mazeTokens"></div>
-        <p class="note" style="text-align:center">Farther out means closer to entering the race. The dashed ring is a formal declaration.</p>
-      </div>
-      <aside class="panel pv" id="mazePreview" aria-live="polite"></aside>
-    </div>
+    <div id="decisionMaze"></div>
     <div class="panel" style="margin-top:24px">
       <div class="eyebrow">Rings</div>
       <div id="rings"></div>
@@ -4335,15 +4328,15 @@ function renderDIS(){
 }
 
 const TOOL_HEAD = {
-  maze: ["Decision Maze", "Every candidate sits in the maze where their odds put them today. Select one to preview it."],
+  maze: ["Decision Maze", "Every candidate is somewhere on the road to running. Pick one to see how far along they are, what is pushing them toward a run, what is holding them back, and what it would take to reach the next gate."],
   path: ["Primary Path", "The early states through Super Tuesday. See the forecast, or call every state and county yourself and watch the nomination odds move."],
   dis:  ["Authentication Key", "Every primary debate, scored by how much it moved each candidate."]
 };
 loadMarket().then(M => {
   window.MARKET = M;
-  $("#mzDate").textContent = "Updated " + medDate(M.today);
+  // (the maze shows its own date)
   const RENDER = {
-    maze: () => { renderMazeTokens("#mazeTokens", "#mazePreview", M); renderRings("#rings"); renderStatementScale("#stmtScale"); },
+    maze: () => { renderDecisionMaze("#decisionMaze", M); renderRings("#rings"); renderStatementScale("#stmtScale"); },
     path: () => renderPrimaryTool("#primaryTool", M),
     dis: () => renderDIS()
   };

@@ -263,11 +263,15 @@
           <p class="note">${NUMF(s.delegates)} delegates · ${RULE_TEXT[p]}${s.note ? " " + s.note + "." : ""}${note ? " " + note : ""} <b>Subject to change.</b></p></div></div>
         <div class="pt-cols">
           <div><div class="lbl">Chance to win ${NAMES[S.zoom]}, and what it does</div>
-            <div class="tbl-wrap"><table class="tbl-in pt-if"><thead><tr><th>Candidate</th><th class="n">Wins ${S.zoom}</th><th class="n">Nomination</th><th class="n">If they win ${S.zoom}</th></tr></thead><tbody>
+            <div class="tbl-wrap"><table class="tbl-in pt-if"><thead><tr><th>Candidate</th><th class="n">Wins ${S.zoom}</th><th class="n">Nomination</th><th class="n">Nominee if they win ${S.zoom}</th></tr></thead><tbody>
             ${order.filter(i => bs.win[i] > 0.001 || s.win[i] > 0.001).slice(0, 8).map(i => { const c = list[i], ifw = bs.ifWin[i];
               return `<tr><td><i class="dot" style="background:${colorOf(c)}"></i>${dispName(c.name)}</td><td class="n">${P0(s.win[i])}</td><td class="n">${P0(sim.nominee[i])}</td><td class="n ${ifw != null && ifw > base.nominee[i] ? "up" : ""}">${ifw == null ? "—" : P0(ifw)}</td></tr>`; }).join("")}
             </tbody></table></div>
-            <p class="note">"If they win" comes from the ${NUMF(base.n)} forecast simulations: of the runs where that candidate won ${NAMES[S.zoom]}, the share where they became the nominee.</p></div>
+            ${(() => { const i = order[0], c = list[i], runs = Math.round(bs.win[i] * base.n), noms = bs.ifWin[i] == null ? 0 : Math.round(bs.ifWin[i] * runs);
+              return `<div class="pt-def"><p><b>Wins ${S.zoom}:</b> the chance they win the ${NAMES[S.zoom]} ${p === "D" ? "Democratic" : "Republican"} primary.</p>
+              <p><b>Nomination:</b> the chance they become the ${p === "D" ? "Democratic" : "Republican"} nominee, as things stand.</p>
+              <p><b>Nominee if they win ${S.zoom}:</b> what winning ${NAMES[S.zoom]} would do for them. The model plays out the whole primary ${NUMF(base.n)} times. Out of only the runs where they win ${NAMES[S.zoom]}, this is how often they go on to win the nomination. It's higher than their overall chance because winning an early state usually means they're doing well everywhere else too.</p>
+              ${runs ? `<p class="pt-eg">${dispName(c.name)} wins ${NAMES[S.zoom]} in ${NUMF(runs)} of the ${NUMF(base.n)} runs, and goes on to be the nominee in ${NUMF(noms)} of those: ${P0(noms / runs)}.</p>` : ""}</div>`; })()}</div>
           ${S.view === "predict" ? `<div class="pt-sliders"><div class="lbl">${S.county ? "Your counties" : "Your vote shares"}</div>
             ${S.county ? countySummary(cw) : `<p class="note">Set each candidate's share. The leader wins the state, and delegates split by the rules above.</p>
             ${listOf(p).slice(0, 8).map(c => `<label class="pt-sl"><span><i class="dot" style="background:${colorOf(c)}"></i>${dispName(c.name)}</span><input type="range" min="0" max="80" step="1" value="${Math.round((shares[c.name] || 0) * 100)}" data-n="${c.name}" aria-label="${c.name} vote share in ${NAMES[S.zoom]}"><b>${Math.round((shares[c.name] || 0) * 100)}%</b></label>`).join("")}

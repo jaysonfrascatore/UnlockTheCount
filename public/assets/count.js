@@ -641,6 +641,105 @@ function renderMazeTokens(sel, previewSel, M){
   host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show(); });
   show();
 }
+/* ---------- The Decision Maze, one candidate at a time ----------
+   The path from "not thinking about it" to "I'm running": gates at 10%, 25%, 50% and 75%, the exit is a declaration.
+   Pick someone and see where they stand, which inputs are pushing them toward the exit or holding them back,
+   what moved them recently, and what it would take to reach the next gate. */
+function renderDecisionMaze(sel, M){
+  const host = document.querySelector(sel); if (!host) return;
+  const logit = q => Math.log(q / (1 - q));
+  let party = "D", picked = ([...M.D].sort((a, b) => b.odds - a.odds)[0] || M.all[0]).id;
+  // The serpentine path: four rows of 25 points each, the exit at the end of the last row
+  const X0 = 96, X1 = 540, ROWS = [52, 142, 232, 316], R = 45;
+  const at = p => { p = Math.max(0, Math.min(100, p)); const row = Math.min(3, Math.floor(p / 25)), f = (p - row * 25) / 25;
+    return [row % 2 ? X1 - f * (X1 - X0) : X0 + f * (X1 - X0), ROWS[row]]; };
+  const trail = p => {   // the path from the start to p, turns included
+    p = Math.max(0, Math.min(100, p)); let d = `M${X0},${ROWS[0]}`;
+    for (let row = 0; row < 4; row++) {
+      const end = (row + 1) * 25;
+      if (p <= end) { const [x, y] = at(p); d += ` L${x.toFixed(1)},${y}`; break; }
+      const xe = row % 2 ? X0 : X1; d += ` L${xe},${ROWS[row]}`;
+      if (row < 3) d += ` A${R},${R} 0 0 ${row % 2 ? 0 : 1} ${xe},${ROWS[row + 1]}`;
+    }
+    return d;
+  };
+  const GATES = [10, 25, 50, 75];
+  const mazeSVG = c => {
+    const col = colorOf(c), [cx, cy] = at(c.odds), h = c.launchHistory, ago = h[Math.max(0, h.length - 31)].v, [gx, gy] = at(ago);
+    const gates = GATES.map(g => { const [x, y] = at(g), turn = g % 25 === 0, near = Math.abs(g - c.odds) < 7;
+      return turn ? `<g class="dm-gate"><circle cx="${x}" cy="${y}" r="5"/>${near ? "" : `<text x="${x + (Math.floor(g / 25) % 2 ? -14 : 14)}" y="${y - 14}" text-anchor="${Math.floor(g / 25) % 2 ? "end" : "start"}">${g}%</text>`}</g>`
+        : `<g class="dm-gate"><line x1="${x}" x2="${x}" y1="${y - 16}" y2="${y + 16}"/>${near ? "" : `<text x="${x}" y="${y - 22}" text-anchor="middle">${g}%</text>`}</g>`; }).join("");
+    const src = photoSrc(c.id);
+    return `<svg class="dm-svg" viewBox="0 0 600 372" role="img" aria-label="${c.name} is ${P1(c.odds)} of the way to declaring">
+      <path class="dm-road" d="${trail(100)}"/>
+      <path class="dm-done" d="${trail(c.odds)}" style="stroke:${col}"/>
+      ${gates}
+      <g class="dm-start"><text x="${X0 - 14}" y="${ROWS[0] + 5}" text-anchor="end">Start</text></g>
+      <g class="dm-exit"><path d="M${X0},${ROWS[3]} L${X0 - 40},${ROWS[3]} M${X0 - 40},${ROWS[3] - 9} L${X0 - 52},${ROWS[3]} L${X0 - 40},${ROWS[3] + 9}"/><text x="${X0 - 52}" y="${ROWS[3] + 40}">EXIT · DECLARES</text></g>
+      ${Math.abs(ago - c.odds) >= 1 ? `<g class="dm-ago"><circle cx="${gx.toFixed(1)}" cy="${gy}" r="9" style="stroke:${col}"/><text x="${gx.toFixed(1)}" y="${gy + 26}" text-anchor="middle">30 days ago</text></g>` : ""}
+      <defs><clipPath id="dmClip"><circle cx="${cx.toFixed(1)}" cy="${cy}" r="24"/></clipPath></defs>
+      <circle class="dm-me" cx="${cx.toFixed(1)}" cy="${cy}" r="26" style="stroke:${col}"/>
+      ${src ? `<image href="${src}" x="${(cx - 24).toFixed(1)}" y="${cy - 24}" width="48" height="48" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${cy + 6}" text-anchor="middle">${c.mono}</text>`}
+      <text class="dm-pct" x="${cx.toFixed(1)}" y="${cy - 34}" text-anchor="middle">${P1(c.odds)}</text>
+    </svg>`;
+  };
+  const why = c => {
+    const by = {};
+    c.maze.rows.forEach(r => { const b = by[r.id] = by[r.id] || { e: r.e, pts: 0, n: 0, notes: [] }; b.pts += r.pts; b.n++; if (r.note) b.notes.push(r.note); });
+    const rows = Object.values(by).filter(b => Math.abs(b.pts) > 0.001).map(b => ({ ...b, eff: b.pts * (b.e.kind === "intent" ? MAZE.intentScale : MAZE.strengthScale) }))
+      .sort((a, b) => Math.abs(b.eff) - Math.abs(a.eff));
+    const top = Math.max(0.01, ...rows.map(r => Math.abs(r.eff)));
+    const row = r => `<div class="dm-row ${r.pts > 0 ? "up" : "dn"}"><div class="dm-l"><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div>
+      <div class="dm-bar"><i style="width:${(Math.abs(r.eff) / top * 50).toFixed(1)}%"></i></div><b class="dm-v">${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</b></div>`;
+    return rows.length ? rows.map(row).join("") : `<p class="note">Nothing is moving them yet.</p>`;
+  };
+  const next = c => {
+    if (c.status === "declared") return `<p><b>${dispName(c.name)} has declared.</b> They're through the maze.</p>`;
+    if (isOut(c)) return `<p><b>${dispName(c.name)} is out.</b></p>`;
+    const g = [...GATES, 100].find(v => v > c.odds + 0.05);
+    if (g === 100) return `<p>Past every gate. The next step is a declaration.</p>`;
+    const need = (logit(g / 100) - c.maze.x) / MAZE.intentScale;
+    const trips = Math.max(1, Math.ceil(need / MAZE_BY_ID.travel.w));
+    return `<p>The next gate is <b>${g}%</b>. Getting there takes about <b>+${need.toFixed(2)}</b> in their own moves: ${trips === 1 ? "one more trip" : `${trips} more trips`} to a key early state, or a stronger statement about running.</p>`;
+  };
+  const moves = c => {
+    const h = c.launchHistory, byDay = Object.fromEntries(h.map((x, i) => [x.d, i]));
+    const list = M.news.filter(n => n.candidate === c.name && n.signal && h.length && n.date >= h[0].d).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+    if (!list.length) return `<p class="note">No dated moves in the last few months.</p>`;
+    const shown = new Set();   // a day's move shows once, on its first item
+    return list.map(n => { const i = byDay[n.date], mv = i > 0 && !shown.has(n.date) ? h[i].v - h[i - 1].v : null; shown.add(n.date);
+      return `<div class="dm-mv"><span class="dm-d">${fd(n.date)}</span><span class="dm-t">${n.source_url ? `<a href="${n.source_url}" target="_blank" rel="noopener">${n.headline}</a>` : n.headline}</span>${mv != null && Math.abs(mv) >= 0.05 ? `<b class="${mv > 0 ? "up" : "dn"}">${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(1)}</b>` : "<b></b>"}</div>`; }).join("");
+  };
+  const draw = () => {
+    const list = [...M[party]].sort((a, b) => b.odds - a.odds);
+    if (!list.some(c => c.id === picked)) picked = list[0].id;
+    const c = M.all.find(x => x.id === picked);
+    host.innerHTML = `<div class="dm">
+      <div class="dm-top"><div class="pseg sm" role="tablist"><button type="button" data-p="D" class="${party === "D" ? "on" : ""}">Democrats</button><button type="button" data-p="R" class="${party === "R" ? "on" : ""}">Republicans</button></div></div>
+      <div class="dm-strip" role="listbox" aria-label="Pick a candidate">${list.map(x => { const src = photoSrc(x.id);
+        return `<button type="button" class="dm-pick ${x.id === picked ? "on" : ""} ${isOut(x) ? "is-out" : ""}" data-id="${x.id}" style="--c:${colorOf(x)}" role="option" aria-selected="${x.id === picked}"><span class="yn-ph sm ${x.party}">${src ? `<img src="${src}" alt="">` : `<b>${x.mono}</b>`}</span><span class="dm-pn">${dispName(x.name)}</span><b>${P1(x.odds)}</b></button>`; }).join("")}</div>
+      <div class="dm-main">
+        <div class="dm-card">
+          <div class="dm-head"><div><span class="lbl">${PARTY_ONE[c.party]} ${phasePillHTML(c)}</span><h3>${c.name}</h3><p class="note">${roleLine(c)}</p></div>
+            <div class="dm-odds"><b class="num">${P1(c.odds)}</b><span>chance they declare</span></div></div>
+          ${mazeSVG(c)}
+          <div class="dm-next">${next(c)}</div>
+        </div>
+        <div class="dm-side">
+          <div class="dm-card"><div class="lbl">Why they're here</div><p class="note" style="margin:4px 0 10px">What's pushing ${dispName(c.name)} toward the exit, and what's holding them back. Their own moves count more than their standing.</p>${why(c)}</div>
+          <div class="dm-card"><div class="lbl">Recent moves</div>${moves(c)}
+            <div class="cd-btns" style="margin-top:14px"><a class="btn-gold sm" href="${profileHref(c)}">View Profile</a><a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></div></div>
+        </div>
+      </div>
+    </div>`;
+    const on = host.querySelector(".dm-pick.on"); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+  host.addEventListener("click", e => {
+    const pb = e.target.closest(".dm-top button"); if (pb) { party = pb.dataset.p; draw(); return; }
+    const k = e.target.closest(".dm-pick"); if (k) { picked = k.dataset.id; const y = scrollY; draw(); scrollTo(0, y); }
+  });
+  draw();
+}
 function renderRings(sel){
   const host = document.querySelector(sel); if (!host) return;
   const by = {}; MAZE.elements.forEach(e => (by[e.ring] = by[e.ring] || []).push(e));
