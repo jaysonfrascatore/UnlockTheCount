@@ -25,10 +25,10 @@ keep["parties"] = {p: {k: v[k] for k in ("dims", "lanes", "calendar", "superTues
 csvs = {block: (root / "data" / name).read_text(encoding="utf-8").strip()
         for name, block in [("polls.csv", "polls-fallback"), ("state-polls.csv", "state-polls-fallback"), ("pollsters.csv", "pollsters-fallback"), ("news.csv", "news-fallback"),
                             ("launch-log.csv", "launch-log-fallback"), ("primary.json", "primary-fallback"),
-                            ("press.csv", "press-fallback"), ("early-counties.json", "counties-fallback")]
+                            ("press.csv", "press-fallback"), ("early-counties.json", "counties-fallback"), ("filibuster.csv", "filibuster-fallback")]
         if (root / "data" / name).exists()}
 
-for page in sorted(root.glob("*/index.html")) + [root / "index.html"]:
+for page in sorted(root.glob("*/index.html")) + sorted(root.glob("trackers/*/index.html")) + [root / "index.html"]:
     html = page.read_text(encoding="utf-8")
     changed = False
     for block, csv in csvs.items():
