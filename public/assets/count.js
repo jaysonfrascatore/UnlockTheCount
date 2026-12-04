@@ -22,8 +22,10 @@ const roleLine = c => c.meta.role + (c.meta.from && !c.meta.role.includes(c.meta
 const pronoun = c => ({ "Kamala Harris": "she", "Alexandria Ocasio-Cortez": "she", "Gretchen Whitmer": "she" })[c.name] || "he";
 const theirs = c => pronoun(c) === "she" ? "her" : "his";
 const colorOf = c => window.candColor ? window.candColor(c.name) : "#8c949e";
-const trendOf = c => c.launchHistory.slice(-TREND_DAYS);
-const changeOf = c => { const h = c.launchHistory; return h.at(-1).v - h[Math.max(0, h.length - 31)].v; };   // the last 30 days
+// Today's point is the number on the card (the share of simulations), so the chart and the big number always match
+const historyOf = c => { const h = c.launchHistory; return h.length && c.odds != null ? [...h.slice(0, -1), { ...h.at(-1), v: c.odds }] : h; };
+const trendOf = c => historyOf(c).slice(-TREND_DAYS);
+const changeOf = c => { const h = historyOf(c); return h.at(-1).v - h[Math.max(0, h.length - 31)].v; };   // the last 30 days
 // On a candidate's own page (candidates/<id>/ and candidates/<id>/market/) links go page to page;
 // everywhere else they open over the page as #c-<id> and #m-<id>
 const profileHref = c => window.CAND_PAGE ? (window.PAGE_ROOT || "../") + "candidates/" + c.id + "/" : "#c-" + c.id;
@@ -211,11 +213,18 @@ function renderCarousel(sel, list, M, opts = {}){
 
 /* A small tooltip on every single-candidate trend: the day and the number under the pointer */
 (function () {
-  let tip, dot;
-  const hide = () => { if (tip) tip.hidden = true; if (dot) dot.remove(); };
+  let tip, dot, cur = null, watch = 0;
+  const hide = () => { if (tip) tip.hidden = true; if (dot) dot.remove(); dot = null; cur = null; clearInterval(watch); watch = 0; };
+  // Never leave a tooltip stuck: it goes away when the pointer leaves the chart, the window, or the chart moves away
+  const check = () => { if (!cur || !cur.isConnected || !cur.matches(":hover")) hide(); };
+  document.documentElement.addEventListener("mouseleave", hide);
+  addEventListener("blur", hide);
+  document.addEventListener("pointerout", e => { if (cur && e.target.closest && e.target.closest("svg.trend[data-pts]") === cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); });
   document.addEventListener("pointermove", e => {
     const svg = e.target.closest && e.target.closest("svg.trend[data-pts]");
     if (!svg) { hide(); return; }
+    if (cur !== svg) { if (dot) dot.remove(); dot = null; cur = svg; }
+    if (!watch) watch = setInterval(check, 200);
     if (!tip) { tip = document.createElement("div"); tip.className = "ttip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
     const pts = svg.dataset.pts.split(";").map(x => x.split(",")), W = +svg.dataset.w, H = +svg.dataset.h;
     const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
@@ -250,7 +259,7 @@ function renderTrendPanel(sel, list, M){
   const x = i => n > 1 ? i / (n - 1) * W : W, y = v => H - v / 100 * H;
   const ord = [...list].sort((a, b) => b.launch - a.launch);
   // Labels on the right, spaced so they never overlap
-  const lab = ord.map(c => ({ c, y: y(c.launchHistory.at(-1).v) + 4 }));
+  const lab = ord.map(c => ({ c, y: y(c.odds) + 4 }));
   const G = 15;
   for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < G) lab[i].y = lab[i - 1].y + G;
   const over = lab.length ? lab.at(-1).y - (H + 8) : 0; if (over > 0) lab.forEach(l => l.y -= over);
@@ -262,7 +271,7 @@ function renderTrendPanel(sel, list, M){
     <line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" class="t-mid"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" class="t-base"/>
     <g class="t-ax"><text x="0" y="${H + 22}">${fd(pts[0].d)}</text><text x="${W}" y="${H + 22}" text-anchor="end">Today</text></g>
     ${ord.map(c => `<g class="t-series" data-id="${c.id}"><polyline class="t-case" points="${line(c)}" style="stroke-width:4.4"/><polyline class="t-line" points="${line(c)}" style="stroke:${colorOf(c)};stroke-width:2.4"/></g>`).join("")}
-    <g class="t-lab" font-size="12.5">${lab.map(l => `<text x="${W + 10}" y="${l.y.toFixed(1)}" data-id="${l.c.id}"><tspan fill="${colorOf(l.c)}">●</tspan> ${last(l.c.name)} ${P1(l.c.launchHistory.at(-1).v)}</text>`).join("")}</g>
+    <g class="t-lab" font-size="12.5">${lab.map(l => `<text x="${W + 10}" y="${l.y.toFixed(1)}" data-id="${l.c.id}"><tspan fill="${colorOf(l.c)}">●</tspan> ${last(l.c.name)} ${P1(l.c.odds)}</text>`).join("")}</g>
     <line class="t-hover" x1="0" x2="0" y1="0" y2="${H}" style="display:none"/>
   </svg><div class="t-tip" hidden></div>`;
   const svg = host.querySelector("svg"), tip = host.querySelector(".t-tip"), hv = host.querySelector(".t-hover");
@@ -369,7 +378,7 @@ function weightsHTML(){
   return `<section class="wts" aria-label="Weights"><div class="eyebrow">Weights</div>
     <p class="wts-how">Each input is read from −1 to +1 and multiplied by its weight. In order, from lightest to heaviest:</p>
     <ol class="wts-list">${list.map(e => `<li><span>${e.label}</span><b>${e.w.toFixed(2)}</b></li>`).join("")}</ol>
-    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.00 = <b>+1.00</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>.</p></section>`;
+    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.50 = <b>+1.50</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>.</p></section>`;
 }
 
 function profileHTML(c, M){

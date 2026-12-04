@@ -156,7 +156,7 @@ html.dark .m-bar span{color:#0b0a08}
   <div class="wrap wrap-wide">
     <div class="pg-card">
       <div class="pg-top"><div><div class="lbl" id="stTitle"></div><p class="note" id="stSub" style="margin:4px 0 0"></p></div></div>
-      <div class="pm-map" id="stMap"></div>
+      <div class="pm-layout"><div class="pm-map" id="stMap"></div><aside class="pm-side" id="stSide" aria-label="National polling average"></aside></div>
     </div>
   </div>
 </section>
@@ -456,7 +456,7 @@ function pgList(list, race, withState){
 const ST_NAMES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
 const RACE_LABEL = { dem_primary: "Democratic primary", rep_primary: "Republican primary", general: "General election" };
 let ST_PICK = null, ST_ZOOM = null, ST_LABELS = [], ST_LEAD = {}, ST_RACE = "", ST_COUNT = () => 0, ST_REDRAW = () => {};
-function stRender(statePolls, race, today){
+function stRender(statePolls, race, today, polls){
   PG_PARTY = race === "rep_primary" ? "R" : "D";
   const since = statePolls.filter(p => p.end >= PG_FROM);   // state polls are rare: one still in the field after the midterms counts
   const byState = {};
@@ -499,7 +499,12 @@ function stRender(statePolls, race, today){
     svg.addEventListener("click", e => { const st = e.target.dataset && e.target.dataset.st; if (!st) return; tip.hidden = true;
       if (ST_COUNT(st) && window.pgGo) window.pgGo(st); });
   }
-  ST_LEAD = leader; ST_RACE = race; ST_COUNT = st => countOf(st, race); ST_REDRAW = () => stRender(statePolls, race, today);
+  ST_LEAD = leader; ST_RACE = race; ST_COUNT = st => countOf(st, race); ST_REDRAW = () => stRender(statePolls, race, today, polls);
+  // Beside the map: every candidate's national average, as a bar out of 100. The top five show, the rest scroll.
+  const nat = pgAverage((polls || []).filter(p => p.start >= PG_FROM && p.races[race]), race, today).sort((a, b) => b.avg - a.avg).filter(c => c.avg >= 0.5);
+  $("#stSide").innerHTML = `<div class="lbl">National average${PG_MODE === "u" ? ", unweighted" : ""}</div>` + (nat.length
+    ? `<div class="pm-list">${nat.map((c, i) => `<div class="pm-row">${pgPhoto(c.name, "sm")}<div class="pm-rb"><div class="pm-rt"><span>${i + 1}. ${pgShort(c.name)}</span><b>${c.avg.toFixed(1)}%</b></div><div class="pm-100"><i style="width:${Math.min(100, c.avg).toFixed(1)}%;background:${candColor(c.name)}"></i></div></div></div>`).join("")}</div>${nat.length > 5 ? `<p class="note pm-more">Scroll for all ${nat.length}</p>` : ""}`
+    : `<p class="note">No national polls since the midterms yet.</p>`);
   pgList(since.filter(p => p.races[race]), race, true);
 }
 
@@ -533,7 +538,7 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   const draw = () => {
     menu();
     $("#natSec").hidden = where !== "national"; $("#stSec").hidden = where !== "map"; $("#oneSec").hidden = where === "national" || where === "map";
-    if (where === "national") pgRender(polls, race, today); else if (where === "map") stRender(statePolls, race, today); else oneRender(statePolls, race, today, where);
+    if (where === "national") pgRender(polls, race, today); else if (where === "map") stRender(statePolls, race, today, polls); else oneRender(statePolls, race, today, where);
   };
   window.pgGo = st => { where = st; draw(); window.scrollTo({ top: $("#oneSec").getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); };
   $("#pgWhere").addEventListener("change", e => { where = e.target.value; draw(); });

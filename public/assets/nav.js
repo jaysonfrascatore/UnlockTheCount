@@ -64,7 +64,9 @@ window.CAND_COLORS = {
   "Glenn Youngkin": "#ffc300",
   "Josh Hawley": "#621708",
   // Not picked yet: placeholders until they get their own
-  "Josh Shapiro": "#8e9aaf",
+  "Josh Shapiro": "#72195a",
+  "Raphael Warnock": "#20bf55",
+  "Wes Moore": "#f7aef8",
   "JB Pritzker": "#c9b38a",
   "Rahm Emanuel": "#4361ee",
   "Ro Khanna": "#5e60ce",
@@ -132,7 +134,7 @@ window.setTheme = function (t, quiet) {
         </div>
         ${S.nav.filter(n => n.children).map(n => `<div class="dd-panel" id="dd-${n.id}" role="menu" aria-label="${n.label}">${n.children.map(k => `<a role="menuitem" data-id="${k.id}" class="${k.id === active ? "on" : ""}" href="${pageH(root, k.href)}"><b>${k.label}</b><span>${k.note}</span></a>`).join("")}${n.all ? `<a role="menuitem" class="dd-all" href="${page(root, n.href)}"><b>All of ${n.label}</b></a>` : ""}</div>`).join("")}
         <button class="icon-btn" id="themeBtn" type="button"></button>
-        <button class="shot-btn" id="shotBtn" type="button" aria-label="Take a screenshot of what's on screen">${CAMERA}<span>Screenshot</span></button>
+        ${el.hasAttribute("data-shot") ? `<button class="shot-btn" id="shotBtn" type="button" aria-label="Take a screenshot of what's on screen">${CAMERA}<span>Screenshot</span></button>` : ""}
       </div>`;
     const links = el.querySelector(".navlinks"), on = el.querySelector(".navlinks .on");
     // Only scroll the row when the current page's link would be cut off

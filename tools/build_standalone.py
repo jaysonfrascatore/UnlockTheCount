@@ -40,7 +40,7 @@ for src, dst in PAGES.items():
 # Each page sits in its own frame inside one file, and the tabs switch between them.
 import json
 ALL = [("index.html", "landing", ""), ("unlock/index.html", "unlock", "unlock/"), ("candidates/index.html", "candidates", "candidates/"), ("polls/index.html", "polls", "polls/"),
-       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/60th-vote/index.html", "sixty", "trackers/60th-vote/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
+       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/all-or-filibuster/index.html", "filibuster", "trackers/all-or-filibuster/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
        ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/")]
 ALL_LINKS = {href: "ktr:" + view for _, view, href in ALL}
 BRIDGE = """<script>
@@ -65,7 +65,7 @@ for src, view, _ in ALL:
     css = (pub / "assets/site.css").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="(?:\.\./)*assets/site\.css">', lambda m: "<style>\n" + css + "\n</style>", html)
     html = html.replace('<script src="', BRIDGE + '<script src="', 1)
-    # A tracker's own photos (The 60th Vote's senators) go in as data
+    # A tracker's own photos (All or Filibuster senators) go in as data
     own = (pub / src).parent / "photos"
     if src != "index.html" and own.is_dir() and own != pub / "photos":
         sv = {f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in own.glob("*.webp")}
@@ -82,7 +82,7 @@ for src, view, _ in ALL:
         mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}[f.suffix[1:].lower()]
         return 'src="data:%s;base64,%s"' % (mime, base64.b64encode(f.read_bytes()).decode())
     html = re.sub(r'src="([\w.-]+\.(?:png|jpe?g|webp))"', inline_img, html)
-    # Plain links between pages (like Trackers → The 60th Vote) switch pages inside the one file
+    # Plain links between pages (like Trackers → Schedules) switch pages inside the one file
     import posixpath
     def relink(m):
         to = posixpath.normpath(posixpath.join(posixpath.dirname(src), m.group(1))).lstrip("./") + "/"
@@ -113,7 +113,7 @@ outer = """<!doctype html>
 /* Unlock The Count: every page in one file. */
 const PAGES = __PAGES__;
 const frames = {};
-const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", sixty: "The 60th Vote", schedules: "Schedules", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
+const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", filibuster: "All or Filibuster", schedules: "Schedules", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
 let toastT;
 function send(f, msg){ try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
 function show(view, hash){
