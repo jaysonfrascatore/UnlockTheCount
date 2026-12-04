@@ -410,7 +410,7 @@ function profileHTML(c, M){
           </tbody></table></div>
           <p class="stated">These odds reflect the site's stated weights. They are not observed base rates.</p></section>
         <section class="panel"><div class="eyebrow">Sources</div><ul class="pf-src">
-          ${news.slice(0, 8).map(n => `<li>${fd(n.date)}: <a href="${n.source_url}" target="_blank" rel="noopener">${n.source}</a> · ${n.headline}</li>`).join("")}
+          ${news.slice(0, 8).map(n => `<li>${fd(n.date)}: <a href="${n.source_url}" target="_blank" rel="noopener">${n.source}</a>${n.source2_url ? ` and <a href="${n.source2_url}" target="_blank" rel="noopener">${n.source2}</a>` : ""} · ${n.headline}</li>`).join("")}
           <li>Primary average: ${c.polls.length} national poll${c.polls.length === 1 ? "" : "s"}, graded by pollster</li>
           ${c.polls.slice(0, 6).map(p => `<li>${p.pollster} · ${range(p.start, p.end)} · ${pct(p.pct, p.rounded)}${p.sources[0] ? ` · <a href="${p.sources[0]}" target="_blank" rel="noopener">Source</a>` : ""}</li>`).join("")}
           <li>Weights: <a href="${tools}#maze">the Decision Maze</a></li></ul></section>

@@ -266,6 +266,14 @@ const logit = p => Math.log(p / (1 - p)), logistic = x => 1 / (1 + Math.exp(-x))
 const pct2 = p => (p * 100).toFixed(2) + "%";
 const SHARE_TEXT = sh => sh >= 1 ? "Full" : sh === 0.5 ? "Half" : sh === 0.25 ? "¼" : sh === 0.125 ? "⅛" : sh > 0 ? "1/" + Math.round(1 / sh) : "—";
 const NEWS_URL = (window.DATA_ROOT || "../data/") + "news.csv";
+// Sourcing guardrail (same lists as config/model.json): an item that moves the model needs one trusted newsroom,
+// an official record, or two established outlets. Anything else is held back and never shown or counted.
+const SOURCING = {"trusted": ["apnews.com", "reuters.com", "nytimes.com", "washingtonpost.com", "wsj.com", "cnn.com", "nbcnews.com", "abcnews.go.com", "cbsnews.com", "npr.org", "pbs.org", "foxnews.com", "politico.com", "axios.com", "bloomberg.com", "thehill.com", "usatoday.com", "latimes.com", "newsweek.com", "punchbowl.news", "semafor.com", "ajc.com", "inquirer.com", "deseret.com", "suntimes.com", "nhpr.org", "kshb.com", "wsbtv.com", "fox5atlanta.com", "abc7news.com", "abc7chicago.com", "nbcbayarea.com", "nbcnewyork.com", "wlos.com"], "official": ["fec.gov", "senate.gov", "house.gov", "whitehouse.gov", "simonandschuster.com", "penguinrandomhouse.com", "harpercollins.com", "hachettebookgroup.com", "us.macmillan.com"], "established": ["washingtonexaminer.com", "thedailybeast.com", "aljazeera.com", "qns.com", "washingtontimes.com", "washingtonsun.com", "mediaite.com", "ibtimes.com", "theguardian.com", "independent.co.uk", "bbc.com", "bbc.co.uk"]};
+const hostOf = u => { const m = /^https?:\/\/([^\/?#:]+)/i.exec(u || ""); return m ? m[1].toLowerCase().replace(/^www\./, "") : ""; };
+const onList = (h, list) => !!h && list.some(d => h === d || h.endsWith("." + d));
+const sourced = n => { const hs = [hostOf(n.source_url), hostOf(n.source2_url)].filter(Boolean);
+  if (hs.some(h => onList(h, SOURCING.trusted) || onList(h, SOURCING.official))) return true;
+  return new Set(hs.filter(h => onList(h, SOURCING.established))).size >= 2; };
 // Append-only record of each day's Presidential Probability reading. Past days are read from here and never
 // recomputed, so changing a weight later can't rewrite history (the same rule as The 29th Vote).
 const LAUNCH_LOG_URL = (window.DATA_ROOT || "../data/") + "launch-log.csv";
@@ -301,7 +309,7 @@ async function loadMarket(){
   const LOG = {}; logRows.forEach(r => { (LOG[r.candidate] = LOG[r.candidate] || {})[r.date] = +r.yes; });
   GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
   const polls = buildPolls(rows);
-  const news = newsRows.filter(n => n.date && n.headline).map(n => ({ ...n, id: n.candidate ? slug(n.candidate) : "", impact: +n.impact || 0 }))
+  const news = newsRows.filter(n => n.date && n.headline && (!n.signal || sourced(n))).map(n => ({ ...n, id: n.candidate ? slug(n.candidate) : "", impact: +n.impact || 0 }))
     .sort((a, b) => a.date.localeCompare(b.date));
   const M = { D: [], R: [], all: [], asOf: null, polls, news, days: [], primary };
 

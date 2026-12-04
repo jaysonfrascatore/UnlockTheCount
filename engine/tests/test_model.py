@@ -269,3 +269,22 @@ class Legislation(unittest.TestCase):
         keys = [(r["date"], r["bill"], r["chamber"]) for r in log]
         self.assertEqual(len(keys), len(set(keys)))
         self.assertFalse(leg.history_rows(self.cfg, "2026-11-22", log))
+
+
+class SourcingRule(unittest.TestCase):
+    """The guardrail: one trusted newsroom, an official record, or two established outlets."""
+    RULE = {"trusted": ["axios.com"], "official": ["fec.gov"], "established": ["qns.com", "aljazeera.com"]}
+
+    def ok(self, a, b=""):
+        from ktr.stage1 import sourced
+        return sourced({"source_url": a, "source2_url": b}, self.RULE)
+
+    def test_rule(self):
+        self.assertTrue(self.ok("https://www.axios.com/x"))
+        self.assertTrue(self.ok("https://aggregator.example/x", "https://www.fec.gov/data/committee/C1/"))
+        self.assertTrue(self.ok("https://qns.com/a", "https://aljazeera.com/b"))
+        self.assertFalse(self.ok("https://qns.com/a"))
+        self.assertFalse(self.ok("https://x.com/someone/status/1"))
+        self.assertFalse(self.ok("https://qns.com/a", "https://qns.com/b"))
+        self.assertFalse(self.ok(""))
+

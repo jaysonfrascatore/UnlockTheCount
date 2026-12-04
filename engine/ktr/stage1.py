@@ -58,6 +58,31 @@ def sign(x):
     return (x > 0) - (x < 0)
 
 
+def host_of(url):
+    from urllib.parse import urlparse
+    try:
+        h = (urlparse(url or "").hostname or "").lower()
+    except ValueError:
+        return ""
+    return h[4:] if h.startswith("www.") else h
+
+
+def on_list(host, domains):
+    return bool(host) and any(host == d or host.endswith("." + d) for d in domains)
+
+
+def sourced(n, rule):
+    """The sourcing guardrail. One trusted newsroom, or an official record, is enough.
+    Otherwise it takes two established outlets on different sites. Anything else never counts."""
+    if not rule:
+        return True
+    hosts = [h for h in (host_of(n.get("source_url")), host_of(n.get("source2_url"))) if h]
+    if any(on_list(h, rule["trusted"]) or on_list(h, rule["official"]) for h in hosts):
+        return True
+    est = {h for h in hosts if on_list(h, rule["established"])}
+    return len(est) >= 2
+
+
 def statement_reading(said, scale):
     """Turn a list of dated statements into one reading.
 
@@ -96,6 +121,10 @@ class Stage1:
         self.grades = {g["pollster"]: g["grade"] for g in grades_rows}
         self.polls = build_polls(polls_rows, cfg)
         news = [dict(n, impact=float(n.get("impact") or 0)) for n in news_rows if n.get("date") and n.get("headline")]
+        # Guardrail: an item that moves the model needs real sourcing, or it's held back
+        rule = s1.get("sourcing")
+        self.held = [n for n in news if n.get("signal") and not sourced(n, rule)]
+        news = [n for n in news if not (n.get("signal") and not sourced(n, rule))]
         news.sort(key=lambda n: n["date"])
         self.news = news
         races = cfg["polls"]["races"]

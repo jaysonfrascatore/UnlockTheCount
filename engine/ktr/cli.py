@@ -40,8 +40,11 @@ def merge_polls():
 def compute(args):
     merge_polls()
     cfg = load_config()
-    s1 = Stage1(cfg, read_csv(data_path("polls.csv")), read_csv(data_path("pollsters.csv")),
-                read_csv(data_path("news.csv")), today=args.date).run()
+    st = Stage1(cfg, read_csv(data_path("polls.csv")), read_csv(data_path("pollsters.csv")),
+                read_csv(data_path("news.csv")), today=args.date)
+    for n in st.held:   # the sourcing guardrail held these back: they don't move anything until better sourced
+        print("HELD BACK (needs a trusted source, an official record, or two established outlets): %s %s: %s" % (n["date"], n.get("candidate", ""), n["headline"]), file=sys.stderr)
+    s1 = st.run()
     s2 = run_stage2(cfg, s1, sims=args.sims, scenarios=not args.no_scenarios)
     s2["stage1"] = [{"name": c["name"], "party": c["party"], "launch": round(c["launch"], 6), "simulations": c["sim"]["runs"],
                      "declares": c["sim"]["yes"], "status": c["status"]} for c in s1["candidates"]]
