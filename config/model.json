@@ -3,7 +3,7 @@
   "version": "2.0",
   "stage1": {
     "_about": "Stage 1: will they run? News or a quote -> the Decision Maze -> the probability they run -> the Index (once it unlocks).",
-    "method": "v3",
+    "method": "v4",
     "_method": "Each candidate's maze gives a chance P = logistic(logit(base) + intentScale*intent + strengthScale*strength). A seeded Monte Carlo (mulberry32, FNV-1a seed of the name) runs 11,111 times; each run declares when its draw lands under P. Contender is a label once P is above 64.9%.",
     "launchWatchStart": "2026-06-01",
     "base": 0.25,
@@ -98,8 +98,8 @@
         "kind": "strength"
       },
       "travel": {
-        "ring": 4,
-        "w": 1.0,
+        "ring": 6,
+        "w": 1.5,
         "kind": "intent"
       },
       "govCurrent": {
@@ -108,13 +108,13 @@
         "kind": "strength"
       },
       "homeState": {
-        "ring": 5,
-        "w": 1.25,
+        "ring": 2,
+        "w": 0.5,
         "kind": "strength"
       },
       "midterms": {
-        "ring": 6,
-        "w": 1.5,
+        "ring": 5,
+        "w": 1.25,
         "kind": "strength"
       },
       "statement": {
