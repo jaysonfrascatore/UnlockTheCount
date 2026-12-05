@@ -122,7 +122,7 @@ function show(view, hash){
   if (!f) {
     f = frames[view] = document.createElement("iframe");
     f.title = TITLES[view] || "Unlock The Count";
-    f.srcdoc = PAGES[view];
+    f.srcdoc = (CONSENTED ? "<script>window.UTC_CONSENTED = true</script>" : "") + PAGES[view];
     document.body.appendChild(f);
     if (hash) f.addEventListener("load", () => setTimeout(() => send(f, { ktr: "hash", hash }), 250), { once: true });
   } else if (hash) send(f, { ktr: "hash", hash });
@@ -130,8 +130,10 @@ function show(view, hash){
   try { history.replaceState(null, "", "#" + view); } catch (e) {}
   document.title = "Unlock The Count · " + f.title;
 }
+let CONSENTED = false;
 window.addEventListener("message", e => {
   const d = e.data || {};
+  if (d.ktr === "consent") { CONSENTED = true; Object.values(frames).forEach(f => send(f, { ktr: "consent" })); }
   if (d.ktr === "go") show(d.view, d.hash);
   if (d.ktr === "theme") Object.values(frames).forEach(f => { if (f.contentWindow !== e.source) send(f, { ktr: "theme", t: d.t }); });
 });

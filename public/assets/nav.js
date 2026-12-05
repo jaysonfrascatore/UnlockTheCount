@@ -54,7 +54,7 @@ window.CAND_COLORS = {
   "Alexandria Ocasio-Cortez": "#d100d1",
   "Gavin Newsom": "#00afb9",
   "Andy Beshear": "#a7c957",
-  "Jon Ossoff": "#e3f2fd",
+  "Jon Ossoff": "#42a5f5",
   "Mark Kelly": "#004052",
   "Marco Rubio": "#FF4D00",
   "JD Vance": "#d00000",
@@ -203,9 +203,32 @@ window.setTheme = function (t, quiet) {
   /* ---------- Site name above the title, "Last updated" below ---------- */
   document.querySelectorAll("[data-head]").forEach(el => {
     el.insertAdjacentHTML("afterbegin", `<a class="site-name" href="${page(root, "")}">${S.name}</a>`);
+    if (el.hasAttribute("data-noupd")) return;   // reference pages (Methodology, In the News, Privacy Policy) carry no date
     const upd = `<p class="updated">${S.updated}</p>`, before = el.querySelector(".jump, .mode-tabs, .ctas, .seg");
     before ? before.insertAdjacentHTML("beforebegin", upd) : el.insertAdjacentHTML("beforeend", upd);
   });
+
+  /* ---------- Privacy notice: a panel along the bottom on the first visit ---------- */
+  (() => {
+    let seen = !!window.UTC_CONSENTED;
+    try { seen = seen || localStorage.getItem("utc-consent") === "1"; } catch (e) {}
+    if (seen) return;
+    const box = document.createElement("div");
+    box.className = "consent"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Privacy notice"); box.setAttribute("data-noshot", "");
+    box.innerHTML = `<div class="wrap consent-in">
+      <div class="consent-text"><p>By continuing, you acknowledge the <a href="${page(root, "privacy/")}">Privacy Policy</a> applies, including your current data.</p>
+        <p>This site will also use tools to provide the services, personalize your experience, and for analytics, marketing, and advertising.</p></div>
+      <div class="consent-btns"><button type="button" class="btn-gold" id="consentOk">Continue</button><a class="btn-line" href="${page(root, "privacy/")}">View Privacy Options</a></div>
+    </div>`;
+    document.body.appendChild(box);
+    requestAnimationFrame(() => box.classList.add("on"));
+    box.querySelector("#consentOk").addEventListener("click", () => {
+      try { localStorage.setItem("utc-consent", "1"); } catch (e) {}
+      if (window.parent !== window) try { window.parent.postMessage({ ktr: "consent" }, "*"); } catch (e) {}
+      box.classList.remove("on"); setTimeout(() => box.remove(), 350);
+    });
+    window.addEventListener("message", e => { if ((e.data || {}).ktr === "consent") box.remove(); });
+  })();
 
   /* ---------- Footer ---------- */
   document.querySelectorAll("[data-footer]").forEach(el => {

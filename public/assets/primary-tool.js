@@ -137,6 +137,8 @@
       <div class="pt-bar">
         <div class="pseg" id="ptView" role="tablist" aria-label="View"><button type="button" data-v="forecast" class="on">Forecast</button><button type="button" data-v="predict">Predictions</button></div>
         <div class="pseg" id="ptParty" role="tablist" aria-label="Party"><button type="button" data-p="D" class="on">Democratic Primary</button><button type="button" data-p="R">Republican Primary</button></div>
+        <div class="pt-savewrap"><button type="button" class="pt-save" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Save map</button>
+              <div class="pt-savemenu" id="ptSaveMenu" hidden><span class="lbl">Download as</span><button type="button" data-theme="dark">Night version</button><button type="button" data-theme="light">Day version</button></div></div>
       </div>
       <div class="pt-main">
         <aside class="pt-side pt-only" aria-label="Candidates">
@@ -146,9 +148,8 @@
           <button type="button" class="pt-link" id="ptClear">Clear my map</button>
         </aside>
         <div class="pt-mapwrap">
-          <div class="pt-maptop"><span class="lbl" id="ptMapTitle"></span><div class="pt-tools"><button type="button" class="pt-link" id="ptOut" hidden>← Full map</button>
-            <div class="pt-savewrap"><button type="button" class="pt-save" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Save map</button>
-              <div class="pt-savemenu" id="ptSaveMenu" hidden><span class="lbl">Download as</span><button type="button" data-theme="dark">Night version</button><button type="button" data-theme="light">Day version</button></div></div></div></div>
+          <div class="pt-maptop"><span class="lbl" id="ptMapTitle"></span><div class="pt-tools"><button type="button" class="pt-link" id="ptOut" hidden>← Full map</button></div></div>
+          <p class="pt-fnote" id="ptFNote">This forecast comes from 11,111 simulations of the primaries, built on current polling. It moves as new polls come in.</p>
           <div class="pt-map" id="ptMap"></div>
           <div class="pt-legend" id="ptLegend"></div>
         </div>
@@ -256,6 +257,7 @@
       return ab && CO.states[ab] && calStates().some(s => s.state === ab) ? countyView(ab) : false;
     }
     function legend(){
+      $h("#ptFNote").hidden = S.view !== "forecast";
       const p = S.party, list = listOf(p);
       const leaders = S.view === "forecast" ? [...new Set(calStates().map(st => (winnerShown(st.state) || {}).c).filter(Boolean))] : [];
       $h("#ptLegend").innerHTML = (S.view === "forecast" ? leaders.map(c => `<span><i style="background:${colorOf(c)}"></i>${dispName(c.name)} leads</span>`).join("") 

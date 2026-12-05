@@ -184,7 +184,6 @@ function render(){
   document.getElementById("svChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 350" role="img" aria-label="All ${N} Senate Democrats by position on the filibuster">
     <line class="sv-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>
     ${seats.map((s, i) => `<circle class="sv-seat ${FILTER && FILTER !== s.position ? "dim" : ""}" data-i="${ROWS.indexOf(s)}" cx="${pts[i].x.toFixed(1)}" cy="${pts[i].y.toFixed(1)}" r="${N > 70 ? 11.5 : 16}" style="fill:${POS_BY[s.position].color};stroke:${PARTY[s.party]}"/>`).join("")}
-    <text class="sv-mid" x="320" y="300" text-anchor="middle">${forIt}</text><text class="sv-midl" x="320" y="326" text-anchor="middle">for ending it</text>
   </svg><div class="pg-tip sv-tip" hidden></div></div>`;
   // the lists
   document.getElementById("svLists").innerHTML = POS.filter(p => n(p.id)).map(p => `<section class="sv-list" id="pos-${p.id}"><h2><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></h2><p class="note">${p.help}.</p>

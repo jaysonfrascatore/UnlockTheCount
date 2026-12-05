@@ -12,7 +12,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
-<meta name="description" content="Tools: the Decision Maze measures the chance to enter, the Primary Path measures early state odds and the Authentication Key measures debate impact.">
+<meta name="description" content="Tools: the Decision Maze measures the chance to enter, the Primary Path measures early state odds and the Authentication Key ranks debates and town halls.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,11 +45,11 @@
   <div class="wrap">
     <div class="eyebrow">Tools</div>
     <h1 id="toolTitle">Decision Maze</h1>
-    <p class="lead" id="toolLead">Every candidate sits in the maze where their odds put them today. Select one to preview it.</p>
+    <p class="lead" id="toolLead">Pick a candidate to see where they stand in the maze, the moves that put them there, and the next gate ahead.</p>
     <div class="tabs3" id="toolTabs" role="tablist" aria-label="Tools">
       <button type="button" role="tab" class="ttab" data-tab="maze"><b>Decision Maze</b><span>Measures the chance to enter</span></button>
       <button type="button" role="tab" class="ttab" data-tab="path"><b>Primary Path</b><span>Measures early state odds</span></button>
-      <button type="button" role="tab" class="ttab" data-tab="dis"><b>Authentication Key</b><span>Measures debate impact</span></button>
+      <button type="button" role="tab" class="ttab" data-tab="dis"><b>Authentication Key</b><span>Ranks debates and town halls</span></button>
     </div>
   </div>
 </section>
@@ -64,7 +64,7 @@
     </div>
     <div class="panel" style="margin-top:24px">
       <div class="eyebrow">Ring 7 · Statement · weight 2.00</div>
-      <p class="note">What a candidate says about running is read on this scale. Every statement is logged with its date, its words and a source.</p>
+      <p class="note">A candidate's own words about running are read on this scale. Each statement is logged with its date, its words and a source.</p>
       <div id="stmtScale"></div>
     </div>
   </div>
@@ -78,16 +78,12 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <div class="eyebrow">Measures debate impact</div>
-        <h2>Debate Impact <em>Score.</em></h2>
-        <p>How much each debate moved a candidate: the ground they won or lost in the week after compared with the week before, ranked from best night to worst.</p>
+        <div class="eyebrow">Debates and town halls</div>
+        <h2>Authentication Key</h2>
+        <p>Rank how each candidate did on stage. Rate them from 1 to 5, and mark a heated exchange that became a highlight: those count 1.5 times as much.</p>
       </div>
     </div>
-    <div class="mk-panel">
-      <div class="mk-top"><div class="focus">Example debate<small>Sample data to show the layout. Real scores begin with the first 2028 primary debate.</small></div><span class="sample">Sample</span></div>
-      <div id="disChart"></div>
-      <div class="dis-key" id="disKey"></div>
-    </div>
+    <div class="ak" id="ak"></div>
   </div>
 </section>
 </main>
@@ -4726,39 +4722,50 @@ date,candidate,party,type,status,signal,state,headline,source,source_url,source2
 <script src="../assets/count.js"></script>
 <script src="../assets/primary-tool.js"></script>
 <script>
-/* ---------- Debate Impact Score ----------
-   DIS = 0.40 × change in polling (points) + 0.25 × change in nomination odds (Viability Market, points)
-       + 0.25 × change in fundraising (share of the field's money that week)
-       + 0.10 × change in net favorability ÷ 5
-   each measured the week after a debate against the week before. */
-const DIS_WEIGHTS = [["Polling", 0.40], ["Viability Market", 0.25], ["Fundraising", 0.25], ["Favorability", 0.10]];
-const DIS_SAMPLE = [   // Sample only, to show the layout
-  { name: "Candidate A", parts: [5.0, 4.0, 9.0, 12] }, { name: "Candidate B", parts: [3.0, 2.5, 4.0, 6] },
-  { name: "Candidate C", parts: [1.0, 0.5, 1.5, 2] },  { name: "Candidate D", parts: [-1.0, -1.5, -0.5, -4] },
-  { name: "Candidate E", parts: [-2.5, -2.0, -3.0, -6] }, { name: "Candidate F", parts: [-4.0, -3.5, -5.0, -10] }
-];
-function renderDIS(){
-  const rows = DIS_SAMPLE.map(c => {
-    const comp = c.parts.map((v, i) => DIS_WEIGHTS[i][1] * (i === 3 ? v / 5 : v));
-    return { ...c, comp, dis: comp.reduce((t, v) => t + v, 0) };
-  }).sort((a, b) => b.dis - a.dis);
-  const max = Math.max(...rows.map(r => Math.abs(r.dis))) * 1.15;
-  const cols = ["var(--up)", "var(--gold)", "var(--dem)", "var(--ink-3)"];
-  $("#disChart").innerHTML = `<div class="dis">${rows.map((r, i) => {
-    const w = Math.abs(r.dis) / max * 50, pos = r.dis >= 0;
-    const same = r.comp.filter(v => Math.sign(v) === Math.sign(r.dis)), tot = same.reduce((t, v) => t + Math.abs(v), 0) || 1;
-    const segs = r.comp.map((v, k) => Math.sign(v) === Math.sign(r.dis) ? `<i style="width:${(Math.abs(v) / tot * 100).toFixed(1)}%;background:${cols[k]}" title="${DIS_WEIGHTS[k][0]}: ${v >= 0 ? "+" : ""}${v.toFixed(2)}"></i>` : "").join("");
-    return `<div class="dis-row"><span class="dis-rank">${i + 1}</span><span class="dis-name">${r.name}</span>
-      <div class="dis-track"><div class="dis-mid"></div><div class="dis-bar ${pos ? "pos" : "neg"}" style="${pos ? "left:50%" : "right:50%"};width:${w}%">${segs}</div></div>
-      <b class="dis-val ${pos ? "up" : "down"}">${pos ? "+" : "−"}${Math.abs(r.dis).toFixed(2)}</b></div>`; }).join("")}
-    <div class="dis-row dis-axis"><span></span><span></span><div class="dis-ax"><span>Lost ground</span><span>0</span><span>Gained ground</span></div><span></span></div></div>`;
-  $("#disKey").innerHTML = DIS_WEIGHTS.map(([n, w], k) => `<span><i style="background:${cols[k]}"></i>${n} <b>${w.toFixed(2)}</b></span>`).join("") + `<span class="note" style="margin:0">Week after vs. week before. Favorability is scaled ÷5 so a 5-point swing counts like 1 point of polling.</span>`;
+/* ---------- Authentication Key ----------
+   A ranking. Pick the event and who was on stage, rate each candidate 1 to 5,
+   and flag a heated exchange that became a highlight (it counts 1.5 times). */
+const AK_LABELS = ["Rough night", "Weak", "Held steady", "Strong", "Standout"];
+const AK = { type: "Debate", party: "D", on: [], rate: {}, hot: {} };
+function renderAK(){
+  const M = window.MARKET; if (!M) return;
+  const host = $("#ak"), list = [...M[AK.party]].sort((a, b) => b.odds - a.odds);
+  const ph = c => { const src = photoSrc(c.id); return `<span class="yn-ph sm ${c.party}">${src ? `<img src="${src}" alt="">` : `<b>${c.mono}</b>`}</span>`; };
+  const score = id => (AK.rate[id] || 0) * (AK.hot[id] ? 1.5 : 1);
+  const ranked = AK.on.map(id => M.all.find(c => c.id === id)).filter(Boolean).sort((a, b) => score(b.id) - score(a.id) || b.odds - a.odds);
+  host.innerHTML = `
+    <div class="ak-ctrls">
+      <div class="pseg" role="tablist" aria-label="Event">${["Debate", "Town hall"].map(t => `<button type="button" data-type="${t}" class="${AK.type === t ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="pseg" role="tablist" aria-label="Party">${[["D", "Democrats"], ["R", "Republicans"]].map(([k, l]) => `<button type="button" data-party="${k}" class="${AK.party === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    </div>
+    <div class="lbl">Who was on stage</div>
+    <div class="ak-pick">${list.map(c => `<button type="button" class="ak-c ${AK.on.includes(c.id) ? "on" : ""}" data-id="${c.id}" style="--c:${colorOf(c)}">${ph(c)}<span>${dispName(c.name)}</span></button>`).join("")}</div>
+    ${ranked.length ? `<div class="ak-grid">
+      <div class="ak-rate"><div class="lbl">Rate the ${AK.type.toLowerCase()}</div>${ranked.map(c => `<div class="ak-row" data-id="${c.id}">
+        <div class="ak-who">${ph(c)}<b>${dispName(c.name)}</b></div>
+        <div class="ak-stars" role="radiogroup" aria-label="${c.name}">${AK_LABELS.map((l, i) => `<button type="button" data-r="${i + 1}" class="${(AK.rate[c.id] || 0) >= i + 1 ? "on" : ""}" title="${l}" aria-label="${i + 1}: ${l}">${i + 1}</button>`).join("")}</div>
+        <label class="ak-hot"><input type="checkbox" ${AK.hot[c.id] ? "checked" : ""}> Heated highlight</label></div>`).join("")}</div>
+      <div class="ak-rank"><div class="lbl">Ranking</div><ol>${ranked.map((c, i) => `<li><span class="ak-n">${i + 1}</span>${ph(c)}<div class="ak-rb"><div class="ak-rt"><b>${dispName(c.name)}</b><em>${AK.rate[c.id] ? `${AK_LABELS[AK.rate[c.id] - 1]}${AK.hot[c.id] ? " · highlight" : ""}` : "Not rated"}</em></div>
+        <div class="ak-bar"><i style="width:${(score(c.id) / 7.5 * 100).toFixed(1)}%;background:${colorOf(c)}"></i></div></div><strong>${score(c.id) ? score(c.id).toFixed(1) : "–"}</strong></li>`).join("")}</ol>
+        <p class="note">Scores run to 7.5: a 5 with a heated highlight. Your ranking stays on your screen.</p></div>
+    </div>` : `<p class="note ak-empty">Pick the candidates who were on stage to start ranking.</p>`}`;
 }
+document.addEventListener("click", e => {
+  const host = document.getElementById("ak"); if (!host || !host.contains(e.target)) return;
+  const t = e.target.closest("[data-type]"), pa = e.target.closest("[data-party]"), c = e.target.closest(".ak-c"), r = e.target.closest(".ak-stars button");
+  if (t) AK.type = t.dataset.type;
+  else if (pa) { AK.party = pa.dataset.party; AK.on = []; }
+  else if (c) { const id = c.dataset.id; AK.on = AK.on.includes(id) ? AK.on.filter(x => x !== id) : [...AK.on, id]; }
+  else if (r) { const id = r.closest(".ak-row").dataset.id, v = +r.dataset.r; AK.rate[id] = AK.rate[id] === v ? 0 : v; }
+  else return;
+  renderAK();
+});
+document.addEventListener("change", e => { const box = e.target.closest(".ak-hot input"); if (!box) return; AK.hot[box.closest(".ak-row").dataset.id] = box.checked; renderAK(); });
 
 const TOOL_HEAD = {
-  maze: ["Decision Maze", "Every candidate is somewhere on the road to running. Pick one to see how far along they are, what is pushing them toward a run, what is holding them back, and what it would take to reach the next gate."],
+  maze: ["Decision Maze", "Pick a candidate to see where they stand in the maze, the moves that put them there, and the next gate ahead."],
   path: ["Primary Path", "The early states through Super Tuesday. See the forecast, or call every state yourself and watch the nomination odds move. Double-click South Carolina, Nevada or New Hampshire to call it county by county."],
-  dis:  ["Authentication Key", "Every primary debate, scored by how much it moved each candidate."]
+  dis:  ["Authentication Key", "Rank how each candidate did in a debate or town hall. Heated highlights count for more."]
 };
 loadMarket().then(M => {
   window.MARKET = M;
@@ -4766,7 +4773,7 @@ loadMarket().then(M => {
   const RENDER = {
     maze: () => { renderDecisionMaze("#decisionMaze", M); renderRings("#rings"); renderStatementScale("#stmtScale"); },
     path: () => renderPrimaryTool("#primaryTool", M),
-    dis: () => renderDIS()
+    dis: () => renderAK()
   };
   const done = {}, tabs = $$("#toolTabs [data-tab]"), panels = $$(".tool-panel");
   const open = (tab, push) => {

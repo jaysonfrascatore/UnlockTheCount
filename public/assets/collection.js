@@ -54,7 +54,7 @@ const COLLECTION = [
     features: ["All 120 House and 40 Senate seats", "Member profiles and margins", "Special election results", "Leadership and party control"] },
   { id: "key-tools", name: "Tools", edition: "Models & Methods", icon: "grid", accent: "#6a2f5a", status: "beta", page: "tools/", line: "National",
     tag: "The Decision Maze, the Primary Path and the Authentication Key.",
-    desc: "The Decision Maze measures the chance to enter, the Primary Path measures early state odds, and the Authentication Key measures debate impact.",
+    desc: "The Decision Maze measures the chance to enter, the Primary Path measures early state odds, and the Authentication Key ranks debates and town halls.",
     features: ["Every candidate inside the Decision Maze", "Rings, weights and the Statement Scale", "The Primary Path map, state by state and county by county"] },
   { id: "countdown", name: "Dates", edition: "The Calendar", icon: "clock", accent: "#7a5a1e", status: "beta", page: "dates/", line: "National",
     tag: "Every date that matters, counting down.",

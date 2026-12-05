@@ -413,7 +413,7 @@ function profileHTML(c, M){
       </div>
       <aside class="pf-side">
         <section class="panel"><div class="eyebrow">Inputs</div>
-          <p class="note">Every input, its weight and ${theirs(c)} reading. Listed one by one, never totaled into a score.</p>
+          <p class="note">Each input, its weight and ${theirs(c)} reading, listed one by one and never totaled into a score.</p>
           <div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>Input</th><th class="n">Weight</th><th class="n">Reading</th></tr></thead><tbody>
           ${rows.map(r => `<tr><td><b>${r.e.label}</b>${r.note ? `<div class="sub">${r.note}</div>` : ""}</td><td class="n w">${r.e.w.toFixed(2)}${r.each ? " each" : ""}</td><td class="n ${r.has ? "" : "zero"}">${r.e.id === "travel" ? r.reading : signedR(r.reading)}</td></tr>`).join("")}
           </tbody></table></div>
@@ -551,7 +551,7 @@ function marketHTML(c, M){
         <ol class="ladder">${BANDS.map(b => `<li class="${b.id === band.id ? "on" : ""}"><span>${b.label}</span><span>${b.range}</span></li>`).join("")}</ol>
         <p class="note">Averaged over ${FORECAST.average} days. A new range has to hold for ${FORECAST.hold} days before it shows.</p></section>
       <section class="panel mv-in"><div class="eyebrow">Inputs</div>
-        <p class="note">What the forecast weighs, each with its weight and ${theirs(c)} reading.</p>
+        <p class="note">The forecast's inputs, each with its weight and ${theirs(c)} reading.</p>
         <div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>Input</th><th class="n">Weight</th><th class="n">Reading</th></tr></thead><tbody>
         ${FORECAST.inputs.map(i => `<tr><td><b>${i.label}</b><div class="sub">${i.how(c)}</div></td><td class="n w">${i.w.toFixed(2)}</td><td class="n">${rd[i.id]}</td></tr>`).join("")}
         </tbody></table></div></section>
@@ -735,12 +735,23 @@ function renderDecisionMaze(sel, M){
       <g class="dm-exit"><path d="M${ex},${ey + 4} v14 m-7,-7 l7,7 l7,-7"/><text x="${ex}" y="${ey + 34}" text-anchor="end">EXIT · DECLARES</text></g>
       <path class="dm-done" d="${line(me.pts)}" style="stroke:${col}" pathLength="1"/>
       ${Math.abs(ago - c.odds) >= 1 ? `<g class="dm-ago"><circle cx="${then[0].toFixed(1)}" cy="${then[1].toFixed(1)}" r="9" style="stroke:${col}"><title>30 days ago: ${P1(ago)}</title></circle></g>` : ""}
+      ${stepsOf(c).map(r => { const t = Math.max(0, Math.min(1, r.p / 100)) * (MZ.path.length - 1), k = Math.floor(t), f = t - k, [x0, y0] = ctr(MZ.path[k]), [x1, y1] = ctr(MZ.path[Math.min(MZ.path.length - 1, k + 1)]);
+        return `<g class="dm-step ${r.eff > 0 ? "up" : "dn"}"><circle cx="${(x0 + (x1 - x0) * f).toFixed(1)}" cy="${(y0 + (y1 - y0) * f).toFixed(1)}" r="9"/><text x="${(x0 + (x1 - x0) * f).toFixed(1)}" y="${(y0 + (y1 - y0) * f + 3.6).toFixed(1)}" text-anchor="middle">${r.k}</text><title>${r.k}. ${r.e.label}: ${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}, now ${P1(r.p)}</title></g>`; }).join("")}
       <defs><clipPath id="dmClip"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14"/></clipPath></defs>
       <circle class="dm-me" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15.5" style="stroke:${col}"/>
       ${src ? `<image href="${src}" x="${(cx - 14).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="28" height="28" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="middle">${c.mono}</text>`}
     </svg>
     <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
     <p class="note dm-how">Above 50%, a candidate is on the way out: the higher their chance, the closer to the exit. Below 50%, they've turned down a dead end: the lower their chance, the deeper in.</p>`;
+  };
+  // How the odds are built: 25% to start, then each input pushes or pulls in turn (biggest pushes first, then the pulls)
+  const stepsOf = c => {
+    const by = {};
+    c.maze.rows.forEach(r => { const b = by[r.id] = by[r.id] || { e: r.e, pts: 0, n: 0, notes: [] }; b.pts += r.pts; b.n++; if (r.note) b.notes.push(r.note); });
+    const rows = Object.values(by).filter(b => Math.abs(b.pts) > 0.001).map(b => ({ ...b, eff: b.pts * (b.e.kind === "intent" ? MAZE.intentScale : MAZE.strengthScale) }));
+    rows.sort((a, b) => (b.eff > 0) - (a.eff > 0) || Math.abs(b.eff) - Math.abs(a.eff));
+    let x = logit(MAZE.base);
+    return rows.map((r, i) => { x += r.eff; return { ...r, k: i + 1, p: 100 / (1 + Math.exp(-x)) }; });
   };
   const why = c => {
     const by = {};
@@ -751,6 +762,12 @@ function renderDecisionMaze(sel, M){
     const row = r => `<div class="dm-row ${r.pts > 0 ? "up" : "dn"}"><div class="dm-l"><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div>
       <div class="dm-bar"><i style="width:${(Math.abs(r.eff) / top * 50).toFixed(1)}%"></i></div><b class="dm-v">${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</b></div>`;
     return rows.length ? rows.map(row).join("") : `<p class="note">Nothing is moving them yet.</p>`;
+  };
+  const stepList = c => {
+    const st = stepsOf(c);
+    if (!st.length) return `<p class="note">Nothing is moving them yet.</p>`;
+    return `<ol class="dm-steps"><li class="dm-s0"><i>0</i><div><b>Start</b><span>The starting point for any name this early</span></div><em>${P1(MAZE.base * 100)}</em></li>${st.map(r => `<li class="${r.eff > 0 ? "up" : "dn"}"><i>${r.k}</i><div><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div><em><small>${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</small>${P1(r.p)}</em></li>`).join("")}</ol>
+      <p class="note dm-foot">Each number matches a marker in the maze. The percentage is where the candidate stands after that step. The last step lands on today's model reading; the card shows the share of 11,111 simulations.</p>`;
   };
   const next = c => {
     if (c.status === "declared") return `<p><b>${dispName(c.name)} has declared.</b> They're through the maze.</p>`;
@@ -785,7 +802,7 @@ function renderDecisionMaze(sel, M){
           <div class="dm-next">${next(c)}</div>
         </div>
         <div class="dm-side">
-          <div class="dm-card"><div class="lbl">Why they're here</div><p class="note" style="margin:4px 0 10px">What's pushing ${dispName(c.name)} toward the exit, and what's holding them back. Their own moves count more than their standing.</p>${why(c)}</div>
+          <div class="dm-card"><p class="dm-intro">Each candidate has a maze of thoughts before announcing a run for president. How do they navigate and will they complete it?</p>${stepList(c)}</div>
           <div class="dm-card"><div class="lbl">Recent moves</div>${moves(c)}
             <div class="cd-btns" style="margin-top:14px"><a class="btn-gold sm" href="${profileHref(c)}">View Profile</a><a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></div></div>
         </div>
@@ -809,7 +826,7 @@ function renderRings(sel){
 function renderStatementScale(sel){
   const host = document.querySelector(sel); if (!host) return;
   const w = MAZE_BY_ID.statement.w;
-  host.innerHTML = `<div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>What they say</th><th class="n">Reading</th><th class="n">Points</th></tr></thead><tbody>
+  host.innerHTML = `<div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>Their words</th><th class="n">Reading</th><th class="n">Points</th></tr></thead><tbody>
     ${STATEMENT_SCALE.map(s => `<tr><td><b>${s.label}</b><div class="sub">${s.eg}</div></td><td class="n">${s.r == null ? "Last" : signedR(s.r)}</td><td class="n">${s.r == null ? "Last" : signedR(+(s.r * w).toFixed(2))}</td></tr>`).join("")}
   </tbody></table></div>
   <p class="note">The strongest statement counts in full, the next half, then a quarter. A change of heart wipes the earlier ones.</p>`;
@@ -895,7 +912,7 @@ function renderYesNo(sel, M, opts = {}){
     host.innerHTML = `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${!sim ? "on" : ""}" role="tab" aria-selected="${!sim}">Current Scenario</button><button type="button" data-m="sim" class="${sim ? "on" : ""}" role="tab" aria-selected="${sim}">Simulated Announcements</button></div>
       ${sim ? `<p class="note yn-explain">${st.pick.size ? [yes.length ? `${words(yes)} ${yes.length > 1 ? "announce" : "announces"}.` : "", no.length ? `${words(no)} ${no.length > 1 ? "rule" : "rules"} it out.` : ""].join(" ") + " Everyone else in the party shifts, most of all those with the same coalition. Big names barely move, and someone who has never held office moves others less." : "Mark anyone Yes or No next to their name. Everyone else in their party shifts, and the change shows next to each bar."}${st.pick.size ? ` <button type="button" class="yn-reset">Clear</button>` : ""}</p>` : ""}
       <div class="yn-cols">${col("D")}${col("R")}</div>
-      <div class="cd-key"><span><i style="background:${YES}"></i>Yes: declares a candidacy</span><span><i style="background:${NO}"></i>No: doesn't run</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
+      <div class="cd-key"><span><i style="background:${YES}"></i>Runs for President</span><span><i style="background:${NO}"></i>Will Not Run for President</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
   };
   host.addEventListener("click", e => {
     const t = e.target.closest(".yn-tabs button"); if (t) { st.mode = t.dataset.m; draw(); return; }

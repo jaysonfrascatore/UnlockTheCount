@@ -52,7 +52,11 @@
 <section class="sv-sec">
   <div class="wrap">
     <div class="sc-grid" id="scGrid"></div>
-    <p class="note sc-note">Dates come from the party calendars. A date marked "not set" hasn't been made official by the party or the state yet, and its countdown starts once it is.</p>
+    <div class="sc-notes">
+      <p class="note">* The DNC has scheduled South Carolina to be the first state to vote in the Democratic primary.</p>
+      <p class="note">** New Hampshire state law requires it to hold the first primary, and that is being litigated. New Hampshire is still likely to vote first, but its result may not count until the convention.</p>
+      <p class="note">A date marked "not set" hasn't been made official by the party or the state yet, and its countdown starts once it is.</p>
+    </div>
   </div>
 </section>
 </main>
@@ -69,6 +73,8 @@
 const STATES = [["SC", "South Carolina"], ["NV", "Nevada"], ["NH", "New Hampshire"]];
 const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const PARTY_NAME = { D: "Democrats", R: "Republicans" };
+// Where the plain order isn't the whole story (see the notes under the cards)
+const NOTE = { DSC: "Scheduled to vote 1st*", DNH: "Being litigated**" };
 const entry = (p, ab) => PRIMARY_RULES.parties[p].calendar.find(c => c.state === ab);
 const dayOf = c => new Date(c.date + "T00:00:00");
 function shape(ab){
@@ -86,7 +92,7 @@ function render(){
     const D = entry("D", ab), R = entry("R", ab), main = [D, R].filter(c => c && c.confirmed).sort((a, b) => dayOf(a) - dayOf(b))[0], t = main && left(main);
     const ord = k => k + (k % 10 === 1 && k !== 11 ? "st" : k % 10 === 2 && k !== 12 ? "nd" : k % 10 === 3 && k !== 13 ? "rd" : "th");
     const line = p => { const cal = PRIMARY_RULES.parties[p].calendar, c = entry(p, ab); if (!c) return ""; const x = dayOf(c), k = cal.indexOf(c) + 1;
-      return `<li class="${p}"><span>${PARTY_NAME[p]}</span><b>${c.confirmed ? `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}` : "Date not set"}</b><em>${ord(k)} to vote${c.confirmed ? "" : ", expected"}</em></li>`; };
+      return `<li class="${p}"><span>${PARTY_NAME[p]}</span><b>${c.confirmed ? `${MON[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}` : "Date not set"}</b><em>${NOTE[p + ab] || `${ord(k)} to vote${c.confirmed ? "" : ", expected"}`}</em></li>`; };
     return `<a class="sc-card" href="${window.STANDALONE_LINKS ? "ktr:tools" : "../../tools/"}#path-${ab}">
       <div class="sc-art">${shape(ab)}</div>
       <div class="sc-body"><div class="eyebrow">2028 primary</div>
