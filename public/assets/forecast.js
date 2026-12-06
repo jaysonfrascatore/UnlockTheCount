@@ -187,6 +187,8 @@ function runForecast(POLLS, opts = {}){
 }
 
 /* ---------- Hypothetical matchups: each has its own page at matchups/<slug>/ and a card on the Matchups page ---------- */
+// A matchup page shows its own forecast once at least this many polls of that matchup are out
+const MATCHUP_MIN_POLLS = 3;
 const MATCHUP_PAGES = [
   { slug: "aoc-vs-vance",     title: "AOC vs. Vance",     D: "Alexandria Ocasio-Cortez", R: "JD Vance",    dPhoto: "Ocasio-Cortez", rPhoto: "Vance" },
   { slug: "harris-vs-vance",  title: "Harris vs. Vance",  D: "Kamala Harris",            R: "JD Vance",    dPhoto: "Harris",        rPhoto: "Vance" },

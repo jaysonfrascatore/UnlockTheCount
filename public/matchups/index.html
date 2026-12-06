@@ -5258,7 +5258,9 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   $("#hmGrid").innerHTML = MATCHUP_PAGES.map(m => {
     const k = matchupKey(POLLS, m), a = k && averageAsOf(POLLS, k, latestFor(POLLS, k));
     const D = a && a.list.find(c => c.party === "D"), R = a && a.list.find(c => c.party === "R");
-    const line = D && R ? `Poll average: ${D.pct - R.pct === 0 ? "Tied" : (D.pct > R.pct ? last(D.name) : last(R.name)) + " +" + Math.abs(D.pct - R.pct).toFixed(1)}` : "No polls yet";
+    const n = k ? POLLS.filter(p => p.races[k]).length : 0;
+    const line = (D && R ? `Poll average: ${D.pct - R.pct === 0 ? "Tied" : (D.pct > R.pct ? last(D.name) : last(R.name)) + " +" + Math.abs(D.pct - R.pct).toFixed(1)}` : "No polls yet")
+      + (n < MATCHUP_MIN_POLLS ? ` · ${n} of ${MATCHUP_MIN_POLLS} polls for a forecast` : "");
     return `<a class="hm-card" href="${m.slug}/"><img src="../thumbs/matchup-${m.slug}.jpg" alt="${m.title}" loading="lazy"><div class="hm-body"><div class="eyebrow">Hypothetical Matchup · 2028</div><h3>${m.title}</h3><p>${line.replace("Poll average", "Latest poll average")}</p><span class="go">Open the matchup →</span></div></a>`;
   }).join("");
 

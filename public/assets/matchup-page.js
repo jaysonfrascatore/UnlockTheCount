@@ -20,7 +20,15 @@
   Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(([rows, graded]) => {
     GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
     const POLLS = buildPolls(rows), key = matchupKey(POLLS, M);
-    const F = runForecast(POLLS, { only: key || "none", trend: false }), sim = F.sim, nat = F.nat;
+    const count = key ? POLLS.filter(p => p.races[key]).length : 0;
+    if (count < MATCHUP_MIN_POLLS) {
+      // No forecast until there are enough polls of this matchup to show how it's shaping up
+      $("#mpOdds").innerHTML = `<div class="mp-wait"><b>Forecast starts after ${MATCHUP_MIN_POLLS} polls</b><span>${count} of ${MATCHUP_MIN_POLLS} polls of ${M.title} so far</span><div class="mp-dots">${Array.from({ length: MATCHUP_MIN_POLLS }, (_, i) => `<i class="${i < count ? "on" : ""}"></i>`).join("")}</div></div>`;
+      ["#mpBar", "#mpMap"].forEach(s => $(s).remove());
+      $("#mpNote").textContent = `Once ${MATCHUP_MIN_POLLS} polls of this matchup are out, its forecast and map show here, built from the 2024 and 2026 results and this matchup's polls.`;
+    }
+    const F = count < MATCHUP_MIN_POLLS ? null : runForecast(POLLS, { only: key, trend: false }), sim = F && F.sim, nat = F && F.nat;
+    if (F) {
     const dEV = Math.round(sim.mean), rEV = 538 - dEV;
     $("#mpOdds").innerHTML = `
       <div class="mp-odd d"><span>${lastN(M.D)}</span><b>${pc(sim.pD)}</b><em>${dEV} electoral votes on average</em></div>
@@ -36,6 +44,7 @@
       : key ? `This matchup's polls are more than 30 days old, so right now the forecast comes from the 2024 and 2026 results alone. National number: ${fmtM(nat.env)}.`
         : `No polls of this matchup yet, so this is the forecast from the 2024 and 2026 results alone. National number: ${fmtM(nat.env)}.`;
 
+    }
     // Polls of this matchup
     if (!key) { $("#mpPolls").innerHTML = `<p class="mp-empty">No polls of ${M.title.replace("vs.", "vs.")} yet. They'll show here as soon as one is released.</p>`; return; }
     const a = averageAsOf(POLLS, key, latestFor(POLLS, key)), D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R");

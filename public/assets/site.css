@@ -2456,3 +2456,6 @@ html[data-theme=light] .rt-seat.out .stt{color:var(--ink)}
 .mp-panel .num{text-align:right;white-space:nowrap}
 .mp-panel .btn{padding:11px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
 .mp-panel .btn:hover{border-color:var(--gold);color:var(--gold)}
+.mp-wait{grid-column:1/-1;text-align:center;padding:18px 0 6px}
+.mp-wait b{display:block;font-family:var(--serif);font-size:30px;font-weight:600;color:var(--ink)}.mp-wait span{display:block;color:var(--ink-2);margin-top:6px}
+.mp-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}.mp-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold)}.mp-dots i.on{background:var(--gold)}
