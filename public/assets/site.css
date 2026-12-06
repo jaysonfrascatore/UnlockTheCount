@@ -50,7 +50,7 @@
   --gold-grad:linear-gradient(135deg,#7b2cbf 0%,#5a189a 52%,#3c096c 100%);
   --on-accent:#ffffff;
   --k1:#9d4edd; --k2:#5a189a; --k3:#3c096c;
-  --lk1:#6b6b6b; --lk2:#1c1c1c; --lk3:#000;      /* logo ink: black */
+  --lk1:#b57be6; --lk2:#5a189a; --lk3:#3c096c;   /* logo ink: purple */
   --t1:#5d626b; --t2:#8a5226; --t3:#5f6974; --t4:#7d6118;
   --shadow:0 30px 70px -26px rgba(45,20,80,.26), 0 0 0 1px rgba(90,24,154,.08);
   --shadow-sm:0 14px 30px -18px rgba(45,20,80,.26);
