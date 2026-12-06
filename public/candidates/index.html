@@ -7,11 +7,11 @@
 <title>Candidates</title>
 <meta property="og:site_name" content="Unlock The Count">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image" content="https://unlockthecount.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="twitter:image" content="https://unlockthecount.com/og.png">
 <meta name="description" content="Presidential Probability: the chance each person declares a 2028 candidacy, simulated 11,111 times. The Viability Market: unlocking the path to the nomination.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4826,6 +4826,7 @@ loadMarket().then(M => {
     scrollTo({ top: 0, behavior: "smooth" }); });
   const hid = (location.hash.match(/^#[cm]-([\w-]+)/) || [])[1], hc = hid && M.all.find(c => c.id === hid);
   if (hc) setParty(hc.party);
+  else { const qp = new URLSearchParams(location.search).get("party"); if (qp === "D" || qp === "R") setParty(qp); }
   part(location.hash === "#market" ? 2 : 1);
   draw(hc && hc.id);
   PDP.route();

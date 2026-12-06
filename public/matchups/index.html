@@ -7,11 +7,11 @@
 <title>Matchups</title>
 <meta property="og:site_name" content="Unlock The Count">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image" content="https://unlockthecount.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="twitter:image" content="https://unlockthecount.com/og.png">
 <meta name="description" content="The 2028 presidential forecast: Electoral Vote Probability, 11,111 simulations, a build-your-own map, primary maps and Senate matchups.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5256,7 +5256,22 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   MATCHUPS = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
   $("#matchupSel").innerHTML = `<option value="custom">No matchup</option>` + MATCHUPS.map(k => { const { R, D } = matchupInfo(k); return `<option value="${k}">${D.name} vs. ${R.name}</option>`; }).join("");
   $("#matchupSel").addEventListener("change", renderPollSide);
+  // Share links (unlockthecount.com/matchups/harris-vs-vance/) arrive as ?vs=harris-vance#build
+  const vs = (new URLSearchParams(location.search).get("vs") || "").toLowerCase().split("-").filter(Boolean);
+  const alias = w => w === "aoc" ? "ocasio-cortez" : w;
+  let wanted = null;
+  if (vs.length === 2) {
+    const want = vs.map(alias).sort().join("|");
+    const hit = MATCHUPS.find(k => { const { R, D } = matchupInfo(k); return [D, R].map(c => last(c.name).toLowerCase()).sort().join("|") === want; });
+    if (hit) $("#matchupSel").value = hit; else wanted = vs;
+  }
   renderPollSide();
+  if (wanted) {
+    const nm = { aoc: "Ocasio-Cortez", harris: "Harris", newsom: "Newsom", vance: "Vance", rubio: "Rubio" };
+    const [d, r] = wanted.map(w => nm[w] || (w[0].toUpperCase() + w.slice(1)));
+    $("#dName").textContent = d; $("#rName").textContent = r;
+    $("#pollSide").innerHTML = `<div class="eyebrow">Poll average</div><h3 style="margin-top:6px">${d} vs. ${r}</h3><p class="note">No polls of this matchup yet. The map starts from the current forecast; paint it to build your own.</p>`;
+  }
 
   renderSenate();
 });
