@@ -68,7 +68,9 @@ for src, view, _ in ALL:
     # A tracker's own photos (All or Filibuster senators) go in as data
     own = (pub / src).parent / "photos"
     if src != "index.html" and own.is_dir() and own != pub / "photos":
-        sv = {f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in own.glob("*.webp")}
+        IMG = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+        sv = {f.stem.lower(): f"data:{IMG[f.suffix.lower()]};base64," + base64.b64encode(f.read_bytes()).decode()
+              for f in sorted(own.iterdir()) if f.suffix.lower() in IMG}
         html = html.replace('<script src="', "<script>window.SV_PHOTOS = " + json.dumps(sv) + ";</script>\n<script src=\"", 1)
     def inline(m):
         js = (pub / "assets" / m.group(1)).read_text(encoding="utf-8").replace("</script", "<\\/script")

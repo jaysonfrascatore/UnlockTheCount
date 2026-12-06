@@ -2426,3 +2426,4 @@ html[data-theme=light]{--rt-up:#c9cfd6;--rt-off:#f6f7f9;--rt-line:#fff}
 .rt-pty.D{--c:var(--dem);background:color-mix(in srgb,var(--dem) 14%,transparent)}.rt-pty.R{--c:var(--rep);background:color-mix(in srgb,var(--rep) 14%,transparent)}.rt-pty.I{--c:var(--ink-2);background:transparent}
 .rt-face:has(img) .ini{display:none}
 html[data-theme=light] .rt-seat.out .stt{color:var(--ink)}
+.rt-bang{cursor:pointer}.rt-bang circle{fill:#e5383b;stroke:var(--rt-line);stroke-width:2}.rt-bang text{fill:#fff;font-weight:900;text-anchor:middle;dominant-baseline:central;font-family:inherit;pointer-events:none}

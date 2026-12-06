@@ -1,0 +1,48 @@
+# Retirement Tracker. Runs only when you start it: Actions > Retirements > Run workflow.
+# It searches the news for senators up in 2028 who say they won't run again, converts any new photos,
+# and (if "Add what passes" is ticked) adds finds that meet the sourcing rule to the map.
+# It only changes the tracker's own files, so the push redeploys in about a minute.
+name: Retirements
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Add what passes the sourcing rule (leave unticked to just look)"
+        type: boolean
+        default: false
+      days:
+        description: "How many days back to search"
+        default: "30"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: retirements
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Photos
+        run: python3 tools/retirements.py photos | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Search
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/retirements.py scan --days "${{ inputs.days }}" ${{ inputs.apply && '--apply' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save changes
+        run: |
+          git config user.name "Retirement Tracker"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/assets/retirements.js public/trackers/retirements/photos
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Retirement Tracker update"
+          git pull --rebase && git push
