@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electoral Vote Tracker</title>
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="description" content="Electoral Vote Tracker: the 2028 electoral vote across 11,111 simulated elections each day, from the 2024 and 2026 results and national Democrat vs. Republican polls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../../" data-active="trackers"></header>
+
+<main>
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Trackers</a>
+    <div class="eyebrow">Electoral Vote Tracker · 2028</div>
+    <h1>Electoral Votes</h1>
+    <p class="lead">The 2028 electoral vote, day by day since December 1, 2026. Each day runs 11,111 simulated elections from the 2024 and 2026 results and national Democrat vs. Republican polls. It takes 270 to win.</p>
+    <p class="upd" id="evUpd"></p>
+  </div>
+</section>
+
+<section class="sv-sec">
+  <div class="wrap">
+    <div class="ev-now" id="evNow"></div>
+    <div class="ev-chart panel">
+      <div class="ev-key"><span class="d">Democrat</span><span class="r">Republican</span><span class="band">Middle 80% of simulations</span><span class="win">270 to win</span></div>
+      <div class="ev-plot" id="evPlot"></div>
+    </div>
+    <p class="note" id="evNote"></p>
+  </div>
+</section>
+
+<section class="sv-sec" style="padding-bottom:70px">
+  <div class="wrap">
+    <h2 class="ev-h">Inputs</h2>
+    <div class="table-scroll"><table class="ev-tbl" id="evInputs"></table></div>
+    <h2 class="ev-h">Poll weight</h2>
+    <p class="lead" style="margin-top:0">National polls start at full weight and count less as the election gets closer: down to 0.75 by the first primary, 0.5 by the conventions and 0.25 on Election Day, falling evenly between those dates. A poll's weight is also scaled by its pollster's grade.</p>
+    <div class="table-scroll"><table class="ev-tbl" id="evSched"></table></div>
+    <h2 class="ev-h">States</h2>
+    <p class="lead" style="margin-top:0">Each state starts from how far it leaned from the national vote in 2024, then moves with the national number above. In each simulated election the whole country can miss by a shared amount and each state can miss on its own, so the states move together the way they do in real elections.</p>
+  </div>
+</section>
+</main>
+
+<footer data-footer data-root="../../"></footer>
+
+<!-- Offline copies of the CSVs, used only when opened straight from a computer. Synced by tools/sync_fallback.py -->
+<script type="text/plain" id="pollsters-fallback">
+pollster,grade,rated_by,source_url
+AtlasIntel,A+,Silver Bulletin 2025 pollster ratings,https://atlasintel.org/media/atlasintel-has-an-a-rating-and-is-the-no1-pollster-in-america-according-to-the-2025-us-pollster-ratings
+McLaughlin & Associates,D,Listed as D-rated by Political Polls,https://x.com/PpollingNumbers/status/2118805862596612366
+</script>
+<script type="text/plain" id="polls-fallback">
+poll_id,pollster,start_date,end_date,release_date,race,matchup,population,total_sample,sample_type,moe,candidate,party,pct,rounded,source_url
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Kamala Harris,D,20,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Jon Ossoff,D,13,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Gavin Newsom,D,11,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Alexandria Ocasio-Cortez,D,11,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Pete Buttigieg,D,7,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Mark Kelly,D,4,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Josh Shapiro,D,3,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,JB Pritzker,D,3,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Andy Beshear,D,2,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Cory Booker,D,2,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Raphael Warnock,D,1,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Wes Moore,D,1,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Gretchen Whitmer,D,1,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+prolific-2026-12-01,Prolific,2026-11-30,2026-12-01,,dem_primary,,"Democratic primary voters (from 1,509 registered voters)",1509,RV,,Ro Khanna,D,0,1,https://drive.google.com/file/d/1Y4YU3mw9fUKiAe_ha9mapz3WMK8JV6uX/view
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Kamala Harris,D,34,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Gavin Newsom,D,20,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Alexandria Ocasio-Cortez,D,11,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Jon Ossoff,D,9,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Pete Buttigieg,D,9,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Josh Shapiro,D,6,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,JB Pritzker,D,3,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Andy Beshear,D,2,1,
+harvardharris-2026-11-23,Harvard CAPS/Harris,2026-11-20,2026-11-23,,dem_primary,,Democratic primary voters,,,,Someone else,,6,1,
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Jon Ossoff,D,17,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Kamala Harris,D,16,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Alexandria Ocasio-Cortez,D,15,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Pete Buttigieg,D,14,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Gavin Newsom,D,11,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Andy Beshear,D,7,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Mark Kelly,D,4,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Josh Shapiro,D,3,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,dem_primary,,"Democratic primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,JB Pritzker,D,3,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Marco Rubio,R,44,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,JD Vance,R,24,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Ron DeSantis,R,9,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Donald Trump Jr.,R,6,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Tucker Carlson,R,5,0,https://emersoncollegepolling.com/national-poll-rubio-leads-2028-gop-nomination-contest-ossoff-rises-among-democrats/
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Ted Cruz,R,4,0,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+emerson-2026-11-16,Emerson College,2026-11-14,2026-11-16,2026-11-19,rep_primary,,"Republican primary voters (from 1,000 U.S. voters)",1000,Voters,3.0,Glenn Youngkin,R,1,0,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Kamala Harris,D,19,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Pete Buttigieg,D,15,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Gavin Newsom,D,11,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Alexandria Ocasio-Cortez,D,10,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Jon Ossoff,D,10,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Mark Kelly,D,5,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Josh Shapiro,D,4,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,JB Pritzker,D,3,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Andy Beshear,D,2,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Gretchen Whitmer,D,2,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Cory Booker,D,2,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,JD Vance,R,40,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Marco Rubio,R,26,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Ron DeSantis,R,12,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Tucker Carlson,R,1,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Ted Cruz,R,1,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Glenn Youngkin,R,1,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,dem_primary,,Democratic primary voters (n=531),1027,LV,3.7,Undecided,,13,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+echelon-2026-11-16,Echelon Insights,2026-11-12,2026-11-16,2026-11-19,rep_primary,,Republican primary voters (n=397),1027,LV,3.7,Undecided,,8,0,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/November%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Kamala Harris,D,20,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Jon Ossoff,D,15,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Gavin Newsom,D,13,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Alexandria Ocasio-Cortez,D,12,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Pete Buttigieg,D,10,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Mark Kelly,D,4,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Josh Shapiro,D,3,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Andy Beshear,D,3,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,JB Pritzker,D,3,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,dem_primary,,Intended Democratic primary voters (open question),,Adults,,Cory Booker,D,2,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,rep_primary,,Intended Republican primary voters (open question),,Adults,,JD Vance,R,40,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,rep_primary,,Intended Republican primary voters (open question),,Adults,,Marco Rubio,R,33,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+yougov-2026-11-11,YouGov,2026-11-09,2026-11-11,2026-11-13,rep_primary,,Intended Republican primary voters (open question),,Adults,,Ron DeSantis,R,14,0,https://yougov.com/en-us/articles/55977-jd-vance-kamala-harris-top-lists-preferred-2028-presidential-candidates-november-9-11-2026-economist-yougov-poll
+rasmussen-2026-11-09,Rasmussen Reports,2026-11-05,2026-11-09,2026-11-13,rep_primary,,"Likely Republican primary voters (from 1,090 likely voters)",1090,LV,3.0,JD Vance,R,32,0,https://www.rasmussenreports.com/public_content/politics/general_politics/republican_2028_nomination_contest_more_competitive_now
+rasmussen-2026-11-09,Rasmussen Reports,2026-11-05,2026-11-09,2026-11-13,rep_primary,,"Likely Republican primary voters (from 1,090 likely voters)",1090,LV,3.0,Marco Rubio,R,27,0,https://www.rasmussenreports.com/public_content/politics/general_politics/republican_2028_nomination_contest_more_competitive_now
+rasmussen-2026-11-09,Rasmussen Reports,2026-11-05,2026-11-09,2026-11-13,rep_primary,,"Likely Republican primary voters (from 1,090 likely voters)",1090,LV,3.0,Ron DeSantis,R,13,0,https://www.rasmussenreports.com/public_content/politics/general_politics/republican_2028_nomination_contest_more_competitive_now
+rasmussen-2026-11-09,Rasmussen Reports,2026-11-05,2026-11-09,2026-11-13,rep_primary,,"Likely Republican primary voters (from 1,090 likely voters)",1090,LV,3.0,Ted Cruz,R,5,0,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+mclaughlin-2026-11-05,McLaughlin & Associates,2026-10-30,2026-11-05,2026-11-05,general,vance-ocasio-cortez,Likely voters,1000,LV,,JD Vance,R,49,0,https://www.pollcheck.co.uk/us/pollsters/mclaughlin-associates/
+mclaughlin-2026-11-05,McLaughlin & Associates,2026-10-30,2026-11-05,2026-11-05,general,vance-ocasio-cortez,Likely voters,1000,LV,,Alexandria Ocasio-Cortez,D,39,0,https://www.pollcheck.co.uk/us/pollsters/mclaughlin-associates/
+mclaughlin-2026-11-05,McLaughlin & Associates,2026-10-30,2026-11-05,2026-11-05,general,rubio-ocasio-cortez,Likely voters,1000,LV,,Marco Rubio,R,48,0,https://www.pollcheck.co.uk/us/pollsters/mclaughlin-associates/
+mclaughlin-2026-11-05,McLaughlin & Associates,2026-10-30,2026-11-05,2026-11-05,general,rubio-ocasio-cortez,Likely voters,1000,LV,,Alexandria Ocasio-Cortez,D,38,0,https://www.pollcheck.co.uk/us/pollsters/mclaughlin-associates/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Jon Ossoff,D,18.2,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Alexandria Ocasio-Cortez,D,17.6,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Pete Buttigieg,D,15.8,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Kamala Harris,D,12.6,0,https://www.yahoo.com/news/politics/articles/surprising-potential-candidates-top-2028-192934067.html
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Mark Kelly,D,9.1,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Gavin Newsom,D,9.0,0,https://www.yahoo.com/news/politics/articles/surprising-potential-candidates-top-2028-192934067.html
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Andy Beshear,D,4,1,https://www.realclearpolling.com/polls/president/democratic-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Josh Shapiro,D,3.4,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,JB Pritzker,D,2.5,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Cory Booker,D,2,1,https://www.realclearpolling.com/polls/president/democratic-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Gretchen Whitmer,D,0,1,https://www.realclearpolling.com/polls/president/democratic-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,dem_primary,,Self-identified Democrats (from U.S. adults),3566,Adults,2.0,Undecided,,2.3,0,https://www.pollcheck.co.uk/us/primaries/democratic/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Marco Rubio,R,45.6,0,https://www.pollcheck.co.uk/us/primaries/republican/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,JD Vance,R,32.9,0,https://www.pollcheck.co.uk/us/primaries/republican/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Ron DeSantis,R,4.5,0,https://www.pollcheck.co.uk/us/primaries/republican/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Tucker Carlson,R,3,1,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Donald Trump Jr.,R,2.3,0,https://www.pollcheck.co.uk/us/primaries/republican/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Ted Cruz,R,1.4,0,https://www.pollcheck.co.uk/us/primaries/republican/
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Glenn Youngkin,R,1,1,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Josh Hawley,R,0,1,https://www.realclearpolling.com/polls/president/republican-primary/2028/national
+atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-identified Republicans (from U.S. adults),3566,Adults,2.0,Undecided,,6.4,0,https://www.pollcheck.co.uk/us/primaries/republican/
+</script>
+
+<script>window.DATA_ROOT = "../../data/"; window.PAGE_ROOT = "../../";</script>
+<script src="../../assets/nav.js"></script>
+<script src="../../assets/common.js"></script>
+<script src="../../assets/polls-core.js"></script>
+<script src="../../assets/forecast.js"></script>
+<script>
+/* Electoral Vote Tracker.
+   National number for a day = weighted average of:
+     2024 presidential popular vote ........ weight 0.5
+     2026 House popular vote ............... weight 0.75
+     National Democrat vs. Republican polls  weight 1, falling to 0.25 by Election Day (POLL_STEPS),
+                                             times the average grade weight of the polls used
+   Each state = its 2024 lean + the national number. 11,111 simulations a day. */
+const EV = {
+  start: "2026-12-01",
+  results: [
+    { label: "2024 presidential popular vote", margin: -1.5, weight: 0.5, show: "R+1.5", src: "https://en.wikipedia.org/wiki/2024_United_States_presidential_election", srcLabel: "Trump won it by 1.5 points" },
+    { label: "2026 House popular vote", margin: 14.1, weight: 0.75, show: "D+14.1", src: "https://en.wikipedia.org/wiki/2026_United_States_elections", srcLabel: "Democrats won it by 14.1 points in the count so far" }
+  ],
+  // Poll weight on each date; straight lines in between
+  POLL_STEPS: [
+    ["2026-12-01", 1.00, "Tracking starts"],
+    ["2028-01-22", 0.75, "First primary (South Carolina Democrats)"],
+    ["2028-08-01", 0.50, "Conventions (dates not set; Houston is expected in August)"],
+    ["2028-11-07", 0.25, "Election Day"]
+  ],
+  sims: 11111
+};
+const NAT24 = -1.5;
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
+function pollStep(date){
+  const S = EV.POLL_STEPS;
+  if (date <= S[0][0]) return S[0][1];
+  for (let i = 1; i < S.length; i++) if (date <= S[i][0]) {
+    const f = daysBetween(S[i - 1][0], date) / daysBetween(S[i - 1][0], S[i][0]);
+    return S[i - 1][1] + (S[i][1] - S[i - 1][1]) * f;
+  }
+  return S.at(-1)[1];
+}
+function pollsAsOf(POLLS, date){
+  const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
+  const rows = []; let w = 0, n = 0;
+  keys.forEach(k => {
+    const a = averageAsOf(POLLS, k, date); if (!a.n) return;
+    const D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R"); if (!D || !R) return;
+    rows.push({ label: `${D.name} vs. ${R.name}`, margin: D.pct - R.pct, used: a.used }); w += a.weight; n += a.n;
+  });
+  if (!rows.length) return null;
+  return { rows, margin: rows.reduce((t, r) => t + r.margin, 0) / rows.length, grade: Math.min(1, w / n) };
+}
+function national(POLLS, date){
+  const polls = pollsAsOf(POLLS, date), step = pollStep(date), pw = polls ? step * polls.grade : 0;
+  let s = 0, w = 0; EV.results.forEach(r => { s += r.margin * r.weight; w += r.weight; });
+  if (polls) { s += polls.margin * pw; w += pw; }
+  return { env: s / w, polls, step, pw };
+}
+const LEANS = Object.entries(STATES).map(([st, [ev, , m24]]) => ({ st, ev, lean: m24 - NAT24 }));
+function runDay(env, n, seed){
+  const r = rng(seed), hist = new Uint32Array(539); let dWins = 0, ties = 0;
+  for (let i = 0; i < n; i++) {
+    const nat = gauss(r) * FC.nationalError; let d = 0;
+    for (const s of LEANS) if (s.lean + env + nat + gauss(r) * FC.stateError > 0) d += s.ev;
+    hist[d]++; if (d >= 270) dWins++; else if (d === 269) ties++;
+  }
+  const q = p => { let a = 0; for (let e = 0; e <= 538; e++) { a += hist[e]; if (a >= n * p) return e; } return 538; };
+  let mean = 0; for (let e = 0; e <= 538; e++) mean += e * hist[e]; mean /= n;
+  return { d: Math.round(mean), lo: q(0.1), hi: q(0.9), pD: dWins / n, pTie: ties / n, pR: (n - dWins - ties) / n };
+}
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const longD = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const shortD = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}`; };
+const pctS = p => p > 0.99 ? ">99%" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
+const fmtMargin = m => Math.abs(m) < 0.05 ? "Even" : (m > 0 ? "D+" : "R+") + Math.abs(m).toFixed(1);
+
+function draw(series){
+  const plot = document.getElementById("evPlot");
+  // Drawn at the size it shows, so the labels stay readable on phones
+  const W = Math.max(300, Math.round(plot.clientWidth) || 900), H = W < 600 ? 300 : 380, L = 40, R = 12, T = 16, B = 34, y0 = 100, y1 = 438;
+  const n = Math.max(series.length - 1, 30);
+  const X = i => L + (W - L - R) * i / n, Y = v => T + (H - T - B) * (1 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0));
+  const line = k => series.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join("");
+  const band = (lo, hi) => series.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p[hi]).toFixed(1)}`).join("") + series.slice().reverse().map((p, j) => `L${X(series.length - 1 - j).toFixed(1)} ${Y(p[lo]).toFixed(1)}`).join("") + "Z";
+  series.forEach(p => { p.r = 538 - p.d; p.rlo = 538 - p.hi; p.rhi = 538 - p.lo; });
+  const grid = [100, 150, 200, 250, 300, 350, 400].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 8}" y="${Y(v) + 4}" class="t" text-anchor="end">${v}</text>`).join("");
+  const step = Math.max(1, Math.ceil(n / (W < 600 ? 3 : 6)));
+  const ticks = []; for (let i = 0; i <= n; i += step) ticks.push(`<text x="${X(i)}" y="${H - 10}" class="t" text-anchor="middle">${shortD(addDays(EV.start, i))}</text>`);
+  plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Electoral votes by day since December 1, 2026">${grid}
+    <line x1="${L}" x2="${W - R}" y1="${Y(270)}" y2="${Y(270)}" class="win"/>
+    <path d="${band("lo", "hi")}" class="bd"/><path d="${band("rlo", "rhi")}" class="br"/>
+    <path d="${line("r")}" class="lr"/><path d="${line("d")}" class="ld"/>
+    <circle class="pd" r="5" cx="${X(series.length - 1)}" cy="${Y(series.at(-1).d)}"/><circle class="pr" r="5" cx="${X(series.length - 1)}" cy="${Y(series.at(-1).r)}"/>
+    ${ticks.join("")}<line class="hov" y1="${T}" y2="${H - B}" style="display:none"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/></svg><div class="ev-tip" hidden></div>`;
+  const svg = plot.querySelector("svg"), tip = plot.querySelector(".ev-tip"), hov = svg.querySelector(".hov");
+  const hide = () => { tip.hidden = true; hov.style.display = "none"; };
+  svg.querySelector(".hit").addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width;
+    const i = Math.max(0, Math.min(series.length - 1, Math.round((x - L) / (W - L - R) * n))), p = series[i];
+    hov.setAttribute("x1", X(i)); hov.setAttribute("x2", X(i)); hov.style.display = "";
+    tip.innerHTML = `<b>${longD(p.date)}</b><span class="d">Democrat ${p.d}</span><span class="r">Republican ${p.r}</span><em>National ${fmtMargin(p.env)} · Democrat wins ${pctS(p.pD)} of simulations</em>`;
+    tip.hidden = false; const px = X(i) / W * b.width; tip.style.left = Math.min(b.width - 230, Math.max(0, px + 12)) + "px";
+  });
+  svg.addEventListener("pointerleave", hide); window.addEventListener("blur", hide); document.documentElement.addEventListener("mouseleave", hide);
+}
+
+Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(([rows, graded]) => {
+  GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
+  const POLLS = buildPolls(rows);
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const last = today < EV.start ? EV.start : today, days = daysBetween(EV.start, last);
+  const series = [];
+  for (let i = 0; i <= days; i++) {
+    const date = addDays(EV.start, i), nat = national(POLLS, date);
+    // Every day gets the full 11,111 simulations while the tracker is young; older days use 3,000 once it passes 120 days
+    const n = i === days || days <= 120 ? EV.sims : 3000;
+    series.push({ date, env: nat.env, nat, ...runDay(nat.env, n, FC.seed + i) });
+  }
+  const t = series.at(-1), tr = 538 - t.d;
+  document.getElementById("evUpd").textContent = "Updated " + longD(t.date);
+  document.getElementById("evNow").innerHTML = `
+    <div class="ev-big d"><span>Democrat</span><b>${t.d}</b><em>electoral votes · wins ${pctS(t.pD)} of simulations</em></div>
+    <div class="ev-big r"><span>Republican</span><b>${tr}</b><em>electoral votes · wins ${pctS(t.pR)} of simulations</em></div>`;
+  draw(series);
+  let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => draw(series), 150); });
+  document.getElementById("evNote").textContent = `The lines are the average electoral votes across each day's simulations; the shading holds the middle 80% of them. A 269–269 tie came up in ${pctS(t.pTie)} of today's simulations.`;
+  const N = t.nat, rowsHTML = EV.results.map(r => `<tr><td><b>${r.label}</b></td><td class="num">${r.show}</td><td class="num"><span class="wpill">${r.weight.toFixed(2)}</span></td><td><a href="${r.src}" target="_blank" rel="noopener">${r.srcLabel}</a></td></tr>`).join("")
+    + `<tr><td><b>National Democrat vs. Republican polls</b></td><td class="num">${N.polls ? fmtMargin(N.polls.margin) : "None in the last 30 days"}</td><td class="num"><span class="wpill">${N.pw.toFixed(2)}</span></td><td>${N.polls ? `${N.polls.rows.map(r => `${r.label} ${fmtMargin(r.margin)}`).join(", ")}. Full weight today is ${N.step.toFixed(2)}, times a grade weight of ${N.polls.grade.toFixed(2)}.` : `Full weight today is ${N.step.toFixed(2)}. Matchup polls count once one has been released in the last 30 days.`}</td></tr>`
+    + `<tr class="sum"><td><b>National number today</b></td><td class="num"><b>${fmtMargin(N.env)}</b></td><td></td><td>The weighted average of the rows above</td></tr>`;
+  document.getElementById("evInputs").innerHTML = `<thead><tr><th>Input</th><th class="num">Margin</th><th class="num">Weight</th><th>Source</th></tr></thead><tbody>${rowsHTML}</tbody>`;
+  document.getElementById("evSched").innerHTML = `<thead><tr><th>Date</th><th>Milestone</th><th class="num">Poll weight</th></tr></thead><tbody>${EV.POLL_STEPS.map(([d, w, l]) => `<tr><td>${longD(d)}</td><td>${l}</td><td class="num"><span class="wpill">${w.toFixed(2)}</span></td></tr>`).join("")}</tbody>`;
+});
+</script>
+</body>
+</html>
