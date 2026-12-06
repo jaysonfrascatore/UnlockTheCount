@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retirement Tracker</title>
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jaysonfrascatore.github.io/UnlockTheCount/og.png">
+<meta name="description" content="Retirement Tracker: members of Congress who won't run again in 2028, on a map of the Senate seats up that year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../../" data-active="trackers"></header>
+
+<main>
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Trackers</a>
+    <div class="eyebrow">Retirement Tracker · 2028</div>
+    <h1>Retirements</h1>
+    <p class="lead">Members of Congress who won't run again in 2028. Click a state to see who holds the seat and whether anyone has announced a run for it.</p>
+    <p class="upd" id="rtUpd"></p>
+  </div>
+</section>
+
+<section class="sv-sec">
+  <div class="wrap">
+    <div class="rt-bar">
+      <div class="rt-toggle" role="tablist" aria-label="Chamber">
+        <button type="button" role="tab" data-ch="senate" aria-selected="true">Senate</button>
+        <button type="button" role="tab" data-ch="house" aria-selected="false">House</button>
+      </div>
+      <p class="rt-count" id="rtCount"></p>
+    </div>
+    <div class="rt-layout" id="rtSenate">
+      <div class="rt-mapcol">
+        <svg id="rtMap" viewBox="0 0 1000 615" role="img" aria-label="Map of the Senate seats up in 2028 and which senators are retiring"></svg>
+        <div class="rt-key"><span><i style="background:#57CC99"></i>Retiring</span><span><i class="up"></i>Seat up in 2028</span><span><i class="off"></i>No seat up in 2028</span></div>
+      </div>
+      <aside class="rt-panel panel" id="rtPanel" aria-live="polite"></aside>
+    </div>
+    <div class="rt-house panel" id="rtHouse" hidden>
+      <h2>No House retirements yet</h2>
+      <p>No House member has announced they won't run again in 2028. When one does, the House map will show their district here.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sv-sec" id="rtListSec">
+  <div class="wrap">
+    <h2 class="ev-h">Retiring</h2>
+    <div class="rt-cards" id="rtCards"></div>
+    <h2 class="ev-h">Seats</h2>
+    <p class="lead" style="margin-top:0">The 34 Senate seats up in 2028 and who holds each one starting in January 2027.</p>
+    <div class="rt-seats" id="rtSeats"></div>
+  </div>
+</section>
+<div class="rt-tip" id="rtTip" hidden></div>
+</main>
+
+<footer data-footer data-root="../../"></footer>
+
+<script>window.PAGE_ROOT = "../../";</script>
+<script src="../../assets/nav.js"></script>
+<script src="../../assets/us-map.js"></script>
+<script src="../../assets/retirements.js"></script>
+<script>
+const { SENATE_2028, RETIREES, SEAT_CANDIDATES, HOUSE_RETIREES } = window.RT;
+const NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+const PARTY = { D: "Democrat", R: "Republican", I: "Independent" };
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const longD = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+const photoURL = stem => (window.INLINE_PHOTOS || {})[stem] || `${window.PAGE_ROOT}photos/${stem}.webp`;
+const initials = n => n.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).slice(0, 2).join("");
+// A face: black and white with a red ! when they're retiring; initials until a photo is added
+const face = (p, size, retiring) => `<span class="rt-face${retiring ? " out" : ""}" style="--s:${size}px"><span class="ini">${initials(p.name)}</span>${p.photo ? `<img src="${photoURL(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${retiring ? `<b class="bang" aria-label="Retiring">!</b>` : ""}</span>`;
+const retiree = ab => RETIREES.find(r => r.chamber === "senate" && r.state === ab);
+const link = ([label, url]) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+const partyTag = p => `<span class="rt-pty ${p}">${PARTY[p]}</span>`;
+
+document.getElementById("rtUpd").textContent = "Updated " + longD(RT.updated);
+
+/* ---------- Map ---------- */
+const CALLOUTS = ["VT", "NH", "MA", "RI", "CT", "NJ", "DE", "MD"];
+const map = document.getElementById("rtMap");
+function drawMap(sel){
+  const k = 1000 / Math.max(280, map.getBoundingClientRect().width || 760), fs = Math.max(13, Math.min(32, 11 * k));
+  const bw = fs * 2.1, bh = fs * 1.35;
+  let shapes = "", boxes = "", faces = "";
+  Object.entries(US_MAP.paths).forEach(([ab, d]) => {
+    if (ab.includes("-")) return;
+    if (ab === "DC") { shapes += `<path class="rt-dc" d="${d}"/>`; return; }
+    const up = !!SENATE_2028[ab], out = retiree(ab);
+    const cls = out ? "rt-st out" : up ? "rt-st up" : "rt-st off";
+    shapes += `<path class="${cls}${sel === ab ? " sel" : ""}" data-st="${ab}" d="${d}"><title>${NAMES[ab]}</title></path>`;
+    let [x, y] = US_MAP.centers[ab] || [0, 0];
+    const ci = CALLOUTS.indexOf(ab);
+    if (ci >= 0) {
+      const bx = 1000 - bw / 2 - 2, by = 96 + ci * (bh + 6);
+      boxes += `<path class="rt-lead" d="M${x},${y}L${bx - bw / 2 - 4},${by}"/><g class="rt-box ${out ? "out" : up ? "up" : "off"}${sel === ab ? " sel" : ""}" data-st="${ab}"><rect x="${bx - bw / 2}" y="${by - bh / 2}" width="${bw}" height="${bh}" rx="${fs * .22}"/><text x="${bx}" y="${by + fs * .04}" font-size="${fs * .8}">${ab}</text></g>`;
+      x = bx - bw / 2 - 4 - fs * 1.6; y = by;
+    }
+    if (out) {
+      const r = Math.min(38, Math.max(26, fs * 1.8));
+      const src = out.photo ? photoURL(out.photo) : null;
+      faces += `<g class="rt-pin" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${r + 3}" class="ring"/><clipPath id="cp-${ab}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>`
+        + (src ? `<image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#cp-${ab})" filter="url(#rtBW)" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${x}" y="${y}" class="ini" font-size="${r * .8}">${initials(out.name)}</text>`)
+        + `<circle cx="${x + r * .72}" cy="${y + r * .72}" r="${r * .42}" class="bang"/><text x="${x + r * .72}" y="${y + r * .74}" class="bang-t" font-size="${r * .6}">!</text></g>`;
+    }
+  });
+  map.innerHTML = `<defs><filter id="rtBW"><feColorMatrix type="saturate" values="0"/></filter></defs>${shapes}${boxes}${faces}`;
+}
+
+/* ---------- Tooltip (hover) and panel (click) ---------- */
+const tip = document.getElementById("rtTip");
+function tipHTML(ab){
+  const h = SENATE_2028[ab], out = retiree(ab);
+  if (!h) return `<b class="t-st">${NAMES[ab]}</b><p>No Senate seat is up here in 2028.</p>`;
+  if (out) return `<b class="t-st">${NAMES[ab]}</b><div class="t-who">${face(out, 46, true)}<div><b>${out.name}</b><span>${out.role} · ${PARTY[out.party]}</span><span class="rt-pill out">Retiring</span></div></div><p>${out.bio}</p><em>Click the state for candidates</em>`;
+  return `<b class="t-st">${NAMES[ab]}</b><div class="t-who"><div><b>${h[0]}</b><span>Senator · ${PARTY[h[1]]}</span><span class="rt-pill">Up in 2028</span></div></div><p>Hasn't announced a retirement.</p>`;
+}
+const placeTip = (x, y) => { const w = tip.offsetWidth, hgt = tip.offsetHeight; tip.style.left = Math.min(innerWidth - w - 10, x + 16) + "px"; tip.style.top = Math.min(innerHeight - hgt - 10, y + 16) + "px"; };
+const hideTip = () => { tip.hidden = true; };
+const hover = matchMedia("(hover: hover)").matches;
+map.addEventListener("pointermove", e => {
+  if (!hover || e.pointerType === "touch") return;
+  const t = e.target.closest("[data-st]"); if (!t) return hideTip();
+  if (tip.dataset.st !== t.dataset.st || tip.hidden) { tip.innerHTML = tipHTML(t.dataset.st); tip.dataset.st = t.dataset.st; tip.hidden = false; }
+  placeTip(e.clientX, e.clientY);
+});
+map.addEventListener("pointerleave", hideTip); addEventListener("blur", hideTip); document.documentElement.addEventListener("mouseleave", hideTip); addEventListener("scroll", hideTip, { passive: true });
+
+let SEL = (RETIREES.find(r => r.chamber === "senate") || {}).state || "NY";
+function panel(ab){
+  const p = document.getElementById("rtPanel"), h = SENATE_2028[ab], out = retiree(ab), c = SEAT_CANDIDATES[ab] || { announced: [], mentioned: [] };
+  if (!h) { p.innerHTML = `<div class="eyebrow">${NAMES[ab]}</div><h3>No seat up in 2028</h3><p class="rt-muted">Neither of ${NAMES[ab]}'s Senate seats is on the ballot in 2028.</p>`; return; }
+  const who = out
+    ? `<div class="rt-who">${face(out, 64, true)}<div><b>${out.name}</b><span>${out.role} · ${PARTY[out.party]}</span><span class="rt-pill out">Retiring</span></div></div><p class="rt-when">Announced ${longD(out.date)}</p>
+       <p>${out.bio}</p>${out.quote ? `<blockquote>“${out.quote}”</blockquote>` : ""}<p class="rt-src">${out.sources.map(link).join(" and ")}.</p>`
+    : `<div class="rt-who"><div><b>${h[0]}</b><span>Senator · ${PARTY[h[1]]}</span><span class="rt-pill">Up in 2028</span></div></div><p class="rt-muted">Hasn't announced a retirement.</p>`;
+  const person = m => `<li>${face(m, 40, false)}<div><b>${m.name}</b> ${partyTag(m.party)}<span>${m.role}</span><p>${m.note} ${m.src ? link(m.src) + "." : ""}</p></div></li>`;
+  const cands = out || c.announced.length || c.mentioned.length
+    ? `<h4>Candidates</h4>${c.announced.length ? `<ul class="rt-people">${c.announced.map(person).join("")}</ul>` : `<p class="rt-muted">No one has announced a run for this seat yet.</p>`}
+       ${c.mentioned.length ? `<h4>Mentioned</h4><ul class="rt-people">${c.mentioned.map(person).join("")}</ul>` : ""}`
+    : "";
+  p.innerHTML = `<div class="eyebrow">${NAMES[ab]} · Senate</div>${who}${cands}`;
+}
+function select(ab){ SEL = ab; drawMap(ab); panel(ab); }
+map.addEventListener("click", e => {
+  const t = e.target.closest("[data-st]"); if (!t) return;
+  hideTip(); select(t.dataset.st);
+  if (innerWidth <= 900) document.getElementById("rtPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+/* ---------- Chamber toggle ---------- */
+function setChamber(ch){
+  document.querySelectorAll(".rt-toggle button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ch === ch)));
+  document.getElementById("rtSenate").hidden = ch !== "senate";
+  document.getElementById("rtHouse").hidden = ch !== "house";
+  document.getElementById("rtListSec").hidden = ch !== "senate";
+  const n = RETIREES.filter(r => r.chamber === "senate").length;
+  document.getElementById("rtCount").innerHTML = ch === "senate"
+    ? `<b>${n}</b> of 34 senators up in 2028 ${n === 1 ? "is" : "are"} retiring`
+    : `<b>${HOUSE_RETIREES.length}</b> House members retiring`;
+  if (ch === "senate") select(SEL);
+}
+document.querySelectorAll(".rt-toggle button").forEach(b => b.addEventListener("click", () => setChamber(b.dataset.ch)));
+
+/* ---------- Lists ---------- */
+document.getElementById("rtCards").innerHTML = RETIREES.filter(r => r.chamber === "senate").map(r => `
+  <article class="rt-card panel"><button type="button" class="rt-cardhead" data-go="${r.state}">${face(r, 84, true)}<div><b>${r.name}</b><span>${r.role} · ${NAMES[r.state]} · ${PARTY[r.party]}</span><span class="rt-pill out">Announced ${longD(r.date)}</span></div></button>
+  <p>${r.bio}</p><p class="rt-src">${r.sources.map(link).join(" and ")}.</p></article>`).join("");
+document.getElementById("rtSeats").innerHTML = Object.entries(SENATE_2028).sort((a, b) => NAMES[a[0]].localeCompare(NAMES[b[0]])).map(([ab, [n, p]]) => {
+  const out = retiree(ab);
+  return `<button type="button" class="rt-seat${out ? " out" : ""}" data-go="${ab}"><span class="ab">${ab}</span><span class="nm">${n}</span>${partyTag(p)}<span class="stt">${out ? "Retiring" : "No retirement announced"}</span></button>`;
+}).join("");
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (!g) return; select(g.dataset.go); document.getElementById("rtSenate").scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+setChamber("senate");
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => drawMap(SEL), 150); });
+</script>
+</body>
+</html>

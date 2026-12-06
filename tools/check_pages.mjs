@@ -25,7 +25,7 @@ const BASE = `http://localhost:${server.address().port}`;
 
 const PAGES = ["/", "/unlock/", "/candidates/", "/candidates/#market", "/candidates/#c-kamala-harris", "/candidates/#m-jd-vance",
   "/candidates/kamala-harris/", "/candidates/kamala-harris/market/", "/tools/", "/tools/#path", "/tools/#dis", "/methodology/",
-  "/polls/", "/races/", "/matchups/", "/dates/", "/florida/", "/trackers/", "/trackers/all-or-filibuster/", "/trackers/schedules/", "/trackers/electoral-votes/", "/contact/", "/press/", "/privacy/"];
+  "/polls/", "/races/", "/matchups/", "/dates/", "/florida/", "/trackers/", "/trackers/all-or-filibuster/", "/trackers/schedules/", "/trackers/electoral-votes/", "/trackers/retirements/", "/contact/", "/press/", "/privacy/"];
 const THEMES = { light: { bg: [231, 236, 239], accent: [90, 24, 154] }, dark: { bg: [11, 10, 8], accent: [201, 162, 74] } };
 const want = process.argv[2] ? [process.argv[2]] : ["light", "dark"];
 

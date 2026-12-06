@@ -40,7 +40,7 @@ for src, dst in PAGES.items():
 # Each page sits in its own frame inside one file, and the tabs switch between them.
 import json
 ALL = [("index.html", "landing", ""), ("unlock/index.html", "unlock", "unlock/"), ("candidates/index.html", "candidates", "candidates/"), ("polls/index.html", "polls", "polls/"),
-       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/all-or-filibuster/index.html", "filibuster", "trackers/all-or-filibuster/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("trackers/electoral-votes/index.html", "electoral", "trackers/electoral-votes/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
+       ("races/index.html", "races", "races/"), ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/all-or-filibuster/index.html", "filibuster", "trackers/all-or-filibuster/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("trackers/electoral-votes/index.html", "electoral", "trackers/electoral-votes/"), ("trackers/retirements/index.html", "retirements", "trackers/retirements/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
        ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/")]
 ALL_LINKS = {href: "ktr:" + view for _, view, href in ALL}
 BRIDGE = """<script>
@@ -113,7 +113,7 @@ outer = """<!doctype html>
 /* Unlock The Count: every page in one file. */
 const PAGES = __PAGES__;
 const frames = {};
-const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", filibuster: "All or Filibuster", schedules: "Schedules", electoral: "Electoral Vote Tracker", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
+const TITLES = { landing: "Home", unlock: "Unlock The Data", candidates: "Candidate Watch", polls: "Polls", races: "Races", matchups: "Matchups", tools: "Tools", trackers: "Trackers", filibuster: "All or Filibuster", schedules: "Schedules", electoral: "Electoral Vote Tracker", retirements: "Retirement Tracker", methodology: "Methodology", contact: "Contact", privacy: "Privacy Policy", press: "In the News", dates: "Dates", florida: "Florida", collection: "Collection" };
 let toastT;
 function send(f, msg){ try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
 function show(view, hash){
