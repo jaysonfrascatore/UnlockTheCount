@@ -1,0 +1,4 @@
+# Browsers check for the newest copy of every page before showing a saved one,
+# so updates show up right away instead of hours later.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
