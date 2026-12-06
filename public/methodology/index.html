@@ -279,61 +279,21 @@
 
       <article id="forecast">
         <h2>Forecast</h2>
-        <p>The general election forecast is on Matchups, under Electoral Analysis. It also runs 11,111 simulations. It builds every state's forecast in five steps.</p>
-        <ol class="about-list">
-          <li><b>The national environment.</b> I start with the national result from each recent election, weighted by how recent it is.</li>
-          <li><b>Factors.</b> Things like approval and the economy move the environment.</li>
-          <li><b>Polling.</b> General election polls are blended in by grade.</li>
-          <li><b>Two years out.</b> The result is pulled part of the way back toward a tie.</li>
-          <li><b>State lean.</b> Each state's lean is added to the national number.</li>
-        </ol>
-        <h3>Elections</h3>
+        <p>The general election forecast is on Matchups, under Forecast. It runs 11,111 simulations a day, and the same system powers the Hypothetical Matchups pages and the Electoral Vote Tracker. It builds a national number, then adds each state's lean.</p>
+        <h3>Blend</h3>
+        <p>The national number is a weighted average of three inputs.</p>
         <div class="tbl-wrap"><table class="maze-tbl about-tbl">
-          <thead><tr><th>Year</th><th>Result</th><th class="n">Margin</th><th class="n">After the midterm rule</th><th class="n">Weight</th></tr></thead>
+          <thead><tr><th>Input</th><th class="n">Margin</th><th class="n">Weight</th></tr></thead>
           <tbody>
-            <tr><td>2018</td><td>House popular vote</td><td class="n">D+8.6</td><td class="n">D+5.2</td><td class="n">0.25</td></tr>
-            <tr><td>2020</td><td>Presidential popular vote</td><td class="n">D+4.5</td><td class="n">D+4.5</td><td class="n">0.25</td></tr>
-            <tr><td>2022</td><td>House popular vote</td><td class="n">R+2.7</td><td class="n">D+0.7</td><td class="n">0.50</td></tr>
-            <tr><td>2024</td><td>Presidential popular vote</td><td class="n">R+1.5</td><td class="n">R+1.5</td><td class="n">0.75</td></tr>
-            <tr><td>2026</td><td>House popular vote (projected)</td><td class="n">D+13.0</td><td class="n">D+9.6</td><td class="n">1.00</td></tr>
+            <tr><td>2024 presidential popular vote</td><td class="n">R+1.5</td><td class="n">0.50</td></tr>
+            <tr><td>2026 House popular vote</td><td class="n">D+14.1</td><td class="n">0.75</td></tr>
+            <tr><td>National Democrat vs. Republican polls</td><td class="n">Changes</td><td class="n">1.00 to 0.25</td></tr>
           </tbody>
         </table></div>
-        <p>The newest election counts 1. Each one before it counts a quarter less, down to a floor of 0.25. The 2026 number is still a projection, and it will be updated once results are certified.</p>
-        <p>Midterms need one more adjustment. The president's party almost always does worse in a midterm than it does two years later. From 1998 to 2022, the president's party came back by about 3.4 points on average. So every midterm result is moved 3.4 points back toward the president's party.</p>
-        <div class="tbl-wrap"><table class="maze-tbl about-tbl">
-          <thead><tr><th>Midterm</th><th>President's party</th><th class="n">Midterm House vote</th><th class="n">Popular vote two years later</th><th class="n">Comeback</th></tr></thead>
-          <tbody>
-            <tr><td>1998</td><td>Democrats</td><td class="n">R+1.1</td><td class="n">D+0.5</td><td class="n">1.6</td></tr>
-            <tr><td>2002</td><td>Republicans</td><td class="n">R+4.8</td><td class="n">R+2.4</td><td class="n">−2.4</td></tr>
-            <tr><td>2006</td><td>Republicans</td><td class="n">D+8.0</td><td class="n">D+7.3</td><td class="n">0.7</td></tr>
-            <tr><td>2010</td><td>Democrats</td><td class="n">R+6.8</td><td class="n">D+3.9</td><td class="n">10.7</td></tr>
-            <tr><td>2014</td><td>Democrats</td><td class="n">R+5.7</td><td class="n">D+2.1</td><td class="n">7.8</td></tr>
-            <tr><td>2018</td><td>Republicans</td><td class="n">D+8.6</td><td class="n">D+4.5</td><td class="n">4.1</td></tr>
-            <tr><td>2022</td><td>Democrats</td><td class="n">R+2.7</td><td class="n">R+1.5</td><td class="n">1.2</td></tr>
-          </tbody>
-        </table></div>
-        <h3>Confidence</h3>
-        <p>Every factor carries a confidence weight. It tells you how much I trust the number.</p>
-        <div class="about-pills"><span><b>1.00</b> certified results</span><span><b>0.75</b> measured, and the pattern has held before</span><span><b>0.50</b> measured today, but likely to change</span><span><b>0.25</b> an early signal, or waiting for data</span></div>
-        <div class="tbl-wrap"><table class="maze-tbl about-tbl">
-          <thead><tr><th>Factor</th><th class="n">Points</th><th class="n">Confidence</th><th class="n">Effect</th></tr></thead>
-          <tbody>
-            <tr><td>Trump isn't on the ballot</td><td class="n">D+1.0</td><td class="n">0.50</td><td class="n">D+0.5</td></tr>
-            <tr><td>Two new nominees</td><td class="n">D+0.5</td><td class="n">0.50</td><td class="n">D+0.25</td></tr>
-            <tr><td>Presidential approval</td><td class="n">D+3.0</td><td class="n">0.50</td><td class="n">D+1.5</td></tr>
-            <tr><td>The economy</td><td class="n">D+1.0</td><td class="n">0.50</td><td class="n">D+0.5</td></tr>
-            <tr><td>Policy and new laws</td><td class="n">0</td><td class="n">0.25</td><td class="n">Not scored yet</td></tr>
-            <tr><td>Candidate announcements</td><td class="n">0</td><td class="n">0.25</td><td class="n">Not scored yet</td></tr>
-            <tr><td>Endorsements</td><td class="n">0</td><td class="n">0.25</td><td class="n">Not scored yet</td></tr>
-          </tbody>
-        </table></div>
-        <p>Each factor's reasoning is written out on the forecast page. For example, approval is based on Reuters and Ipsos having Trump at 32% in November 2026.</p>
         <h3>Polling</h3>
-        <p>Two years out, general election polls predict very little. So they count for at most 25% of the national number, and less for lower graded pollsters.</p>
-        <h3>Tie</h3>
-        <p>Big leads two years out tend to shrink by Election Day. So the forecast keeps 60% of the national lead and pulls the rest back toward a tie.</p>
+        <p>Polls started at full weight on December 1, 2026, when tracking began. They count less as the election gets closer: 0.75 by the first primary (South Carolina, January 22, 2028), 0.5 by the conventions and 0.25 on Election Day, falling in a straight line between those dates. The convention dates aren't set yet, so August 1, 2028 stands in for now. A poll's weight is also scaled by its pollster's grade, and a poll counts for 30 days after it ends. On a matchup page, only that matchup's polls count.</p>
         <h3>States</h3>
-        <p>Each state's lean is how much more Democratic or Republican it voted than the country. I use 2020 and 2024, with 2024 counting three times as much. A state's forecast margin is its lean plus the national number. Maine and Nebraska split their electoral votes by district, so their districts are forecast separately.</p>
+        <p>Each state's lean is how much more Democratic or Republican it voted than the country in 2024. A state's forecast margin is its lean plus the national number. Maine and Nebraska split their electoral votes by district, so their districts are forecast separately.</p>
         <h3>Error</h3>
         <p>Each simulation lets the national number miss by a random amount, usually within about 5 points either way. Each state can also miss on its own by about 3 points. The national miss moves every state together. That's why states tend to swing as a group.</p>
         <h3>Ratings</h3>

@@ -30,6 +30,12 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .mode-tabs a{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:11px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);transition:all .3s}
 .mode-tabs a.on{background:var(--gold-grad);color:var(--on-accent);border-color:transparent;box-shadow:0 8px 22px -10px color-mix(in srgb,var(--gold) 70%,transparent)}
 .hidden{display:none!important}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
+.hm-card{display:block;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg-2);color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+.hm-card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}
+.hm-card img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}
+.hm-body{padding:16px 18px 18px}.hm-body h3{font-family:var(--serif);font-size:26px;margin:6px 0 4px;color:var(--ink)}
+.hm-body p{margin:0;color:var(--ink-2);font-size:14px}.hm-body .go{display:inline-block;margin-top:12px;font-size:13px;font-weight:700;color:var(--gold)}
 .panel{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);min-width:0}
 .panel h3{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.1}
 .panel .sub{font-size:13.5px;color:var(--ink-3);margin-top:4px}
@@ -178,7 +184,8 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
     <h1>Matchups</h1>
     <p>The Unlock The Count forecast for 2028: every state's chance, every combination of the states in play, and 11,111 simulated elections. Or build your own map.</p>
     <nav class="mode-tabs" style="margin-top:24px" id="modeTabs">
-      <a href="#forecast" data-mode="forecast" class="on">Current Forecast</a>
+      <a href="#forecast" data-mode="forecast" class="on">Forecast</a>
+      <a href="#hypothetical" data-mode="hypothetical">Hypothetical Matchups</a>
       <a href="#build" data-mode="build">Build Your Map</a>
       <a href="#primary" data-mode="primary">Primary Map</a>
       <a href="#senate" data-mode="senate">Senate 2028</a>
@@ -239,23 +246,31 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
     <div class="panel" style="margin-top:20px" data-reveal>
       <div class="eyebrow">Forecast over time</div>
       <h3>How the race has moved</h3>
-      <p class="sub">Each point is the forecast using the results through that year. Today adds the factors and the polls below.</p>
+      <p class="sub">Each point is that day's forecast, starting December 1, 2026.</p>
       <svg class="chart" id="trendChart" viewBox="0 0 900 280" role="img" aria-label="Chance to win over time"></svg>
     </div>
 
     <div class="panel" style="margin-top:20px" data-reveal id="method">
       <div class="eyebrow">How the forecast is built</div>
-      <h3>Weights, factors and why</h3>
+      <h3>Weights and why</h3>
       <p class="sub">Every weight follows a written rule, and every adjustment points to the evidence behind it. Margins are Democrat minus Republican.</p>
       <div class="rules" id="rules"></div>
-      <div class="eyebrow" style="margin-top:28px">1. Recent cycles</div>
+      <div class="eyebrow" style="margin-top:28px">1. Inputs</div>
       <div class="tbl-wrap"><table class="tbl" id="cycTbl"></table></div>
-      <div class="eyebrow" style="margin-top:24px">2. Factors</div>
+      <div class="eyebrow" style="margin-top:24px">2. Poll weight</div>
       <div class="tbl-wrap"><table class="tbl" id="facTbl"></table></div>
-      <div class="eyebrow" style="margin-top:24px">3. Polling, 4. two years out, 5. state lean</div>
+      <div class="eyebrow" style="margin-top:24px">3. States</div>
       <div class="tbl-wrap"><table class="tbl" id="stepTbl"></table></div>
-      <p class="note">Statewide 2026 results join the state leans once they're certified. Margins are rounded; district margins are approximate.</p>
+      <p class="note">Margins are rounded; district margins are approximate. The <a href="../trackers/electoral-votes/">Electoral Vote Tracker</a> shows this forecast day by day.</p>
     </div>
+  </div>
+</section>
+
+<!-- ============ HYPOTHETICAL MATCHUPS ============ -->
+<section class="block mode hidden" id="hypothetical">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">Hypothetical Matchups</div><h2>Head to head</h2><p>Possible 2028 general elections, each with its own forecast and polling. Click one to open it.</p></div></div>
+    <div class="hm-grid" id="hmGrid"></div>
   </div>
 </section>
 
@@ -268,7 +283,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
       <div class="palette" id="bPalette" style="margin-top:14px" role="radiogroup" aria-label="Rating to paint"></div>
       <div class="controls">
         <label>Start from</label>
-        <button class="btn" id="bForecast">Current Forecast</button>
+        <button class="btn" id="bForecast">Forecast</button>
         <button class="btn" id="b2024">2024 results</button>
         <button class="btn" id="bBlank">Blank map</button>
         <label for="matchupSel" style="margin-left:auto">Matchup</label>
@@ -5112,14 +5127,16 @@ function drawHist(sim){
 function drawTrend(trend){
   const el = $("#trendChart"), W = Math.max(330, Math.min(1000, el.clientWidth || 900)), H = W < 640 ? 240 : 280, L = 40, R = 76, T = 16, B = 34;
   el.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const n = trend.length, x = i => L + i * (W - L - R) / (n - 1), y = p => T + (1 - p) * (H - T - B);
+  const n = Math.max(trend.length - 1, 30), x = i => L + i * (W - L - R) / n, y = p => T + (1 - p) * (H - T - B);
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], sd = s => { const d = new Date(s + "T12:00:00Z"); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   let g = "";
   [0, .25, .5, .75, 1].forEach(p => g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" ${p === .5 ? 'stroke-dasharray="4 4" style="stroke:var(--line-2)"' : ""}/><text x="${L - 8}" y="${y(p) + 4}" text-anchor="end">${p * 100}%</text>`);
-  trend.forEach((t, i) => g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" ${t.today ? 'style="fill:var(--gold);font-weight:800"' : ""}>${W < 500 && !t.today ? "'" + t.label.slice(2) : t.label}</text>`);
+  const step = Math.max(1, Math.ceil(n / (W < 640 ? 3 : 6)));
+  for (let i = 0; i <= n; i += step) g += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${sd(fcAddDays(BLEND.start, i))}</text>`;
   [["pD", "var(--dem)", "D"], ["pR", "var(--rep)", "R"]].forEach(([k, c, lab]) => {
     const pts = trend.map((t, i) => [x(i), y(t[k])]);
     g += `<polyline fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
-    pts.slice(0, -1).forEach(([px, py], i) => g += `<circle cx="${px}" cy="${py}" r="3.5" fill="${c}"><title>${trend[i].label}: ${lab} ${pc1(trend[i][k])}</title></circle>`);
+    if (trend.length <= 45) pts.slice(0, -1).forEach(([px, py], i) => g += `<circle cx="${px}" cy="${py}" r="3" fill="${c}"><title>${sd(trend[i].date)}: ${lab} ${pc1(trend[i][k])}</title></circle>`);
     const [ex, ey] = pts.at(-1);
     g += `<circle class="halo" cx="${ex}" cy="${ey}" r="5" fill="none" stroke="${c}" stroke-width="2"/><circle class="blink" cx="${ex}" cy="${ey}" r="5.5" fill="${c}"/>`;
     g += `<text x="${ex + 12}" y="${ey + 4}" style="fill:${c};font-weight:800;font-size:13px">${lab} ${pc1(trend.at(-1)[k])}</text>`;
@@ -5128,28 +5145,22 @@ function drawTrend(trend){
 }
 
 function renderMethod(nat){
-  const wsum = nat.cycles.reduce((t, c) => t + c.weight, 0);
   const avgSwing = [[0.5,-2.4],[-2.4,7.3],[7.3,3.9],[3.9,2.1],[2.1,4.5],[4.5,-1.5]].reduce((t, [a, b]) => t + Math.abs(b - a), 0) / 6;
+  const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"], ld = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
   $("#rules").innerHTML = `
-    <div class="rule"><h4>The confidence scale</h4><div class="scale">${CONFIDENCE.map(([w, t]) => `<span class="wpill">${w.toFixed(2)}</span><span>${t}</span>`).join("")}</div>
-      <p style="margin-top:10px">Every factor's weight comes from this scale. A factor's effect is its points times its weight, so a shaky signal can only move the forecast a little.</p></div>
-    <div class="rule"><h4>The recency rule</h4><p>Each election counts 0.25 less than the one after it, and never less than 0.25: 2026 counts 1, 2024 counts 0.75, 2022 counts 0.5, and 2020 and 2018 count 0.25. Coalitions have shifted fast since 2016, so older results age quickly. State leans follow the same rule (2024 at 0.75, 2020 at 0.25).</p></div>
-    <div class="rule"><h4>The midterm rule</h4><p>Midterms punish the president's party, then it recovers. Since 1998 it has gained back <b>${MIDTERM_RECOVERY} points</b> on average from the midterm House vote to the next presidential popular vote, so each midterm is moved ${MIDTERM_RECOVERY} points toward the president's party before it's counted.</p>
-      <table class="mini-tbl"><thead><tr><th>Midterm</th><th>President's party</th><th>House vote</th><th>Next pres.</th><th>Recovered</th></tr></thead><tbody>${MIDTERM_HISTORY.map(h => `<tr><td>${h.mid}</td><td>${h.party}</td><td>${fmtM(h.midterm)}</td><td>${fmtM(h.next)}</td><td style="color:${h.recovery >= 0 ? "var(--up)" : "var(--down)"}">${h.recovery >= 0 ? "+" : ""}${h.recovery.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>
-    <div class="rule"><h4>Two years out, and how wrong it can be</h4><p><b>Pull to a tie (${FC.pullToTie}).</b> No popular vote since 2000 has been decided by more than 7.3 points, so a big lead this early is kept at ${FC.pullToTie * 100}%. This rises to 1 by Election Day.</p>
-      <p style="margin-top:8px"><b>National error (${FC.nationalError} points).</b> The popular vote margin has moved ${avgSwing.toFixed(1)} points on average from one presidential election to the next since 2000, and up to 9.7 (2004 to 2008).</p>
+    <div class="rule"><h4>The blend</h4><p>The national number is a weighted average of three things: the 2024 presidential popular vote (weight 0.5), the 2026 House popular vote (weight 0.75) and national Democrat vs. Republican polls (weight 1 when tracking started on December 1, 2026).</p></div>
+    <div class="rule"><h4>Polls count less over time</h4><p>Poll weight falls to 0.75 by the first primary, 0.5 by the conventions and 0.25 on Election Day, in a straight line between those dates. It's also scaled by the pollsters' average grade, and a poll counts for 30 days.</p></div>
+    <div class="rule"><h4>How wrong it can be</h4><p><b>National error (${FC.nationalError} points).</b> The popular vote margin has moved ${avgSwing.toFixed(1)} points on average from one presidential election to the next since 2000, and up to 9.7 (2004 to 2008).</p>
       <p style="margin-top:8px"><b>State error (${FC.stateError} points).</b> On top of the national swing, a state typically moves a few points on its own. Every simulation draws both, so states move together like they do on a real election night.</p></div>`;
-  $("#cycTbl").innerHTML = `<thead><tr><th>Year</th><th>Result</th><th class="num">Margin</th><th class="num">Midterm rule</th><th class="num">Counted as</th><th class="num">Weight</th><th class="num">Share</th><th>Note</th></tr></thead><tbody>${nat.cycles.map(c =>
-    `<tr><td><b>${c.year}</b></td><td>${c.kind}: ${c.label}</td><td class="num" style="color:${c.margin >= 0 ? "var(--dem)" : "var(--rep)"}">${fmtM(c.margin)}${c.projected ? "*" : ""}</td><td class="num">${c.inParty ? `${c.adjusted > c.margin ? "+" : "−"}${MIDTERM_RECOVERY} to ${c.inParty}` : "—"}</td><td class="num" style="color:${c.adjusted >= 0 ? "var(--dem)" : "var(--rep)"}">${fmtM(c.adjusted)}</td><td class="num"><span class="wpill">${c.weight}</span></td><td class="num">${(c.weight / wsum * 100).toFixed(0)}%</td><td class="why">${c.note}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="4">Weighted national starting point</td><td class="num">${fmtM(nat.base)}</td><td class="num">${wsum}</td><td></td><td class="why">* Projected, not final.</td></tr></tfoot>`;
-  $("#facTbl").innerHTML = `<thead><tr><th>Factor</th><th class="num">Points</th><th class="num">Weight</th><th class="num">Effect</th><th>Why</th></tr></thead><tbody>${nat.factors.map(f =>
-    `<tr><td><b>${f.name}</b></td><td class="num">${f.pts ? fmtM(f.pts) : "0"}</td><td class="num"><span class="wpill">${f.weight}</span></td><td class="num" style="color:${f.effect > 0 ? "var(--dem)" : f.effect < 0 ? "var(--rep)" : "var(--ink-3)"}">${f.effect ? (f.effect > 0 ? "+" : "") + f.effect.toFixed(2) : "0"}</td><td class="why">${f.why}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td>After factors</td><td></td><td></td><td class="num">${fmtM(nat.afterFactors)}</td><td class="why">Starting point ${fmtM(nat.base)} plus every effect.</td></tr></tfoot>`;
-  const p = nat.poll;
+  const pl = nat.polls;
+  $("#cycTbl").innerHTML = `<thead><tr><th>Input</th><th class="num">Margin</th><th class="num">Weight</th><th>Source</th></tr></thead><tbody>
+    ${nat.results.map(r => `<tr><td><b>${r.label}</b></td><td class="num" style="color:${r.margin >= 0 ? "var(--dem)" : "var(--rep)"}">${fmtM(r.margin)}</td><td class="num"><span class="wpill">${r.weight.toFixed(2)}</span></td><td class="why"><a href="${r.src}" target="_blank" rel="noopener">${r.srcLabel}</a></td></tr>`).join("")}
+    <tr><td><b>National Democrat vs. Republican polls</b></td><td class="num">${pl ? fmtM(pl.margin) : "—"}</td><td class="num"><span class="wpill">${nat.pollWeight.toFixed(2)}</span></td><td class="why">${pl ? `${pl.rows.map(r => `${r.label} ${fmtM(r.margin)}`).join(", ")}. Full weight today is ${nat.step.toFixed(2)}, times a grade weight of ${pl.grade.toFixed(2)}.` : `None released in the last 30 days. Full weight today would be ${nat.step.toFixed(2)}.`}</td></tr></tbody>
+    <tfoot><tr><td>National number today</td><td class="num">${fmtM(nat.env)}</td><td></td><td class="why">The weighted average of the rows above</td></tr></tfoot>`;
+  $("#facTbl").innerHTML = `<thead><tr><th>Date</th><th>Milestone</th><th class="num">Poll weight</th></tr></thead><tbody>${BLEND.POLL_STEPS.map(([d, w, l]) => `<tr><td>${ld(d)}</td><td>${l}</td><td class="num"><span class="wpill">${w.toFixed(2)}</span></td></tr>`).join("")}</tbody>`;
   $("#stepTbl").innerHTML = `<thead><tr><th>Step</th><th class="num">Setting</th><th class="num">Result</th><th>Why</th></tr></thead><tbody>
-    <tr><td><b>Polling</b></td><td class="num">${p ? `<span class="wpill">${p.weight.toFixed(3)}</span>` : "—"}</td><td class="num">${fmtM(nat.afterPolls)}</td><td class="why">${p ? `${p.n} general election matchup${p.n === 1 ? "" : "s"} average ${fmtM(p.margin)}. Polling gets 0.25 on the confidence scale this far out (early polls miss by a lot), times the pollsters' grade weight (${p.gradeW.toFixed(2)}), so it moves the number by ${p.effect.toFixed(2)}.` : "No general election polls yet."}</td></tr>
-    <tr><td><b>Two years out</b></td><td class="num"><span class="wpill">${FC.pullToTie}</span></td><td class="num">${fmtM(nat.env)}</td><td class="why">No popular vote since 2000 has been decided by more than 7.3 points, so the model keeps ${FC.pullToTie * 100}% of the gap from a tie this far out. This setting rises toward 1 as Election Day gets closer.</td></tr>
-    <tr><td><b>State lean</b></td><td class="num"><span class="wpill">0.25 / 0.75</span></td><td class="num">Per state</td><td class="why">Each state's margin minus the national margin in 2020 and 2024, weighted by the recency rule. Its forecast is its lean plus the national environment.</td></tr></tbody>`;
+    <tr><td><b>State lean</b></td><td class="num">2024</td><td class="num">Per state</td><td class="why">Each state's 2024 margin minus the national 2024 margin (R+1.5). A state's forecast is its lean plus the national number.</td></tr>
+    <tr><td><b>Simulations</b></td><td class="num">${FC.sims.toLocaleString()}</td><td class="num">Every day</td><td class="why">Each simulated election draws a national miss and a miss for each state, then counts electoral votes. Win chances are the share of simulations each side wins.</td></tr></tbody>`;
 }
 
 /* =========================================================
@@ -5221,7 +5232,7 @@ function renderSenate(){
 /* =========================================================
    MODE TABS
    ========================================================= */
-const MODES = ["forecast", "build", "primary", "senate"];
+const MODES = ["forecast", "hypothetical", "build", "primary", "senate"];
 function setMode(mode){
   if (mode === "general") mode = "forecast";
   if (!MODES.includes(mode)) mode = "forecast";
@@ -5244,6 +5255,12 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
 
   F = runForecast(POLLS);
   renderForecast();
+  $("#hmGrid").innerHTML = MATCHUP_PAGES.map(m => {
+    const k = matchupKey(POLLS, m), a = k && averageAsOf(POLLS, k, latestFor(POLLS, k));
+    const D = a && a.list.find(c => c.party === "D"), R = a && a.list.find(c => c.party === "R");
+    const line = D && R ? `Poll average: ${D.pct - R.pct === 0 ? "Tied" : (D.pct > R.pct ? last(D.name) : last(R.name)) + " +" + Math.abs(D.pct - R.pct).toFixed(1)}` : "No polls yet";
+    return `<a class="hm-card" href="${m.slug}/"><img src="../thumbs/matchup-${m.slug}.jpg" alt="${m.title}" loading="lazy"><div class="hm-body"><div class="eyebrow">Hypothetical Matchup · 2028</div><h3>${m.title}</h3><p>${line.replace("Poll average", "Latest poll average")}</p><span class="go">Open the matchup →</span></div></a>`;
+  }).join("");
 
   fromForecast();
   buildPalette();

@@ -192,70 +192,9 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 <script src="../../assets/polls-core.js"></script>
 <script src="../../assets/forecast.js"></script>
 <script>
-/* Electoral Vote Tracker.
-   National number for a day = weighted average of:
-     2024 presidential popular vote ........ weight 0.5
-     2026 House popular vote ............... weight 0.75
-     National Democrat vs. Republican polls  weight 1, falling to 0.25 by Election Day (POLL_STEPS),
-                                             times the average grade weight of the polls used
-   Each state = its 2024 lean + the national number. 11,111 simulations a day. */
-const EV = {
-  start: "2026-12-01",
-  results: [
-    { label: "2024 presidential popular vote", margin: -1.5, weight: 0.5, show: "R+1.5", src: "https://en.wikipedia.org/wiki/2024_United_States_presidential_election", srcLabel: "Trump won it by 1.5 points" },
-    { label: "2026 House popular vote", margin: 14.1, weight: 0.75, show: "D+14.1", src: "https://en.wikipedia.org/wiki/2026_United_States_elections", srcLabel: "Democrats won it by 14.1 points in the count so far" }
-  ],
-  // Poll weight on each date; straight lines in between
-  POLL_STEPS: [
-    ["2026-12-01", 1.00, "Tracking starts"],
-    ["2028-01-22", 0.75, "First primary (South Carolina Democrats)"],
-    ["2028-08-01", 0.50, "Conventions (dates not set; Houston is expected in August)"],
-    ["2028-11-07", 0.25, "Election Day"]
-  ],
-  sims: 11111
-};
-const NAT24 = -1.5;
-const iso = d => d.toISOString().slice(0, 10);
-const addDays = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
-const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
-function pollStep(date){
-  const S = EV.POLL_STEPS;
-  if (date <= S[0][0]) return S[0][1];
-  for (let i = 1; i < S.length; i++) if (date <= S[i][0]) {
-    const f = daysBetween(S[i - 1][0], date) / daysBetween(S[i - 1][0], S[i][0]);
-    return S[i - 1][1] + (S[i][1] - S[i - 1][1]) * f;
-  }
-  return S.at(-1)[1];
-}
-function pollsAsOf(POLLS, date){
-  const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
-  const rows = []; let w = 0, n = 0;
-  keys.forEach(k => {
-    const a = averageAsOf(POLLS, k, date); if (!a.n) return;
-    const D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R"); if (!D || !R) return;
-    rows.push({ label: `${D.name} vs. ${R.name}`, margin: D.pct - R.pct, used: a.used }); w += a.weight; n += a.n;
-  });
-  if (!rows.length) return null;
-  return { rows, margin: rows.reduce((t, r) => t + r.margin, 0) / rows.length, grade: Math.min(1, w / n) };
-}
-function national(POLLS, date){
-  const polls = pollsAsOf(POLLS, date), step = pollStep(date), pw = polls ? step * polls.grade : 0;
-  let s = 0, w = 0; EV.results.forEach(r => { s += r.margin * r.weight; w += r.weight; });
-  if (polls) { s += polls.margin * pw; w += pw; }
-  return { env: s / w, polls, step, pw };
-}
-const LEANS = Object.entries(STATES).map(([st, [ev, , m24]]) => ({ st, ev, lean: m24 - NAT24 }));
-function runDay(env, n, seed){
-  const r = rng(seed), hist = new Uint32Array(539); let dWins = 0, ties = 0;
-  for (let i = 0; i < n; i++) {
-    const nat = gauss(r) * FC.nationalError; let d = 0;
-    for (const s of LEANS) if (s.lean + env + nat + gauss(r) * FC.stateError > 0) d += s.ev;
-    hist[d]++; if (d >= 270) dWins++; else if (d === 269) ties++;
-  }
-  const q = p => { let a = 0; for (let e = 0; e <= 538; e++) { a += hist[e]; if (a >= n * p) return e; } return 538; };
-  let mean = 0; for (let e = 0; e <= 538; e++) mean += e * hist[e]; mean /= n;
-  return { d: Math.round(mean), lo: q(0.1), hi: q(0.9), pD: dWins / n, pTie: ties / n, pR: (n - dWins - ties) / n };
-}
+/* Electoral Vote Tracker: the day-by-day history of the forecast (assets/forecast.js), the same system as the Matchups Forecast tab. */
+const EV = { results: BLEND.results, POLL_STEPS: BLEND.POLL_STEPS };
+const daysBetween = fcDays, addDays = fcAddDays;
 const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const longD = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
 const shortD = s => { const d = new Date(s + "T12:00:00Z"); return `${MONL[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}`; };
@@ -273,7 +212,7 @@ function draw(series){
   series.forEach(p => { p.r = 538 - p.d; p.rlo = 538 - p.hi; p.rhi = 538 - p.lo; });
   const grid = [100, 150, 200, 250, 300, 350, 400].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 8}" y="${Y(v) + 4}" class="t" text-anchor="end">${v}</text>`).join("");
   const step = Math.max(1, Math.ceil(n / (W < 600 ? 3 : 6)));
-  const ticks = []; for (let i = 0; i <= n; i += step) ticks.push(`<text x="${X(i)}" y="${H - 10}" class="t" text-anchor="middle">${shortD(addDays(EV.start, i))}</text>`);
+  const ticks = []; for (let i = 0; i <= n; i += step) ticks.push(`<text x="${X(i)}" y="${H - 10}" class="t" text-anchor="middle">${shortD(addDays(BLEND.start, i))}</text>`);
   plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Electoral votes by day since December 1, 2026">${grid}
     <line x1="${L}" x2="${W - R}" y1="${Y(270)}" y2="${Y(270)}" class="win"/>
     <path d="${band("lo", "hi")}" class="bd"/><path d="${band("rlo", "rhi")}" class="br"/>
@@ -295,15 +234,8 @@ function draw(series){
 Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(([rows, graded]) => {
   GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
   const POLLS = buildPolls(rows);
-  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const last = today < EV.start ? EV.start : today, days = daysBetween(EV.start, last);
-  const series = [];
-  for (let i = 0; i <= days; i++) {
-    const date = addDays(EV.start, i), nat = national(POLLS, date);
-    // Every day gets the full 11,111 simulations while the tracker is young; older days use 3,000 once it passes 120 days
-    const n = i === days || days <= 120 ? EV.sims : 3000;
-    series.push({ date, env: nat.env, nat, ...runDay(nat.env, n, FC.seed + i) });
-  }
+  const F = runForecast(POLLS);
+  const series = F.trend.map(p => ({ date: p.date, env: p.env, nat: p.nat, d: Math.round(p.mean), lo: p.band[0], hi: p.band[1], pD: p.pD, pR: p.pR, pTie: p.pTie }));
   const t = series.at(-1), tr = 538 - t.d;
   document.getElementById("evUpd").textContent = "Updated " + longD(t.date);
   document.getElementById("evNow").innerHTML = `
@@ -312,8 +244,8 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   draw(series);
   let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => draw(series), 150); });
   document.getElementById("evNote").textContent = `The lines are the average electoral votes across each day's simulations; the shading holds the middle 80% of them. A 269–269 tie came up in ${pctS(t.pTie)} of today's simulations.`;
-  const N = t.nat, rowsHTML = EV.results.map(r => `<tr><td><b>${r.label}</b></td><td class="num">${r.show}</td><td class="num"><span class="wpill">${r.weight.toFixed(2)}</span></td><td><a href="${r.src}" target="_blank" rel="noopener">${r.srcLabel}</a></td></tr>`).join("")
-    + `<tr><td><b>National Democrat vs. Republican polls</b></td><td class="num">${N.polls ? fmtMargin(N.polls.margin) : "None in the last 30 days"}</td><td class="num"><span class="wpill">${N.pw.toFixed(2)}</span></td><td>${N.polls ? `${N.polls.rows.map(r => `${r.label} ${fmtMargin(r.margin)}`).join(", ")}. Full weight today is ${N.step.toFixed(2)}, times a grade weight of ${N.polls.grade.toFixed(2)}.` : `Full weight today is ${N.step.toFixed(2)}. Matchup polls count once one has been released in the last 30 days.`}</td></tr>`
+  const N = t.nat, rowsHTML = EV.results.map(r => `<tr><td><b>${r.label}</b></td><td class="num">${fmtMargin(r.margin)}</td><td class="num"><span class="wpill">${r.weight.toFixed(2)}</span></td><td><a href="${r.src}" target="_blank" rel="noopener">${r.srcLabel}</a></td></tr>`).join("")
+    + `<tr><td><b>National Democrat vs. Republican polls</b></td><td class="num">${N.polls ? fmtMargin(N.polls.margin) : "None in the last 30 days"}</td><td class="num"><span class="wpill">${N.pollWeight.toFixed(2)}</span></td><td>${N.polls ? `${N.polls.rows.map(r => `${r.label} ${fmtMargin(r.margin)}`).join(", ")}. Full weight today is ${N.step.toFixed(2)}, times a grade weight of ${N.polls.grade.toFixed(2)}.` : `Full weight today is ${N.step.toFixed(2)}. Matchup polls count once one has been released in the last 30 days.`}</td></tr>`
     + `<tr class="sum"><td><b>National number today</b></td><td class="num"><b>${fmtMargin(N.env)}</b></td><td></td><td>The weighted average of the rows above</td></tr>`;
   document.getElementById("evInputs").innerHTML = `<thead><tr><th>Input</th><th class="num">Margin</th><th class="num">Weight</th><th>Source</th></tr></thead><tbody>${rowsHTML}</tbody>`;
   document.getElementById("evSched").innerHTML = `<thead><tr><th>Date</th><th>Milestone</th><th class="num">Poll weight</th></tr></thead><tbody>${EV.POLL_STEPS.map(([d, w, l]) => `<tr><td>${longD(d)}</td><td>${l}</td><td class="num"><span class="wpill">${w.toFixed(2)}</span></td></tr>`).join("")}</tbody>`;

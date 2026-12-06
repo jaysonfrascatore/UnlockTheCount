@@ -1,22 +1,17 @@
 /* =========================================================
    UNLOCK THE COUNT: THE 2028 FORECAST
-   Electoral Vote Probability (EVPC) + 11,111 simulations.
+   One system, used by the Forecast tab, the matchup pages and the Electoral Vote Tracker.
 
-   How a state's forecast is built:
-     1. NATIONAL ENVIRONMENT. The national margin from each recent
-        cycle (2018 to 2026), weighted by how recent it is.
-     2. FACTORS. Each factor moves the environment by some points,
-        times a weight from 0.25 (a hunch) to 1 (hard data).
-     3. POLLING. General election polls are blended in, by grade.
-     4. TWO YEARS OUT. The result is pulled part of the way back
-        toward a tie, since environments drift back to close races.
-     5. STATE LEAN. Each state's lean (its margin minus the
-        national margin) from 2020 and 2024, weighted the same way.
-   State margin = state lean + national environment.
-   Win chance comes from that margin and the uncertainty below.
-
-   Every number here is a setting: change it and the map,
-   odds and simulations all follow. Margins are D minus R.
+   National number for a day = weighted average of:
+     2024 presidential popular vote ............ weight 0.5
+     2026 House popular vote ................... weight 0.75
+     National Democrat vs. Republican polls .... weight 1 on Dec. 1, 2026, falling to 0.75 at the
+                                                 first primary, 0.5 at the conventions and 0.25 on
+                                                 Election Day (POLL_STEPS), times the pollsters'
+                                                 average grade weight
+   State margin = the state's 2024 lean (its 2024 margin minus the national 2024 margin) + national number.
+   Win chances come from 11,111 simulated elections; the whole country can miss together
+   (nationalError) and each state can miss on its own (stateError). Margins are D minus R.
    ========================================================= */
 
 const FC = {
@@ -24,63 +19,26 @@ const FC = {
   seed: 2028,
   nationalError: 5.0,   // points: how far the national environment can miss, two years out
   stateError: 3.0,      // points: how far one state can miss on its own
-  pullToTie: 0.6,       // keep 60% of the environment's gap from a tie
   // Ratings by the Democratic nominee's chance to win the state
   ratingCuts: [ [0.95, "safeD"], [0.80, "likelyD"], [0.60, "leanD"], [0.40, "toss"], [0.20, "leanR"], [0.05, "likelyR"], [0, "safeR"] ]
 };
 
-/* Step 1: recent cycles.
-   RECENCY RULE: weight = 1 − 0.25 × (cycles before the newest), never below 0.25.
-   2026 = 1, 2024 = 0.75, 2022 = 0.5, 2020 and older = 0.25.
-   MIDTERM RULE: a midterm House vote is moved toward the president's party by
-   MIDTERM_RECOVERY points, the average amount the president's party has
-   recovered from each midterm to the next presidential election (table below). */
-const MIDTERM_HISTORY = [   // D minus R: House vote at the midterm → presidential popular vote two years later
-  { mid: 1998, party: "D", midterm: -1.1, next:  0.5 },
-  { mid: 2002, party: "R", midterm: -4.8, next: -2.4 },
-  { mid: 2006, party: "R", midterm:  8.0, next:  7.3 },
-  { mid: 2010, party: "D", midterm: -6.8, next:  3.9 },
-  { mid: 2014, party: "D", midterm: -5.7, next:  2.1 },
-  { mid: 2018, party: "R", midterm:  8.6, next:  4.5 },
-  { mid: 2022, party: "D", midterm: -2.7, next: -1.5 }
-].map(h => ({ ...h, recovery: (h.party === "D" ? 1 : -1) * (h.next - h.midterm) }));
-// How far the president's party came back, on average (about 3.4 points)
-const MIDTERM_RECOVERY = Math.round(MIDTERM_HISTORY.reduce((t, h) => t + h.recovery, 0) / MIDTERM_HISTORY.length * 10) / 10;
-const recencyWeight = (year, newest = 2026) => Math.max(0.25, 1 - 0.25 * ((newest - year) / 2));
-const CYCLES = [
-  { year: 2018, kind: "Midterm",  label: "House popular vote",      margin:  8.6, inParty: "R", note: "Democrats won the House vote by 8.6 in Trump's first midterm." },
-  { year: 2020, kind: "President", label: "Presidential popular vote", margin:  4.5, note: "Biden won the popular vote by 4.5." },
-  { year: 2022, kind: "Midterm",  label: "House popular vote",      margin: -2.7, inParty: "D", note: "Republicans won the House vote by 2.7 in Biden's midterm." },
-  { year: 2024, kind: "President", label: "Presidential popular vote", margin: -1.5, note: "Trump won the popular vote by 1.5." },
-  { year: 2026, kind: "Midterm",  label: "House popular vote",      margin: 13.0, inParty: "R", note: "Projected near D+13 on Nov. 4, with votes still being counted. Update this once results are certified.", projected: true }
-].map(c => ({ ...c, weight: recencyWeight(c.year),
-  adjusted: c.inParty ? c.margin + (c.inParty === "D" ? MIDTERM_RECOVERY : -MIDTERM_RECOVERY) : c.margin }));
+const BLEND = {
+  start: "2026-12-01",
+  results: [
+    { year: 2024, label: "2024 presidential popular vote", margin: -1.5, weight: 0.5, src: "https://en.wikipedia.org/wiki/2024_United_States_presidential_election", srcLabel: "Trump won it by 1.5 points" },
+    { year: 2026, label: "2026 House popular vote", margin: 14.1, weight: 0.75, src: "https://en.wikipedia.org/wiki/2026_United_States_elections", srcLabel: "Democrats won it by 14.1 points in the count so far" }
+  ],
+  // Poll weight on each date; straight lines in between
+  POLL_STEPS: [
+    ["2026-12-01", 1.00, "Tracking starts"],
+    ["2028-01-22", 0.75, "First primary (South Carolina Democrats)"],
+    ["2028-08-01", 0.50, "Conventions (dates not set; Houston is expected in August)"],
+    ["2028-11-07", 0.25, "Election Day"]
+  ]
+};
 
-/* Step 2: factors. pts = points toward Democrats (negative = toward Republicans).
-   CONFIDENCE SCALE for every weight in the model:
-     1.00  certified results, measured directly
-     0.75  measured, and the pattern has held in most past elections
-     0.50  measured today, but likely to change before Election Day
-     0.25  early or thin signal, or a slot waiting for data */
-const CONFIDENCE = [
-  [1.00, "Certified results, measured directly."],
-  [0.75, "Measured, and the pattern has held in most past elections."],
-  [0.50, "Measured today, but likely to change before Election Day."],
-  [0.25, "An early or thin signal, or a slot waiting for data."]
-];
-const FACTORS = [
-  { name: "Trump isn't on the ballot",     pts:  1.0, weight: 0.5,  why: "Trump brought out irregular voters for Republicans in 2016, 2020 and 2024. No one has shown they can repeat that, though his absence also lowers Democratic turnout driven by opposition to him. Small, and half weight because it's untested." },
-  { name: "Two new nominees",              pts:  0.5, weight: 0.5,  why: "Neither party has an incumbent running. Incumbent presidents usually carry an edge of a couple of points; an open race removes it from the party in power. Half weight until the nominees are known." },
-  { name: "Presidential approval",         pts:  3.0, weight: 0.5,  why: "Reuters/Ipsos had Trump at 32% approval on Nov. 6–9, 2026. When the president was under 40% at election time (1952, 1980, 1992, 2008, 2024), his party lost the popular vote by 7 points on average. The 2026 result already captures part of that, so we count less than half (3 points), at half weight because approval can recover in two years." },
-  { name: "The economy",                   pts:  1.0, weight: 0.5,  why: "Mixed. October added 165,000 jobs and unemployment dipped to 4.1%, which is normal, but only 21% approve of how cost of living is being handled. Price anger cost the party in power in 2022 and 2024. A small edge to the out-party, at half weight because the 2028 economy is unknown." },
-  { name: "Policy and new laws",           pts:  0.0, weight: 0.25, why: "Not scored yet. Laws passed by the new Congress in 2027 and their reception get scored here." },
-  { name: "Candidate announcements",       pts:  0.0, weight: 0.25, why: "No major candidate has declared. Each launch and how it lands gets scored here." },
-  { name: "Endorsements",                  pts:  0.0, weight: 0.25, why: "Not scored until candidates declare and endorsements start." }
-];
-const POLL_WEIGHT = 0.25;   // Step 3: polling's weight before grade (two years out, polls predict little)
-
-/* Electoral votes (2020 apportionment, in force through 2028) and
-   margins (D minus R, rounded). ME and NE: 2 statewide + districts. */
+// Electoral votes (2020 apportionment, in force through 2028) and margins D minus R: [EV, 2020, 2024]. ME and NE: statewide + districts.
 const STATES = {
   AL:[9,-25.5,-30.5], AK:[3,-10.1,-13.1], AZ:[11,0.3,-5.5], AR:[6,-27.6,-30.6], CA:[54,29.2,20.2], CO:[10,13.5,11.0],
   CT:[7,20.1,14.5], DE:[3,19.0,14.7], DC:[3,86.8,83.8], FL:[30,-3.4,-13.1], GA:[16,0.2,-2.2], HI:[4,29.5,23.1],
@@ -94,10 +52,8 @@ const STATES = {
   "ME-1":[1,23.1,23.4], "ME-2":[1,-7.4,-9.1], "NE-1":[1,-15.1,-12.6], "NE-2":[1,6.5,4.6], "NE-3":[1,-53.2,-51.6]
 };
 const NATIONAL = { 2020: 4.5, 2024: -1.5 };
-const LEAN_WEIGHTS = { 2020: 0.25, 2024: 0.75 };
 const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine (statewide)",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska (statewide)",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming","ME-1":"Maine 1st District","ME-2":"Maine 2nd District","NE-1":"Nebraska 1st District","NE-2":"Nebraska 2nd District","NE-3":"Nebraska 3rd District"};
 
-/* ---------- math helpers ---------- */
 function normCdf(x){ // Abramowitz-Stegun
   const t = 1 / (1 + 0.2316419 * Math.abs(x));
   const d = 0.3989423 * Math.exp(-x * x / 2);
@@ -109,35 +65,45 @@ function gauss(r){ let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); ret
 const ratingFor = p => FC.ratingCuts.find(([cut]) => p >= cut)[1];
 const fmtM = m => m === 0 ? "Even" : (m > 0 ? "D+" : "R+") + Math.abs(m).toFixed(1);
 
-/* ---------- Step 1–4: the national environment ---------- */
-function nationalEnvironment(opts = {}){
-  const throughYear = opts.throughYear || 9999;
-  const cycles = CYCLES.filter(c => c.year <= throughYear);
-  const wsum = cycles.reduce((t, c) => t + c.weight, 0);
-  const base = cycles.reduce((t, c) => t + c.adjusted * c.weight, 0) / wsum;
-  const factors = opts.factors === false ? [] : FACTORS.map(f => ({ ...f, effect: f.pts * f.weight }));
-  const afterFactors = base + factors.reduce((t, f) => t + f.effect, 0);
-  let poll = null, afterPolls = afterFactors;
-  if (opts.polls && opts.polls.length) {
-    // average margin across matchups, weighted by each matchup's grade weight
-    const w = opts.polls.reduce((t, p) => t + p.weight, 0);
-    const margin = opts.polls.reduce((t, p) => t + p.margin * p.weight, 0) / w;
-    const gradeW = Math.min(1, w / opts.polls.length);
-    const weight = POLL_WEIGHT * gradeW;
-    afterPolls = afterFactors * (1 - weight) + margin * weight;
-    poll = { margin, weight, gradeW, n: opts.polls.length, effect: afterPolls - afterFactors };
-  }
-  const env = afterPolls * FC.pullToTie;
-  return { cycles, base, factors, afterFactors, poll, afterPolls, env };
+/* ---------- Dates ---------- */
+const fcISO = d => d.toISOString().slice(0, 10);
+const fcAddDays = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return fcISO(d); };
+const fcDays = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
+const fcToday = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; };
+function pollStep(date){
+  const S = BLEND.POLL_STEPS;
+  if (date <= S[0][0]) return S[0][1];
+  for (let i = 1; i < S.length; i++) if (date <= S[i][0]) return S[i - 1][1] + (S[i][1] - S[i - 1][1]) * fcDays(S[i - 1][0], date) / fcDays(S[i - 1][0], S[i][0]);
+  return S.at(-1)[1];
 }
 
-/* ---------- Step 5: states ---------- */
+/* ---------- National polls on a date (only = one matchup's key, for a matchup page) ---------- */
+function pollsAsOf(POLLS, date, only){
+  if (!POLLS) return null;
+  const keys = only ? [only] : [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
+  const rows = []; let w = 0, n = 0;
+  keys.forEach(k => {
+    const a = averageAsOf(POLLS, k, date); if (!a.n) return;
+    const D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R"); if (!D || !R) return;
+    rows.push({ key: k, label: `${D.name} vs. ${R.name}`, D, R, margin: D.pct - R.pct }); w += a.weight; n += a.n;
+  });
+  if (!rows.length) return null;
+  return { rows, margin: rows.reduce((t, r) => t + r.margin, 0) / rows.length, grade: Math.min(1, w / n) };
+}
+
+/* ---------- The national number ---------- */
+function nationalEnvironment(POLLS, date = fcToday(), only){
+  let s = 0, w = 0; BLEND.results.forEach(r => { s += r.margin * r.weight; w += r.weight; });
+  const base = s / w, polls = pollsAsOf(POLLS, date, only), step = pollStep(date), pw = polls ? step * polls.grade : 0;
+  if (polls) { s += polls.margin * pw; w += pw; }
+  return { date, base, results: BLEND.results, polls, step, pollWeight: pw, env: s / w };
+}
+
+/* ---------- States ---------- */
 function stateForecasts(env){
   const sd = Math.sqrt(FC.nationalError ** 2 + FC.stateError ** 2);
   return Object.entries(STATES).map(([st, [ev, m20, m24]]) => {
-    const lean = ((m20 - NATIONAL[2020]) * LEAN_WEIGHTS[2020] + (m24 - NATIONAL[2024]) * LEAN_WEIGHTS[2024]) / (LEAN_WEIGHTS[2020] + LEAN_WEIGHTS[2024]);
-    const margin = lean + env;
-    const pD = normCdf(margin / sd);
+    const lean = m24 - NATIONAL[2024], margin = lean + env, pD = normCdf(margin / sd);
     return { st, name: STATE_NAMES[st], ev, m20, m24, lean, margin, pD, rating: ratingFor(pD) };
   });
 }
@@ -197,27 +163,41 @@ function evpc(states){
 }
 
 /* ---------- Run everything ---------- */
-function pollInputs(POLLS){
-  if (!POLLS) return [];
-  const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
-  return keys.map(k => {
-    const end = latestFor(POLLS, k); const avg = averageAsOf(POLLS, k, end);
-    const D = avg.list.find(c => c.party === "D"), R = avg.list.find(c => c.party === "R");
-    return D && R ? { key: k, margin: D.pct - R.pct, weight: avg.weight / Math.max(1, avg.n), label: `${D.name} vs. ${R.name}` } : null;
-  }).filter(Boolean);
-}
-function runForecast(POLLS){
-  const polls = pollInputs(POLLS);
-  const nat = nationalEnvironment({ polls });
+/* ---------- Run everything ----------
+   opts.only = a matchup key (its polls only); opts.trend = false skips the day-by-day history */
+function fcBand(hist, n){ const q = p => { let a = 0; for (let e = 0; e <= 538; e++) { a += hist[e]; if (a >= n * p) return e; } return 538; }; return [q(0.1), q(0.9)]; }
+function runForecast(POLLS, opts = {}){
+  const today = opts.date || fcToday(), last = today < BLEND.start ? BLEND.start : today;
+  const nat = nationalEnvironment(POLLS, last, opts.only);
   const states = stateForecasts(nat.env);
   const sim = simulate(states);
   const ev = evpc(states);
-  // How the forecast looked with data through each cycle (factors and polls only in "Today")
-  const trend = CYCLES.map(c => {
-    const e = nationalEnvironment({ throughYear: c.year, factors: false });
-    const s = simulate(stateForecasts(e.env), 3000, FC.seed + c.year);
-    return { label: String(c.year), date: c.year + "-11-15", env: e.env, pD: s.pD, pR: s.pR, mean: s.mean };
-  });
-  trend.push({ label: "Today", date: null, env: nat.env, pD: sim.pD, pR: sim.pR, mean: sim.mean, today: true });
-  return { nat, states, sim, ev, trend, polls };
+  const trend = [];
+  if (opts.trend !== false) {
+    const days = fcDays(BLEND.start, last);
+    for (let i = 0; i < days; i++) {
+      const date = fcAddDays(BLEND.start, i), e = nationalEnvironment(POLLS, date, opts.only);
+      // Every day gets the full 11,111 simulations while the history is short; 3,000 once it passes 120 days
+      const s = simulate(stateForecasts(e.env), days <= 120 ? FC.sims : 3000, FC.seed + i + 1);
+      trend.push({ date, label: date, env: e.env, nat: e, pD: s.pD, pR: s.pR, pTie: s.pTie, mean: s.mean, band: fcBand(s.hist, s.n) });
+    }
+    trend.push({ date: last, label: "Today", env: nat.env, nat, pD: sim.pD, pR: sim.pR, pTie: sim.pTie, mean: sim.mean, band: fcBand(sim.hist, sim.n), today: true });
+  }
+  return { nat, states, sim, ev, trend, polls: nat.polls };
+}
+
+/* ---------- Hypothetical matchups: each has its own page at matchups/<slug>/ and a card on the Matchups page ---------- */
+const MATCHUP_PAGES = [
+  { slug: "aoc-vs-vance",     title: "AOC vs. Vance",     D: "Alexandria Ocasio-Cortez", R: "JD Vance",    dPhoto: "Ocasio-Cortez", rPhoto: "Vance" },
+  { slug: "harris-vs-vance",  title: "Harris vs. Vance",  D: "Kamala Harris",            R: "JD Vance",    dPhoto: "Harris",        rPhoto: "Vance" },
+  { slug: "harris-vs-rubio",  title: "Harris vs. Rubio",  D: "Kamala Harris",            R: "Marco Rubio", dPhoto: "Harris",        rPhoto: "Rubio" },
+  { slug: "newsom-vs-vance",  title: "Newsom vs. Vance",  D: "Gavin Newsom",             R: "JD Vance",    dPhoto: "Newsom",        rPhoto: "Vance" },
+  { slug: "newsom-vs-rubio",  title: "Newsom vs. Rubio",  D: "Gavin Newsom",             R: "Marco Rubio", dPhoto: "Newsom",        rPhoto: "Rubio" },
+  { slug: "aoc-vs-rubio",     title: "AOC vs. Rubio",     D: "Alexandria Ocasio-Cortez", R: "Marco Rubio", dPhoto: "Ocasio-Cortez", rPhoto: "Rubio" }
+];
+// The poll key for a matchup (general:<r last>-<d last>), found by the candidates' last names
+function matchupKey(POLLS, m){
+  const lastOf = n => n.split(" ").slice(-1)[0].toLowerCase(), want = [lastOf(m.D), lastOf(m.R)].sort().join("|");
+  const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
+  return keys.find(k => { const a = averageAsOf(POLLS, k, latestFor(POLLS, k)); return a.list.map(c => lastOf(c.name)).sort().join("|") === want; }) || null;
 }

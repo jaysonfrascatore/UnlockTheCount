@@ -28,7 +28,7 @@ csvs = {block: (root / "data" / name).read_text(encoding="utf-8").strip()
                             ("press.csv", "press-fallback"), ("early-counties.json", "counties-fallback"), ("filibuster.csv", "filibuster-fallback")]
         if (root / "data" / name).exists()}
 
-for page in sorted(root.glob("*/index.html")) + sorted(root.glob("trackers/*/index.html")) + [root / "index.html"]:
+for page in sorted(root.glob("*/index.html")) + sorted(root.glob("trackers/*/index.html")) + sorted(root.glob("matchups/*/index.html")) + [root / "index.html"]:
     html = page.read_text(encoding="utf-8")
     changed = False
     for block, csv in csvs.items():
