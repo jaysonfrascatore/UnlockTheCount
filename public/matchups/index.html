@@ -30,6 +30,20 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .mode-tabs a{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:11px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);transition:all .3s}
 .mode-tabs a.on{background:var(--gold-grad);color:var(--on-accent);border-color:transparent;box-shadow:0 8px 22px -10px color-mix(in srgb,var(--gold) 70%,transparent)}
 .hidden{display:none!important}
+.sm-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;margin-top:18px}
+.sm-key{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.sm-key span{display:inline-flex;align-items:center;gap:7px}.sm-key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.sm-key i.ch{background:var(--none);box-shadow:inset 0 0 0 2.5px #e5383b}
+#sMap path{stroke:var(--mapStroke);stroke-width:1;cursor:pointer}#sMap path.sm-chal{stroke:#e5383b;stroke-width:2.5}#sMap path.sel{stroke:var(--ink);stroke-width:2.5}
+.sm-panel{padding:20px;position:sticky;top:84px}.sm-who{margin:4px 0 10px;color:var(--ink-2);font-size:14px}
+.sm-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink);margin:2px 4px 2px 0}
+.sm-tag.open{background:#57CC99;color:#10231a}.sm-tag.ch{background:#e5383b;color:#fff}
+.sm-noms{display:grid;gap:8px;margin-top:14px}.sm-vs{text-align:center;font:italic 600 18px var(--serif);color:var(--gold)}
+.sm-nom{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px}.sm-nom.D{--c:var(--dem)}.sm-nom.R{--c:var(--rep)}
+.sm-nom span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}.sm-nom b{display:block;color:var(--ink);font-size:16px;margin-top:2px}.sm-nom em{font-style:normal;font-size:12px;color:var(--faint)}
+.sm-p{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;color:var(--c);border:1px solid var(--c)}.sm-p.D{--c:var(--dem)}.sm-p.R{--c:var(--rep)}
+.sm-ph{color:var(--faint)}#sTbl tbody tr{cursor:pointer}#sTbl tbody tr:hover td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+@media (max-width:900px){.sm-layout{grid-template-columns:1fr}.sm-panel{position:static}}
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
 .hm-card{display:block;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg-2);color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
 .hm-card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}
@@ -315,7 +329,17 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <!-- ============ SENATE ============ -->
 <section class="block mode hidden" id="senate">
   <div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">Senate 2028</div><h2>General election matchups</h2><p>Each 2028 Senate matchup gets the same grade-weighted average and split bar as the presidential matchups, as soon as polls are released.</p></div></div>
+    <div class="sec-head"><div><div class="eyebrow">Senate 2028</div><h2>The Senate map</h2><p>The 34 seats up in 2028, who holds them now, and who each party nominates. Click a state for the race.</p></div></div>
+    <div class="sm-layout">
+      <div>
+        <svg class="usmap" id="sMap" role="img" aria-label="2028 Senate map by state"></svg>
+        <div class="chips" id="sChips"></div>
+        <div class="sm-key"><span><i style="background:var(--likelyD)"></i>Democrat holds</span><span><i style="background:var(--likelyR)"></i>Republican holds</span><span><i style="background:#57CC99"></i>Open seat</span><span><i class="ch"></i>Primary challenge</span><span><i style="background:var(--none)"></i>No race</span></div>
+      </div>
+      <aside class="panel sm-panel" id="sPanel"></aside>
+    </div>
+    <div class="tbl-wrap" style="margin-top:22px"><table class="tbl" id="sTbl"></table></div>
+    <div class="sec-head" style="margin-top:40px"><div><div class="eyebrow">Senate polls</div><h2>General election matchups</h2><p>Each 2028 Senate matchup gets the same grade-weighted average and split bar as the presidential matchups, as soon as polls are released.</p></div></div>
     <div id="senateList"></div>
   </div>
 </section>
@@ -5002,6 +5026,7 @@ atlas-2026-11-01,AtlasIntel,2026-10-28,2026-11-01,2026-11-01,rep_primary,,Self-i
 <script src="../assets/us-map.js"></script>
 <script src="../assets/map-zoom.js"></script>
 <script src="../assets/forecast.js"></script>
+<script src="../assets/retirements.js"></script>
 <script src="../assets/market.js"></script>
 <script src="../assets/count.js"></script>
 <script src="../assets/primary-rules.js"></script>
@@ -5217,6 +5242,50 @@ function renderPollSide(){
 /* =========================================================
    PRIMARY MAP
    ========================================================= */
+/* ---------- The 2028 Senate map: seats from assets/retirements.js (shared with the Retirement Tracker) ---------- */
+let SSEL = null;
+function senateSeat(ab){
+  const RT = window.RT, h = RT.SENATE_2028[ab]; if (!h) return null;
+  const out = RT.RETIREES.find(r => r.chamber === "senate" && r.state === ab);
+  const ch = RT.PRIMARY_CHALLENGES.filter(c => c.state === ab);
+  const nom = RT.SENATE_NOMINEES[ab] || {};
+  return { ab, name: h[0], party: h[1], open: !!out, out, ch, D: nom.D || null, R: nom.R || null, cands: RT.SEAT_CANDIDATES["senate-" + ab] };
+}
+function senateFill(ab){ const s = senateSeat(ab); return !s ? "var(--none)" : s.open ? "#57CC99" : s.party === "D" ? "var(--likelyD)" : "var(--likelyR)"; }
+function senatePanel(ab){
+  const P = { D: "Democrat", R: "Republican", I: "Independent" }, s = ab && senateSeat(ab), el = $("#sPanel");
+  if (!ab) { el.innerHTML = `<div class="eyebrow">Senate · 2028</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state with a race to see who holds the seat, whether it's open, and each party's nominee.</p>`; return; }
+  if (!s) { el.innerHTML = `<div class="eyebrow">${STATE_NAMES[ab] || ab}</div><h3 style="margin-top:6px">No race in 2028</h3><p class="note">Neither of ${STATE_NAMES[ab] || ab}'s Senate seats is on the ballot in 2028.</p>`; return; }
+  const nomRow = (p, n) => `<div class="sm-nom ${p}"><span>${p === "D" ? "Democratic" : "Republican"} nominee</span><b>${n || (p === "D" ? "Democratic nominee" : "Republican nominee")}</b>${n ? "" : `<em>Chosen in the ${p === "D" ? "Democratic" : "Republican"} primary</em>`}</div>`;
+  const status = s.open
+    ? `<span class="sm-tag open">Open seat</span><p class="note">${s.out.name} isn't running again. Both parties will hold primaries for the seat.</p>`
+    : `<span class="sm-tag">${P[s.party]} holds</span>`;
+  const challenge = s.ch.map(c => `<div class="sm-ch"><span class="sm-tag ch">Primary challenge</span><p class="note">${c.challenger} is challenging ${s.name} in the ${P[c.party] || c.party} primary. ${c.src ? `<a href="${c.src[1]}" target="_blank" rel="noopener">${c.src[0]}</a>.` : ""}</p></div>`).join("");
+  const might = s.cands && (s.cands.announced.length || s.cands.mentioned.length)
+    ? `<p class="note" style="margin-top:12px"><b>Running or might run:</b> ${[...s.cands.announced.map(c => c.name + " (announced)"), ...s.cands.mentioned.map(c => c.name)].join(", ")}. <a href="../trackers/retirements/">See the Retirement Tracker</a>.</p>` : "";
+  el.innerHTML = `<div class="eyebrow">${STATE_NAMES[ab]} · Senate</div>
+    <h3 style="margin-top:6px">${s.open ? "Open seat" : s.name}</h3>
+    <p class="sm-who">${s.open ? `Held by ${s.name} (${s.party})` : `Senator · ${P[s.party]} · up for re-election`}</p>${status}${challenge}
+    <div class="sm-noms">${nomRow("D", s.D)}<div class="sm-vs">vs.</div>${nomRow("R", s.R)}</div>${might}`;
+}
+function renderSenateMap(){
+  // Its own simple map: no electoral-vote labels, since this is the Senate
+  const sm = $("#sMap"); sm.setAttribute("viewBox", `0 0 ${US_MAP.width} ${US_MAP.height}`);
+  sm.innerHTML = Object.entries(US_MAP.paths).filter(([ab]) => !ab.includes("-")).map(([ab, d]) => `<path data-st="${ab}" d="${d}" fill="${senateFill(ab)}"><title>${STATE_NAMES[ab] || ab}</title></path>`).join("");
+  sm.querySelectorAll("path").forEach(p => p.addEventListener("click", () => { const ab = p.dataset.st; SSEL = SSEL === ab ? null : ab; senatePanel(SSEL); $$("#sMap path").forEach(q => q.classList.toggle("sel", q.dataset.st === SSEL)); }));
+  $$("#sMap path").forEach(p => { const s = senateSeat(p.dataset.st); if (s && s.ch.length) p.classList.add("sm-chal"); });
+  // Small states are hard to tap on the map
+  $("#sChips").innerHTML = ["VT", "NH", "CT", "MD"].map(ab => `<button class="st-chip" data-st="${ab}" style="background:${senateFill(ab)}">${ab}</button>`).join("");
+  $$("#sChips .st-chip").forEach(b => b.addEventListener("click", () => { SSEL = b.dataset.st; senatePanel(SSEL); $$("#sMap path").forEach(q => q.classList.toggle("sel", q.dataset.st === SSEL)); }));
+  senatePanel(null);
+  const P = { D: "Democrat", R: "Republican", I: "Independent" };
+  const rows = Object.keys(window.RT.SENATE_2028).map(senateSeat).sort((a, b) => STATE_NAMES[a.ab].localeCompare(STATE_NAMES[b.ab]));
+  $("#sTbl").innerHTML = `<thead><tr><th>State</th><th>Senator now</th><th>Democratic nominee</th><th>Republican nominee</th><th>Status</th></tr></thead><tbody>${rows.map(s =>
+    `<tr data-st="${s.ab}"><td><b>${STATE_NAMES[s.ab]}</b></td><td>${s.name} <span class="sm-p ${s.party}">${s.party}</span></td><td>${s.D || '<span class="sm-ph">Democratic nominee</span>'}</td><td>${s.R || '<span class="sm-ph">Republican nominee</span>'}</td>
+     <td>${s.open ? '<span class="sm-tag open">Open seat · primaries</span>' : ""}${s.ch.length ? '<span class="sm-tag ch">Primary challenge</span>' : ""}${!s.open && !s.ch.length ? '<span class="sm-ph">Incumbent up</span>' : ""}</td></tr>`).join("")}</tbody>`;
+  $$("#sTbl tbody tr").forEach(tr => tr.addEventListener("click", () => { SSEL = tr.dataset.st; senatePanel(SSEL); $$("#sMap path").forEach(p => p.classList.toggle("sel", p.dataset.st === SSEL)); $("#sMap").scrollIntoView({ behavior: "smooth", block: "center" }); }));
+}
+
 function renderSenate(){
   const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("senate:")))];
   if (!keys.length){
@@ -5239,6 +5308,7 @@ function setMode(mode){
   $$(".mode").forEach(s => s.classList.toggle("hidden", s.id !== mode));
   $$("#modeTabs a").forEach(a => a.classList.toggle("on", a.dataset.mode === mode));
   // The Primary Map is the same tool as Primary Path in Tools
+  if (mode === "senate" && !window._smOn) { window._smOn = true; renderSenateMap(); }
   if (mode === "primary" && !window._ptOn) { window._ptOn = true; loadMarket().then(M => { window.MARKET = M; renderPrimaryTool("#primaryTool", M); }); }
 }
 $$("#modeTabs a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); try { history.replaceState(null, "", "#" + a.dataset.mode); } catch (x) {} setMode(a.dataset.mode); }));

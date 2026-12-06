@@ -11,6 +11,8 @@ Commands
   python3 tools/retirements.py add ...         Add a retiree by hand (any chamber). See: add --help
   python3 tools/retirements.py candidate ...   Add someone who has announced, or might run, for an open seat. See: candidate --help
   python3 tools/retirements.py photos          Convert png/jpg photos to webp and list who is still missing a photo.
+  python3 tools/retirements.py challenge ...   Mark a senator up in 2028 as facing a real primary challenge (needs a source).
+  python3 tools/retirements.py nominee ...     Set a party's nominee for a 2028 Senate seat once the primary picks one.
 
 Sourcing rule (the same one the model uses, from config/model.json):
   one trusted newsroom, or an official record, or two established outlets on different sites.
@@ -245,6 +247,27 @@ def cmd_photos(a):
     print("Everyone has a photo." if not missing else "Missing photos:\n" + "\n".join(f"  {photo_key(n)}  ({n})" for n in missing))
 
 
+def cmd_challenge(a):
+    rt = load()
+    st = a.state.upper()
+    if st not in rt["SENATE_2028"]:
+        sys.exit(f"{st} has no Senate race in 2028.")
+    srcs = [x.split("|", 1) for x in a.source]
+    if not passes([u for _, u in srcs]) and not a.force:
+        sys.exit("Those sources don't meet the sourcing rule. Add --force to override.")
+    rt.setdefault("PRIMARY_CHALLENGES", [])
+    rt["PRIMARY_CHALLENGES"] = [c for c in rt["PRIMARY_CHALLENGES"] if not (c["state"] == st and c["challenger"] == a.challenger)]
+    rt["PRIMARY_CHALLENGES"].append({"state": st, "party": rt["SENATE_2028"][st][1], "challenger": a.challenger, "src": srcs[0] if srcs else None})
+    save(rt)
+    print(f"{a.challenger} marked as challenging {rt['SENATE_2028'][st][0]} in {st}.")
+
+def cmd_nominee(a):
+    rt = load()
+    st = a.state.upper()
+    rt.setdefault("SENATE_NOMINEES", {}).setdefault(st, {})[a.party.upper()] = a.name
+    save(rt)
+    print(f"{a.name} is the {'Democratic' if a.party.upper() == 'D' else 'Republican'} nominee in {st}.")
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -264,6 +287,13 @@ def main():
             p.add_argument("--status", choices=["announced", "mentioned"], default="mentioned"); p.add_argument("--note", default="")
         p.set_defaults(fn=fn)
     sub.add_parser("photos", help="convert photos and list missing ones").set_defaults(fn=cmd_photos)
+    c = sub.add_parser("challenge", help="mark a real primary challenge")
+    c.add_argument("--state", required=True); c.add_argument("--challenger", required=True)
+    c.add_argument("--source", action="append", default=[], help='"Label|https://link"'); c.add_argument("--force", action="store_true")
+    c.set_defaults(fn=cmd_challenge)
+    n = sub.add_parser("nominee", help="set a party's Senate nominee")
+    n.add_argument("--state", required=True); n.add_argument("--party", required=True, choices=list("DRdr")); n.add_argument("--name", required=True)
+    n.set_defaults(fn=cmd_nominee)
     a = ap.parse_args()
     a.fn(a)
 

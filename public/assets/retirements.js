@@ -194,5 +194,7 @@ window.RT = {
    ]
   }
  },
- "HOUSE_RETIREES": []
+ "HOUSE_RETIREES": [],
+ "SENATE_NOMINEES": {},
+ "PRIMARY_CHALLENGES": []
 };
