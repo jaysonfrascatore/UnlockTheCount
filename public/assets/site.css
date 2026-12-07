@@ -2525,7 +2525,7 @@ a.hx-prod:hover .hx-mz .m2{transform:translateX(8%) rotate(9deg) scale(.86)}
 .sv-seg b small{font-weight:600;opacity:.85;font-size:11px}
 .sv-kp{font-weight:600;color:var(--ink-3);margin-left:2px}
 .sv-lp,.sv-pick-h em{font-style:normal;font-weight:600;font-size:.8em;color:var(--ink-3)}
-.sv-stage{display:grid;grid-template-columns:minmax(0,600px) 250px;justify-content:center;gap:26px;align-items:center;margin-top:8px}
+.sv-stage{display:grid;grid-template-columns:250px minmax(0,600px) 250px;justify-content:center;gap:26px;align-items:center;margin-top:8px}
 .sv-stage .sv-wrap{margin:10px 0 0}
 .sv-record{font-size:13.5px;color:var(--ink-2);border-left:1px solid var(--line);padding:4px 0 4px 18px}
 .sv-record h3{margin:0 0 8px;font:800 11.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
@@ -2577,9 +2577,73 @@ html.dark .sv-yes{color:#2dc653}
 .h-ft{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
 .h-chip{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--ink)}
 .h-arr{color:var(--ink-3)}
+@media (max-width:1180px){.sv-stage{grid-template-columns:minmax(0,600px) 250px}.sv-spacer{display:none}}
 @media (max-width:900px){
   .sv-stage{grid-template-columns:1fr;gap:6px}
   .sv-record{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
   .sv-plists{grid-template-columns:1fr}
 }
 .sv{--sv-yel:#a86f00}html.dark .sv{--sv-yel:#ffb703}
+.contact-mail{margin:18px 0 22px}.contact-mail a{font-family:var(--serif);font-size:clamp(26px,4vw,38px);font-weight:600;color:var(--gold);text-decoration:none;border-bottom:2px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.contact-mail a:hover{border-bottom-color:var(--gold)}
+
+/* All or Filibuster, round two: screenshot button, predictions beside the seats, simulations, share sheet */
+.sv-card{position:relative}
+.sv-shot{position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:6px;font:700 12px var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);cursor:pointer;z-index:2}
+.sv-shot svg{width:16px;height:16px}.sv-shot:disabled{opacity:.5}
+.sv-card .sv-count{padding-right:130px}
+.sv-pstage{display:grid;grid-template-columns:minmax(0,520px) minmax(300px,440px);justify-content:center;gap:28px;align-items:center;margin-top:6px}
+.sv-pstage .sv-wrap{max-width:520px;margin:6px 0 0}
+.sv-pstage .sv-q{margin:0;padding:18px}
+.sv-pcard .sv-count div b{font-size:52px}
+.q-av .sv-ph{width:64px;height:64px}
+.sv-pstage .sv-q h2{font-size:clamp(20px,2.4vw,26px)}
+.q-seed{margin:12px 0 0;font-size:12px;color:var(--ink-3)}
+.sim-top{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sim-big{border:1px solid var(--line);border-radius:18px;padding:18px 22px;background:var(--bg-2);border-top:4px solid var(--c)}
+.sim-big.end{--c:#d90429}.sim-big.keep{--c:#008000}
+.sim-big span{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+html.dark .sim-big.keep{--c:#2dc653}
+.sim-big b{display:block;font-family:var(--serif);font-size:clamp(46px,7vw,68px);font-weight:600;line-height:1.05;color:var(--ink)}
+.sim-big em{font-style:normal;font-size:13px;color:var(--ink-2)}
+.sim-facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:4px 0 0}
+.sim-facts div{display:flex;flex-direction:column}.sim-facts dt{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.sim-facts dd{margin:2px 0 0;font-weight:700;color:var(--ink);font-size:15px}
+.sim-line{grid-column:1/-1;margin:0}
+.sim-chart svg{display:block;width:100%;height:auto}
+.sim-chart .g{stroke:var(--line);stroke-width:1}.sim-chart .t{fill:var(--faint);font-size:12px;font-family:var(--sans,inherit)}
+.sim-chart .le{fill:none;stroke:#d90429;stroke-width:3}.sim-chart .lk{fill:none;stroke:#008000;stroke-width:3}
+.sim-chart .de{fill:#d90429}.sim-chart .dk{fill:#008000}
+.sim-chart .lb{font:800 12.5px var(--sans,inherit)}.sim-chart .lb.e{fill:#d90429}.sim-chart .lb.k{fill:#008000}
+.sim-chart .sw{stroke:var(--line-2);stroke-dasharray:4 4}
+.sim-chart .need{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}.sim-chart .need-t{fill:var(--ink);font-weight:800}
+.sv-hold{position:fixed;left:-20000px;top:0}
+.sv-sheet{position:static;width:1240px;padding:40px 44px 30px;background:var(--bg);color:var(--ink)}
+.sv-sheet .sh-head h1{font-family:var(--serif);font-weight:600;font-size:46px;margin:6px 0 4px}
+.sv-sheet .sh-head p{margin:0 0 18px;color:var(--ink-3);font-size:14px}
+.sv-sheet .sv-card{box-shadow:none}
+.sv-sheet .sv-count{padding-right:0}
+.sv-sheet .sv-stage{grid-template-columns:250px 600px 250px}.sv-sheet .sv-spacer{display:block}
+.sv-sheet .sv-pstage{grid-template-columns:520px 440px}
+.sh-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;margin-top:20px}
+.sh-names h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;color:var(--ink)}.sh-names h3 i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.sh-names p{margin:0;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.sh-foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;padding-top:14px;border-top:1px solid var(--line-2)}
+.sh-foot b{font-size:15px;letter-spacing:.24em;color:var(--gold)}.sh-foot span{font-size:14px;color:var(--ink-2)}
+@media (max-width:900px){
+  .sv-pstage{grid-template-columns:1fr;gap:10px}.sv-pstage .sv-wrap{max-width:420px;margin:0 auto}
+  .sim-top{grid-template-columns:1fr}.sim-facts{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .sv-main-card,.sv .sv-card:not(.sv-sheet .sv-card){border:0;background:none;box-shadow:none;padding:0;border-radius:0}
+  .sv-shot{top:0;right:0}
+  .sv-card .sv-count{padding-right:0;padding-top:34px}
+  .sv-pcard .sv-count div b{font-size:42px}
+  .sv-pstage .sv-wrap{max-width:330px}
+  .sim-big{padding:14px}
+}
+.rec-actions{flex-wrap:wrap}.rec-actions button{white-space:nowrap;padding:6px 10px;font-size:11.5px}
+/* Text in a position's color, dark enough to read in both themes */
+.sv{--sv-redt:#b0001f;--sv-pinkt:#c2185b;--sv-yel:#8a5a00;--sv-purt:#6a1fb0;--sv-grnt:#006400}
+html.dark .sv{--sv-redt:#ff5a6a;--sv-pinkt:#ff8fbc;--sv-yel:#ffc533;--sv-purt:#c39bff;--sv-grnt:#3ddc6a}
+.sv-seg[data-pos="undecided"] b,.sv-seg[data-pos="toss"] b,.sv-seg[data-pos="open"] b{color:#1a1408}
