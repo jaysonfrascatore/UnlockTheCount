@@ -2494,3 +2494,14 @@ a.hx-prod:hover .hx-mz .m2{transform:translateX(8%) rotate(9deg) scale(.86)}
 .pt-cnote.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .pt-cnote button{border:0;background:none;color:var(--ink-3);font-size:1.05rem;line-height:1;padding:2px 4px;cursor:pointer}
 .pt-cnote button:hover{color:var(--ink)}
+
+/* Viability Market: Today and Forecast tags on the range, and the candidate's own polls */
+.ladder li.now:not(.on){border-color:var(--line-2);border-style:dashed}
+.lad-tg{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font:700 10.5px/1.6 var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;font-style:normal;vertical-align:1px}
+.lad-tg.fc{background:var(--gold);color:#14110b}
+.lad-tg.now{border:1px solid var(--line-2);color:var(--ink-2)}
+.ladder li.on span .lad-tg.now{color:var(--ink-2);font-weight:700}
+.mv-pe{margin-top:20px}
+.mv-polls td a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.mv-polls td.dt{white-space:nowrap}
+@media (max-width:600px){.mv-polls th:nth-child(3),.mv-polls td:nth-child(3){display:none}}

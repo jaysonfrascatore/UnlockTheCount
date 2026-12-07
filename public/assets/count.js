@@ -19,7 +19,7 @@ const medDate = d => { const x = new Date(d + "T12:00:00Z"); return `${MON3[x.ge
 const longDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const PARTY_ONE = { D: "Democrat", R: "Republican" };
 const roleLine = c => c.meta.role + (c.meta.from && !c.meta.role.includes(c.meta.from) ? " · " + c.meta.from : "");
-const pronoun = c => ({ "Kamala Harris": "she", "Alexandria Ocasio-Cortez": "she", "Gretchen Whitmer": "she" })[c.name] || "he";
+const pronoun = c => ({ "Kamala Harris": "she", "Alexandria Ocasio-Cortez": "she", "Gretchen Whitmer": "she", "Nikki Haley": "she" })[c.name] || "he";
 const theirs = c => pronoun(c) === "she" ? "her" : "his";
 const colorOf = c => window.candColor ? window.candColor(c.name) : "#8c949e";
 // Today's point is the number on the card (the share of simulations), so the chart and the big number always match
@@ -527,11 +527,19 @@ function marketHTML(c, M){
   const band = BANDS.find(b => b.id === (fc[c.id] || {}).band) || BANDS.at(-1), r = forecastReadings(c, c.pct), st = MAZE.standing[c.name] || {};
   const shareUrl = location.protocol === "file:" || window.STANDALONE_LINKS ? location.href.split("#")[0] + marketHref(c) : new URL((window.PAGE_ROOT || "../") + "candidates/" + c.id + "/market/", location.href).href;
   const rd = {
-    name: FORECAST.text.name[r.name] || "", polling: pct(c.pct, c.rounded), rank: OFFICE_NAME[r.rank] || (c.meta.role.match(/Commentator|Businessman/) ? "Never elected" : "None"),
+    name: FORECAST.text.name[r.name] || "", polling: c.polls.length ? pct(c.pct, c.rounded) : "Not polled", rank: OFFICE_NAME[r.rank] || (c.meta.role.match(/Commentator|Businessman/) ? "Never elected" : "None"),
     coalition: FORECAST.text.coalition[r.coalition] || "", nomination: FORECAST.text.nomination[r.nomination] || "",
     last: r._le == null ? "Never on a ballot" : st.lastElection != null ? LAST_TEXT[st.lastElection] : "2026: " + (MID_TEXT[st.midterms] || "").toLowerCase()
   };
   const s2 = c.stage2, open = isOpen(c), she = pronoun(c), She = she[0].toUpperCase() + she.slice(1);
+  const His = theirs(c)[0].toUpperCase() + theirs(c).slice(1), him = she === "she" ? "her" : "him";
+  // Where they poll today, on the same ladder as the forecast (only when a poll has asked about them)
+  const polled = c.polls.length > 0, now = polled ? BANDS.find(b => b.id === bandOf(c.pct, M[c.party].filter(x => x.polls.length).map(x => x.pct))) : null;
+  const tag = b => (b.id === band.id ? `<em class="lad-tg fc">Forecast</em>` : "") + (now && b.id === now.id ? `<em class="lad-tg now">Today</em>` : "");
+  const pollList = polled ? `<div class="tbl-wrap"><table class="tbl-in mv-polls"><thead><tr><th>Poll</th><th>Dates</th><th class="n">Sample</th><th class="n">${last(c.name)}</th></tr></thead><tbody>
+      ${c.polls.slice().sort((a, b) => b.end.localeCompare(a.end)).map(p => `<tr><td><b>${p.sources[0] ? `<a href="${p.sources[0]}" target="_blank" rel="noopener">${p.pollster}</a>` : p.pollster}</b> ${gradeBadge(p.pollster)}</td><td class="dt">${range(p.start, p.end).replace(/,\s*\d{4}$/, "")}</td><td class="n">${p.n ? p.n.toLocaleString() : "–"}</td><td class="n"><b>${pct(p.pct, p.rounded)}</b></td></tr>`).join("")}
+      </tbody></table></div><p class="note">Only ${theirs(c)} number from each poll. These are the polls in ${theirs(c)} current average (the last 30 days, newest poll from each pollster).</p>`
+    : `<p class="note">No national primary poll in the last 30 days has asked about ${him}, so there is no polling number for ${him} yet. The forecast comes from the other five inputs, with primary polling counted as zero.</p>`;
   return `<div class="pf mv">
     <div class="mv-top"><a class="pf-back" href="#" data-close>← All candidates</a>
       <div class="mv-link"><span>${shareUrl.replace(/^https?:\/\/[^/]+/, "")}</span><button type="button" data-copy="${shareUrl}">Copy link</button></div></div>
@@ -545,11 +553,13 @@ function marketHTML(c, M){
     </section>
     <section class="panel mv-fc"><div class="eyebrow">Forecast</div>
       <p class="mv-say">If ${c.name} announces a presidential run, ${last(c.name)} is forecasted to poll ${band.as ? "as " : ""}<span>${band.say}</span> in the primary, based on weighted inputs and models.</p>
-      <p class="note">${theirs(c)[0].toUpperCase() + theirs(c).slice(1)} current primary average is ${pct(c.pct, c.rounded)} across ${c.polls.length} national poll${c.polls.length === 1 ? "" : "s"}. This site tracks ${M[c.party].length} ${PARTY_ONE[c.party]}s.</p></section>
+      <p class="note">${polled ? `Today ${she} is polling at ${pct(c.pct, c.rounded)} across ${c.polls.length} national poll${c.polls.length === 1 ? "" : "s"}${now && now.id !== band.id ? ` (${now.label.toLowerCase()})` : ""}.` : `No national primary poll in the last 30 days has asked about ${him}.`} The forecast is where ${she} would poll after announcing, and today's polling is one of its six inputs. This site tracks ${M[c.party].length} ${PARTY_ONE[c.party]}s.</p></section>
     <div class="pf-cols">
       <section class="panel mv-range"><div class="eyebrow">Range</div>
-        <ol class="ladder">${BANDS.map(b => `<li class="${b.id === band.id ? "on" : ""}"><span>${b.label}</span><span>${b.range}</span></li>`).join("")}</ol>
-        <p class="note">Averaged over ${FORECAST.average} days. A new range has to hold for ${FORECAST.hold} days before it shows.</p></section>
+        <ol class="ladder">${BANDS.map(b => `<li class="${b.id === band.id ? "on" : ""} ${now && b.id === now.id ? "now" : ""}"><span>${b.label}${tag(b)}</span><span>${b.range}</span></li>`).join("")}</ol>
+        <p class="note">Averaged over ${FORECAST.average} days. A new range has to hold for ${FORECAST.hold} days before it shows.</p>
+        <div class="eyebrow mv-pe">${His} polls</div>
+        ${pollList}</section>
       <section class="panel mv-in"><div class="eyebrow">Inputs</div>
         <p class="note">The forecast's inputs, each with its weight and ${theirs(c)} reading.</p>
         <div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>Input</th><th class="n">Weight</th><th class="n">Reading</th></tr></thead><tbody>
