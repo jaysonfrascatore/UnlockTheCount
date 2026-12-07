@@ -412,7 +412,7 @@ async function loadMarket(){
       const announce30 = status === "declared" ? null : launchNow * announceShare(today, recentPts);
       const sim = simulateDeclare(c.name, launchNow);
       const pollRows = avg.used.filter(p => p.races[race].some(x => x.name === c.name)).map(p => ({
-        pollster: p.pollster, end: p.end, start: p.start, n: p.sample, pop: p.population[race],
+        pollster: p.pollster, end: p.fieldEnd || p.end, start: p.start, n: p.sample, pop: p.population[race],
         pct: p.races[race].find(x => x.name === c.name).pct, rounded: p.races[race].find(x => x.name === c.name).rounded,
         sources: [...(p.sources || [])]
       }));

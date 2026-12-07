@@ -14,6 +14,7 @@ const GRADES_URL = DATA_ROOT + "pollsters.csv";
 const GRADE_WEIGHTS = { A: 1.00, B: 0.85, C: 0.65, D: 0.25 };
 const NO_GRADE_WEIGHT = 0.25;
 const TRACKING_STARTS = "2026-10-28";   // first field date that counts
+const LATE_RELEASE_DAYS = 15;            // a poll released this many days or more after fieldwork ends is dated by its release
 const WINDOW_DAYS = 30;                 // average window
 const TREND_TOP = 6;                    // lines drawn per party
 const RACES = {
@@ -72,11 +73,15 @@ const gradeBadge = pollster => {
 const day = s => new Date(s + "T12:00:00");
 const MS_DAY = 864e5;
 
-function buildPolls(rows){
+// A late release counts from the day it came out: its "end" for averages is the release date
+const isLate = r => r.release_date && (day(r.release_date) - day(r.end_date)) / MS_DAY >= LATE_RELEASE_DAYS;
+const dateOf = r => isLate(r) ? r.release_date : r.end_date;
+const counts = r => isLate(r) ? r.release_date >= TRACKING_STARTS : r.start_date >= TRACKING_STARTS;
+function buildPolls(rows, pre = false){
   const polls = {};
-  rows.filter(r => r.start_date >= TRACKING_STARTS).forEach(r => {
+  rows.filter(r => pre ? !counts(r) : counts(r)).forEach(r => {
     const p = polls[r.poll_id] ??= {
-      id: r.poll_id, pollster: r.pollster, start: r.start_date, end: r.end_date,
+      id: r.poll_id, pollster: r.pollster, start: r.start_date, end: dateOf(r), fieldEnd: r.end_date, late: isLate(r),
       released: r.release_date, sample: +r.total_sample, sampleType: r.sample_type, moe: r.moe === "" ? NaN : +r.moe,
       population: {}, races: {}, sources: new Set()
     };
@@ -85,8 +90,10 @@ function buildPolls(rows){
     (p.races[key] ??= []).push({ name: r.candidate, party: r.party, pct: +r.pct, rounded: r.rounded === "1" });
     if (r.source_url) p.sources.add(r.source_url);
   });
-  return Object.values(polls).sort((a,b) => b.end.localeCompare(a.end));
+  return Object.values(polls).map(p => (p.pre = pre, p)).sort((a,b) => b.end.localeCompare(a.end));
 }
+// Polls taken before tracking began (released later): shown in poll lists, never in an average
+const buildPrePolls = rows => buildPolls(rows, true);
 
 /* Average for one race as of a date: latest poll per pollster in window */
 function averageAsOf(polls, race, asOf){

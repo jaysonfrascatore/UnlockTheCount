@@ -406,13 +406,15 @@
         "Ro Khanna"
       ],
       "R": [
-        "Rick Scott"
+        "Rick Scott",
+        "Josh Hawley"
       ]
     }
   },
   "polls": {
     "trackingStarts": "2026-10-28",
     "windowDays": 30,
+    "lateReleaseDays": 15,
     "gradeWeights": {
       "A": 1.0,
       "B": 0.85,

@@ -19,8 +19,8 @@
 
   Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters-fallback")]).then(([rows, graded]) => {
     GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
-    const POLLS = buildPolls(rows), key = matchupKey(POLLS, M);
-    const count = key ? POLLS.filter(p => p.races[key]).length : 0;
+    const POLLS = buildPolls(rows), PRE = buildPrePolls(rows), key = matchupKey(POLLS.concat(PRE), M);
+    const count = key ? POLLS.concat(PRE).filter(p => p.races[key]).length : 0;
     if (count < MATCHUP_MIN_POLLS) {
       // No forecast until there are enough polls of this matchup to show how it's shaping up
       $("#mpOdds").innerHTML = `<div class="mp-wait"><b>Forecast starts after ${MATCHUP_MIN_POLLS} polls</b><span>${count} of ${MATCHUP_MIN_POLLS} polls of ${M.title} so far</span><div class="mp-dots">${Array.from({ length: MATCHUP_MIN_POLLS }, (_, i) => `<i class="${i < count ? "on" : ""}"></i>`).join("")}</div></div>`;
@@ -47,14 +47,14 @@
     }
     // Polls of this matchup
     if (!key) { $("#mpPolls").innerHTML = `<p class="mp-empty">No polls of ${M.title.replace("vs.", "vs.")} yet. They'll show here as soon as one is released.</p>`; return; }
-    const a = averageAsOf(POLLS, key, latestFor(POLLS, key)), D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R");
-    const m = D.pct - R.pct;
-    const list = POLLS.filter(p => p.races[key]).sort((x, y) => y.end.localeCompare(x.end));
-    $("#mpPolls").innerHTML = `
+    const lp = latestFor(POLLS, key), a = lp ? averageAsOf(POLLS, key, lp) : { n: 0, list: [] }, D = a.list.find(c => c.party === "D"), R = a.list.find(c => c.party === "R");
+    const m = D && R ? D.pct - R.pct : 0;
+    const list = POLLS.concat(PRE).filter(p => p.races[key]).sort((x, y) => y.end.localeCompare(x.end));
+    $("#mpPolls").innerHTML = (!D || !R ? `<p class="mp-empty">No poll average yet: the polls below were taken before tracking began.</p>` : `
       <div class="mp-avg"><div class="eyebrow">Latest poll average</div><b style="color:${m >= 0 ? "var(--dem)" : "var(--rep)"}">${m === 0 ? "Tied" : `${lastN(m > 0 ? D.name : R.name)} +${Math.abs(m).toFixed(1)}`}</b></div>
-      <div class="mp-split"><span class="d" style="width:${D.pct}%">${D.pct.toFixed(0)}%</span><span class="o"></span><span class="r" style="width:${R.pct}%">${R.pct.toFixed(0)}%</span></div>
+      <div class="mp-split"><span class="d" style="width:${D.pct}%">${D.pct.toFixed(0)}%</span><span class="o"></span><span class="r" style="width:${R.pct}%">${R.pct.toFixed(0)}%</span></div>`) + `
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pollster</th><th>Dates</th><th>Sample</th><th class="num">${lastN(M.D)}</th><th class="num">${lastN(M.R)}</th><th class="num">Margin</th></tr></thead><tbody>${list.map(p => {
         const c = p.races[key], d = c.find(x => x.party === "D"), r = c.find(x => x.party === "R"), mm = d.pct - r.pct;
-        return `<tr><td><b>${[...p.sources][0] ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${p.pollster}</a>` : p.pollster}</b></td><td>${sd(p.start)}–${sd(p.end)}</td><td>${p.sample ? p.sample.toLocaleString() + " " + (p.sampleType || "") : ""}</td><td class="num">${d.pct}%</td><td class="num">${r.pct}%</td><td class="num" style="color:${mm >= 0 ? "var(--dem)" : "var(--rep)"}">${mm === 0 ? "Tied" : (mm > 0 ? lastN(M.D) : lastN(M.R)) + " +" + Math.abs(mm).toFixed(1)}</td></tr>`; }).join("")}</tbody></table></div>`;
+        return `<tr><td><b>${[...p.sources][0] ? `<a href="${[...p.sources][0]}" target="_blank" rel="noopener">${p.pollster}</a>` : p.pollster}</b></td><td>${sd(p.start)}–${sd(p.fieldEnd || p.end)}${p.late ? `<span class="mp-pre">Released ${sd(p.end)}</span>` : ""}${p.pre ? `<span class="mp-pre">Before the midterms · not in the average</span>` : ""}</td><td>${p.sample ? p.sample.toLocaleString() + " " + (p.sampleType || "") : ""}</td><td class="num">${d.pct}%</td><td class="num">${r.pct}%</td><td class="num" style="color:${mm >= 0 ? "var(--dem)" : "var(--rep)"}">${mm === 0 ? "Tied" : (mm > 0 ? lastN(M.D) : lastN(M.R)) + " +" + Math.abs(mm).toFixed(1)}</td></tr>`; }).join("")}</tbody></table></div>`;
   });
 })();

@@ -201,5 +201,5 @@ const MATCHUP_PAGES = [
 function matchupKey(POLLS, m){
   const lastOf = n => n.split(" ").slice(-1)[0].toLowerCase(), want = [lastOf(m.D), lastOf(m.R)].sort().join("|");
   const keys = [...new Set(POLLS.flatMap(p => Object.keys(p.races)).filter(k => k.startsWith("general:")))];
-  return keys.find(k => { const a = averageAsOf(POLLS, k, latestFor(POLLS, k)); return a.list.map(c => lastOf(c.name)).sort().join("|") === want; }) || null;
+  return keys.find(k => { const p = POLLS.find(x => x.races[k]); return p && p.races[k].filter(c => c.party).map(c => lastOf(c.name)).sort().join("|") === want; }) || null;
 }

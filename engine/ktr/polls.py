@@ -4,16 +4,27 @@ import re
 from .data import add_days
 
 
+def _is_late(r, cfg):
+    """Released this many days or more after fieldwork ended: dated by its release."""
+    rel = r.get("release_date") or ""
+    if not rel:
+        return False
+    from datetime import date
+    d = lambda x: date.fromisoformat(x)
+    return (d(rel) - d(r["end_date"])).days >= cfg["polls"].get("lateReleaseDays", 15)
+
+
 def build_polls(rows, cfg):
     start = cfg["polls"]["trackingStarts"]
     polls = {}
     for r in rows:
-        if r["start_date"] < start:
+        late = _is_late(r, cfg)
+        if (r["release_date"] if late else r["start_date"]) < start:
             continue
         p = polls.get(r["poll_id"])
         if p is None:
             p = polls[r["poll_id"]] = {"id": r["poll_id"], "pollster": r["pollster"], "start": r["start_date"],
-                                       "end": r["end_date"], "races": {}}
+                                       "end": r["release_date"] if late else r["end_date"], "races": {}}
         key = "general:" + r["matchup"] if r["race"] == "general" else r["race"]
         p["races"].setdefault(key, []).append({"name": r["candidate"], "party": r["party"], "pct": float(r["pct"] or 0)})
     out = list(polls.values())
