@@ -82,7 +82,7 @@
     <div class="rt-cards" id="rtCards"></div>
     <h2 class="ev-h">Seats</h2>
     <p class="lead" style="margin-top:0">The 34 Senate seats up in 2028 and who holds each one starting in January 2027, with each senator's age.</p>
-    <p class="rt-rules"><b>Retirement Watch</b> marks senators who will be 80 or older on Election Day 2028. <b>No reason to retire</b> marks senators who will be under 60 that day and aren't in the 2028 presidential conversation.</p>
+    <p class="rt-rules"><b>Retirement Watch</b> marks senators who will be 80 or older on Election Day 2028, or who have said in public they may not run again. <b>No reason to retire</b> marks senators who will be under 60 that day and aren't in the 2028 presidential conversation.</p>
     <div class="rt-seats" id="rtSeats"></div>
   </div>
 </section>
@@ -121,13 +121,13 @@ function statusOf(ab){
   const h = SENATE_2028[ab]; if (!h) return "off";
   if (retiree(ab)) return "out";
   const a = ageVote(h[0]);
-  if (a != null && a >= W.watchAge) return "watch";
+  if ((a != null && a >= W.watchAge) || (W.watchInclude || {})[h[0]]) return "watch";
   if (a != null && a < W.safeUnder && !W.safeExclude[h[0]]) return "safe";
   return "up";
 }
 const STATUS = {
   out:   { pill: "Retiring", note: "" },
-  watch: { pill: "Retirement Watch", note: n => `Will be ${ageVote(n)} on Election Day 2028. Senators in their 80s are watched closely for a retirement.` },
+  watch: { pill: "Retirement Watch", note: n => (W.watchInclude || {})[n] || `Will be ${ageVote(n)} on Election Day 2028. Senators in their 80s are watched closely for a retirement.` },
   safe:  { pill: "No reason to retire", note: () => "There is virtually no reason why this senator would announce a retirement in 2028." },
   up:    { pill: "Up in 2028", note: () => "Hasn't announced a retirement." }
 };

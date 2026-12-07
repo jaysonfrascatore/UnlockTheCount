@@ -237,7 +237,7 @@ window.RT = {
   "electionDay": "2028-11-07",
   "watchAge": 80,
   "safeUnder": 60,
-  "safeExclude": {
+  "watchInclude": {"Ron Johnson": "Said in May 2025 that he doesn't want to run for a fourth term but won't rule it out, <a href=\"https://www.foxnews.com/politics/sen-ron-johnson-suggests-he-may-not-run-re-election-2028\" target=\"_blank\" rel=\"noopener\">Fox News reported</a>. In November 2026 he <a href=\"https://spectrumnews1.com/wi/madison/news/2026/11/18/democrats-ben-wikler-ron-johnson\" target=\"_blank\" rel=\"noopener\">told Spectrum News</a> he hasn't decided."},"safeExclude": {
    "Raphael Warnock": "Talked about as a 2028 presidential candidate"
   }
  }
