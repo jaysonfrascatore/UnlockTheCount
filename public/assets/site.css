@@ -2120,7 +2120,7 @@ svg.yn-trend{touch-action:pan-y}
 .sv-card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--panel),var(--bg-2));padding:24px}
 .sv-count{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .sv-count div{display:flex;align-items:baseline;gap:8px}
-.sv-count div b{font-family:var(--serif);font-size:64px;font-weight:600;line-height:1;color:#008000}
+.sv-count div b{font-family:var(--serif);font-size:64px;font-weight:600;line-height:1;color:#d90429}
 .sv-count div span{font-size:18px;color:var(--ink-2);font-weight:600}
 .sv-count p{margin:0;max-width:560px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
 .sv{--sv-none:color-mix(in srgb,var(--ink) 16%,var(--bg-2))}
@@ -2150,7 +2150,7 @@ html.dark .sv-seg[data-pos="keep"],html.dark .sv-k i,html.dark .sv-pick-h i,html
 .sv-name{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
 .sv-name .sv-ph{width:24px;height:24px;border-width:1.5px}.sv-name .sv-ph b{font-size:9px}
 .sv-name em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-3)}
-.sv-wrap{position:relative;max-width:900px;margin:10px auto 0}
+.sv-wrap{position:relative;max-width:600px;margin:10px auto 0}
 .sv-wrap svg{display:block;width:100%;height:auto;overflow:visible}
 .sv-seat{stroke-width:3.2;cursor:pointer;transition:opacity .25s,transform .15s;transform-box:fill-box;transform-origin:center}
 .sv-seat:hover{transform:scale(1.18)}
