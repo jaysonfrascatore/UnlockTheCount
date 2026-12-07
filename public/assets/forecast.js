@@ -168,6 +168,8 @@ function evpc(states){
 /* ---------- Run everything ---------- */
 /* ---------- Run everything ----------
    opts.only = a matchup key (its polls only); opts.trend = false skips the day-by-day history */
+// The lowest and highest Democratic electoral votes that came up in any simulation
+function fcRange(hist){ let lo = 0, hi = 538; while (lo < 538 && !hist[lo]) lo++; while (hi > 0 && !hist[hi]) hi--; return [lo, hi]; }
 function fcBand(hist, n){ const q = p => { let a = 0; for (let e = 0; e <= 538; e++) { a += hist[e]; if (a >= n * p) return e; } return 538; }; return [q(0.1), q(0.9)]; }
 function runForecast(POLLS, opts = {}){
   const today = opts.date || fcToday(), last = today < BLEND.start ? BLEND.start : today;
@@ -182,9 +184,9 @@ function runForecast(POLLS, opts = {}){
       const date = fcAddDays(BLEND.start, i), e = nationalEnvironment(POLLS, date, opts.only);
       // Every day gets the full 11,111 simulations while the history is short; 3,000 once it passes 120 days
       const s = simulate(stateForecasts(e.env), days <= 120 ? FC.sims : 3000, FC.seed + i + 1);
-      trend.push({ date, label: date, env: e.env, nat: e, pD: s.pD, pR: s.pR, pTie: s.pTie, mean: s.mean, band: fcBand(s.hist, s.n) });
+      trend.push({ date, label: date, env: e.env, nat: e, pD: s.pD, pR: s.pR, pTie: s.pTie, mean: s.mean, band: fcBand(s.hist, s.n), range: fcRange(s.hist), n: s.n, ties: s.hist[269] });
     }
-    trend.push({ date: last, label: "Today", env: nat.env, nat, pD: sim.pD, pR: sim.pR, pTie: sim.pTie, mean: sim.mean, band: fcBand(sim.hist, sim.n), today: true });
+    trend.push({ date: last, label: "Today", env: nat.env, nat, pD: sim.pD, pR: sim.pR, pTie: sim.pTie, mean: sim.mean, band: fcBand(sim.hist, sim.n), range: fcRange(sim.hist), n: sim.n, ties: sim.hist[269], today: true });
   }
   return { nat, states, sim, ev, trend, polls: nat.polls };
 }

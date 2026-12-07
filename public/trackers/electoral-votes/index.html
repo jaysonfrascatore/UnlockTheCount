@@ -55,7 +55,7 @@
   <div class="wrap">
     <div class="ev-now" id="evNow"></div>
     <div class="ev-chart panel">
-      <div class="ev-key"><span class="d">Democrat</span><span class="r">Republican</span><span class="band">Middle 80% of simulations</span><span class="win">270 to win</span></div>
+      <div class="ev-key"><span class="d">Democrat</span><span class="r">Republican</span><span class="band">Middle 80% of simulations</span><span class="full">Lowest to highest</span><span class="win">270 to win</span></div>
       <div class="ev-plot" id="evPlot"></div>
     </div>
     <p class="note" id="evNote"></p>
@@ -242,17 +242,18 @@ const fmtMargin = m => Math.abs(m) < 0.05 ? "Even" : (m > 0 ? "D+" : "R+") + Mat
 function draw(series){
   const plot = document.getElementById("evPlot");
   // Drawn at the size it shows, so the labels stay readable on phones
-  const W = Math.max(300, Math.round(plot.clientWidth) || 900), H = W < 600 ? 300 : 380, L = 40, R = 12, T = 16, B = 34, y0 = 100, y1 = 438;
+  const W = Math.max(300, Math.round(plot.clientWidth) || 900), H = W < 600 ? 300 : 380, L = 40, R = 12, T = 16, B = 34, y0 = 0, y1 = 538;   // the whole range, so the lowest and highest totals fit
   const n = Math.max(series.length - 1, 30);
   const X = i => L + (W - L - R) * i / n, Y = v => T + (H - T - B) * (1 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0));
   const line = k => series.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join("");
   const band = (lo, hi) => series.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(p[hi]).toFixed(1)}`).join("") + series.slice().reverse().map((p, j) => `L${X(series.length - 1 - j).toFixed(1)} ${Y(p[lo]).toFixed(1)}`).join("") + "Z";
-  series.forEach(p => { p.r = 538 - p.d; p.rlo = 538 - p.hi; p.rhi = 538 - p.lo; });
-  const grid = [100, 150, 200, 250, 300, 350, 400].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 8}" y="${Y(v) + 4}" class="t" text-anchor="end">${v}</text>`).join("");
+  series.forEach(p => { p.r = 538 - p.d; p.rlo = 538 - p.hi; p.rhi = 538 - p.lo; p.rmin = 538 - p.max; p.rmax = 538 - p.min; });
+  const grid = [0, 100, 200, 300, 400, 538].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 8}" y="${Y(v) + 4}" class="t" text-anchor="end">${v}</text>`).join("");
   const step = Math.max(1, Math.ceil(n / (W < 600 ? 3 : 6)));
-  const ticks = []; for (let i = 0; i <= n; i += step) ticks.push(`<text x="${X(i)}" y="${H - 10}" class="t" text-anchor="middle">${shortD(addDays(BLEND.start, i))}</text>`);
+  const ticks = []; for (let i = 0; i <= n; i += step) ticks.push(`<text x="${X(i)}" y="${H - 10}" class="t" text-anchor="${i === 0 ? "start" : X(i) > W - R - 30 ? "end" : "middle"}">${shortD(addDays(BLEND.start, i))}</text>`);
   plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Electoral votes by day since December 1, 2026">${grid}
     <line x1="${L}" x2="${W - R}" y1="${Y(270)}" y2="${Y(270)}" class="win"/>
+    <path d="${band("min", "max")}" class="bdf"/><path d="${band("rmin", "rmax")}" class="brf"/>
     <path d="${band("lo", "hi")}" class="bd"/><path d="${band("rlo", "rhi")}" class="br"/>
     <path d="${line("r")}" class="lr"/><path d="${line("d")}" class="ld"/>
     <circle class="pd" r="5" cx="${X(series.length - 1)}" cy="${Y(series.at(-1).d)}"/><circle class="pr" r="5" cx="${X(series.length - 1)}" cy="${Y(series.at(-1).r)}"/>
@@ -263,7 +264,7 @@ function draw(series){
     const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) * W / b.width;
     const i = Math.max(0, Math.min(series.length - 1, Math.round((x - L) / (W - L - R) * n))), p = series[i];
     hov.setAttribute("x1", X(i)); hov.setAttribute("x2", X(i)); hov.style.display = "";
-    tip.innerHTML = `<b>${longD(p.date)}</b><span class="d">Democrat ${p.d}</span><span class="r">Republican ${p.r}</span><em>National ${fmtMargin(p.env)} · Democrat wins ${pctS(p.pD)} of simulations</em>`;
+    tip.innerHTML = `<b>${longD(p.date)}</b><span class="d">Democrat ${p.d} <small>(${p.min}–${p.max})</small></span><span class="r">Republican ${p.r} <small>(${p.rmin}–${p.rmax})</small></span><em>National ${fmtMargin(p.env)} · Democrat wins ${pctS(p.pD)} of simulations</em>`;
     tip.hidden = false; const px = X(i) / W * b.width; tip.style.left = Math.min(b.width - 230, Math.max(0, px + 12)) + "px";
   });
   svg.addEventListener("pointerleave", hide); window.addEventListener("blur", hide); document.documentElement.addEventListener("mouseleave", hide);
@@ -273,15 +274,18 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
   GRADES = Object.fromEntries(graded.map(g => [g.pollster, g.grade]));
   const POLLS = buildPolls(rows);
   const F = runForecast(POLLS);
-  const series = F.trend.map(p => ({ date: p.date, env: p.env, nat: p.nat, d: Math.round(p.mean), lo: p.band[0], hi: p.band[1], pD: p.pD, pR: p.pR, pTie: p.pTie }));
-  const t = series.at(-1), tr = 538 - t.d;
+  const series = F.trend.map(p => ({ date: p.date, env: p.env, nat: p.nat, d: Math.round(p.mean), lo: p.band[0], hi: p.band[1], min: p.range[0], max: p.range[1], ties: p.ties, n: p.n, pD: p.pD, pR: p.pR, pTie: p.pTie }));
+  const t = series.at(-1), tr = 538 - t.d, rMin = 538 - t.max, rMax = 538 - t.min;
   document.getElementById("evUpd").textContent = "Updated " + longD(t.date);
   document.getElementById("evNow").innerHTML = `
-    <div class="ev-big d"><span>Democrat</span><b>${t.d}</b><em>electoral votes · wins ${pctS(t.pD)} of simulations</em></div>
-    <div class="ev-big r"><span>Republican</span><b>${tr}</b><em>electoral votes · wins ${pctS(t.pR)} of simulations</em></div>`;
+    <div class="ev-big d"><span>Democrat</span><b>${t.d}</b><em>electoral votes · wins ${pctS(t.pD)} of simulations</em>
+      <dl class="ev-rng"><div><dt>Low</dt><dd>${t.min}</dd></div><div><dt>Middle 80%</dt><dd>${t.lo}–${t.hi}</dd></div><div><dt>High</dt><dd>${t.max}</dd></div></dl></div>
+    <div class="ev-big r"><span>Republican</span><b>${tr}</b><em>electoral votes · wins ${pctS(t.pR)} of simulations</em>
+      <dl class="ev-rng"><div><dt>Low</dt><dd>${rMin}</dd></div><div><dt>Middle 80%</dt><dd>${538 - t.hi}–${538 - t.lo}</dd></div><div><dt>High</dt><dd>${rMax}</dd></div></dl></div>
+    <p class="ev-tie">${t.ties ? `A 269–269 tie came up in <b>${t.ties.toLocaleString()}</b> of ${t.n.toLocaleString()} simulations (${(t.ties / t.n * 100).toFixed(1)}%).` : `No 269–269 tie came up in today's ${t.n.toLocaleString()} simulations.`}</p>`;
   draw(series);
   let rw = 0; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => draw(series), 150); });
-  document.getElementById("evNote").textContent = `The lines are the average electoral votes across each day's simulations; the shading holds the middle 80% of them. A 269–269 tie came up in ${pctS(t.pTie)} of today's simulations.`;
+  document.getElementById("evNote").textContent = `The lines are the average electoral votes across each day's simulations. The darker shading holds the middle 80% of them, and the lighter shading runs from the lowest to the highest total that came up in any simulation that day. Low and high are the extremes: each happened in at least one of the ${t.n.toLocaleString()} simulations.`;
   const N = t.nat, rowsHTML = EV.results.map(r => `<tr><td><b>${r.label}</b></td><td class="num">${fmtMargin(r.margin)}</td><td class="num"><span class="wpill">${r.weight.toFixed(2)}</span></td><td><a href="${r.src}" target="_blank" rel="noopener">${r.srcLabel}</a></td></tr>`).join("")
     + `<tr><td><b>National Democrat vs. Republican polls</b></td><td class="num">${N.polls ? fmtMargin(N.polls.margin) : "None in the last 30 days"}</td><td class="num"><span class="wpill">${N.pollWeight.toFixed(2)}</span></td><td>${N.polls ? `${N.polls.rows.map(r => `${r.label} ${fmtMargin(r.margin)}`).join(", ")}. Full weight today is ${N.step.toFixed(2)}, times a grade weight of ${N.polls.grade.toFixed(2)}.` : `Full weight today is ${N.step.toFixed(2)}. Matchup polls count once one has been released in the last 30 days.`}</td></tr>`
     + `<tr class="sum"><td><b>National number today</b></td><td class="num"><b>${fmtMargin(N.env)}</b></td><td></td><td>The weighted average of the rows above</td></tr>`;
