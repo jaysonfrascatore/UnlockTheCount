@@ -157,6 +157,10 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .combo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .combo:last-child{border-bottom:0}
 .combo .p{margin-left:auto;font-weight:800;color:var(--gold)}
+button.combo{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;padding:10px 8px;border-radius:8px}
+button.combo:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}
+button.combo.on{background:color-mix(in srgb,var(--gold) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.combos-panel{box-shadow:none}
 .combo .tag{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:5px;color:#fff}
 .combo .ev{font-weight:800;min-width:74px}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
@@ -252,6 +256,12 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
           <p class="note">Click any state for its forecast. Maine and Nebraska also award one electoral vote per district.</p>
         </div>
         <aside class="detail panel" id="fDetail" style="box-shadow:none"></aside>
+        <div class="panel combos-panel" id="fCombos">
+          <div class="eyebrow">Most likely outcomes</div>
+          <h3 style="margin-top:6px">Click a possibility</h3>
+          <p class="note" id="fCombosSub"></p>
+          <div id="evpcList"></div>
+        </div>
       </div>
     </div>
 
@@ -261,8 +271,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
         <h3>Every combination</h3>
         <p class="sub" id="evpcSub"></p>
         <div class="combo-stats" id="evpcStats"></div>
-        <div class="eyebrow" style="margin-top:8px">Most likely combinations</div>
-        <div id="evpcList"></div>
+        <p class="note" style="margin-top:12px">The most likely combinations are under the map. Click one to see it on the map.</p>
       </div>
       <div class="panel" data-reveal>
         <div class="eyebrow">11,111 simulations</div>
@@ -5519,7 +5528,7 @@ function drawMap(svgSel, fillFor, onClick, zoomOnClick){
   }
   svg.innerHTML = Object.entries(US_MAP.paths).map(([ab, d]) =>
     `<path data-st="${ab}" d="${d}" fill="${fillFor(ab)}"><title>${STATE_NAMES[ab] || ab}${EV[ab] ? " · " + EV[ab] + " electoral votes" : ""}</title></path>`).join("");
-  svg.querySelectorAll("path").forEach(p => p.addEventListener("click", () => { onClick(p.dataset.st); if (zoomOnClick) svg._zoom.zoomTo(pathBox(p.dataset.st, US_MAP.paths[p.dataset.st]), 0.7); }));
+  svg.querySelectorAll("path").forEach(p => p.addEventListener("click", () => { const keep = onClick(p.dataset.st); if (zoomOnClick && keep !== false) svg._zoom.zoomTo(pathBox(p.dataset.st, US_MAP.paths[p.dataset.st]), 0.7); }));
   svg._zoom.relabel();
 }
 function chipRow(sel, list, fillFor, ratingOf, onClick){
@@ -5549,7 +5558,8 @@ function renderForecast(){
   drawMap("#fMap", fill, showState, true);
   chipRow("#fChips", [...SMALL, ...DISTRICTS], fill, st => byId[st] && byId[st].rating, showState);
   // Nothing is picked until someone clicks a state
-  if (selected) showState(selected); else $("#fDetail").innerHTML = `<div class="eyebrow">State forecast</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state on the map for its forecast margin, its chance and how often it decides the election.</p>`;
+  combo = null;
+  if (selected) showState(selected, true); else $("#fDetail").innerHTML = `<div class="eyebrow">State forecast</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state on the map for its forecast margin, its chance and how often it decides the election.</p>`;
 
   // EVPC
   $("#evpcSub").innerHTML = `${ev.toss.length} states are in play (Toss-up or Lean): ${ev.toss.map(s => `<b>${s.st}</b>`).join(", ")}. Every other state goes to the side it's rated for, which starts the Democrat at ${ev.baseD} and the Republican at ${ev.baseR}. That leaves 2<sup>${ev.toss.length}</sup> = <b>${ev.total.toLocaleString()}</b> ways the states in play can fall.`;
@@ -5557,10 +5567,12 @@ function renderForecast(){
     <div><b style="color:var(--dem)">${ev.dCombos}</b><span>combinations where the Democrat wins<br><b style="color:var(--ink)">${pc1(ev.pD)}</b> likely</span></div>
     <div><b style="color:var(--gold)">${ev.tieCombos}</b><span>end 269–269<br><b style="color:var(--ink)">${pc1(ev.pT)}</b> likely</span></div>
     <div><b style="color:var(--rep)">${ev.rCombos}</b><span>combinations where the Republican wins<br><b style="color:var(--ink)">${pc1(ev.pR)}</b> likely</span></div>`;
-  $("#evpcList").innerHTML = ev.likely.map(c => `<div class="combo">
+  $("#fCombosSub").textContent = `The ${ev.likely.length} likeliest ways the ${ev.toss.length} states in play could fall, out of ${ev.total.toLocaleString()} combinations. Click one to see it on the map, and click it again to go back.`;
+  $("#evpcList").innerHTML = ev.likely.map((c, i) => `<button type="button" class="combo" data-i="${i}">
       <span class="ev" style="color:${c.d >= 270 ? "var(--dem)" : c.d === 269 ? "var(--gold)" : "var(--rep)"}">${c.d >= 270 ? "D " + c.d : c.d === 269 ? "Tie" : "R " + (538 - c.d)}</span>
       ${c.dStates.map(s => `<span class="tag" style="background:var(--dem)">${s}</span>`).join("")}${c.rStates.map(s => `<span class="tag" style="background:var(--rep)">${s}</span>`).join("")}
-      <span class="p">${pc1(c.p)}</span></div>`).join("");
+      <span class="p">${pc1(c.p)}</span></button>`).join("");
+  $$("#evpcList .combo").forEach(b => b.addEventListener("click", () => showCombo(+b.dataset.i)));
 
   drawHist(sim);
   $("#histSub").textContent = `The Democrat's electoral votes in each simulated election. Median ${sim.median}. Blue bars are Democratic wins, red Republican, gold a tie.`;
@@ -5573,14 +5585,53 @@ function renderForecast(){
     return `<tr class="click" data-st="${s.st}"><td><b>${s.name}</b></td><td class="num">${s.ev}</td><td class="num">${fmtM(s.m24)}</td><td class="num" style="color:${s.margin >= 0 ? "var(--dem)" : "var(--rep)"}">${fmtM(s.margin)}</td>
       <td><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span style="color:var(--dem)">${pc(s.pD)}</span><span style="color:var(--rep)">${pc(1 - s.pD)}</span></div><div class="pbar" style="margin-top:4px"><i style="width:${s.pD * 100}%;background:var(--dem)"></i><i style="flex:1;background:var(--rep)"></i></div></td>
       <td><span class="rchip ${s.rating === "toss" ? "toss" : ""} r-${s.rating}" style="background:${RCOL(s.rating)}">${RLABEL[s.rating]}</span></td><td class="num">${tp ? pc1(tp) : "—"}</td></tr>`; }).join("")}</tbody>`;
-  $$("#playTbl tr.click").forEach(tr => tr.addEventListener("click", () => { showState(tr.dataset.st); $("#fMap").scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  $$("#playTbl tr.click").forEach(tr => tr.addEventListener("click", () => { showState(tr.dataset.st, true); $("#fMap").scrollIntoView({ behavior: "smooth", block: "center" }); }));
 
   drawTrend(trend);
   renderMethod(nat);
 }
 
-function showState(st){
+// The forecast fill, or a picked combination's fill
+let combo = null;
+const PICK_HTML = `<div class="eyebrow">State forecast</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state on the map for its forecast margin, its chance and how often it decides the election. Click it again to deselect it.</p>`;
+function forecastFill(st){ const s = F.states.find(x => x.st === st); return s ? RCOL(s.rating) : "var(--none)"; }
+function comboFill(st){
+  const c = combo != null && F.ev.likely[combo];
+  if (c) { if (c.dStates.includes(st)) return "var(--dem)"; if (c.rStates.includes(st)) return "var(--rep)"; }
+  return forecastFill(st);
+}
+function repaint(){
+  $$("#fMap path").forEach(p => p.setAttribute("fill", comboFill(p.dataset.st)));
+  $$("#fChips .st-chip").forEach(b => b.style.background = comboFill(b.dataset.st));
+  const z = $("#fMap")._zoom; if (z) z.relabel();
+}
+function clearState(){
+  selected = null;
+  $$("#fMap path").forEach(p => p.classList.remove("sel"));
+  const z = $("#fMap")._zoom; if (z) z.reset();
+  if (combo != null) showCombo(combo, true); else $("#fDetail").innerHTML = PICK_HTML;
+  return false;
+}
+function showCombo(i, keep){
+  if (combo === i && !keep) { combo = null; $$("#evpcList .combo").forEach(b => b.classList.remove("on")); repaint(); if (selected) showState(selected, true); else $("#fDetail").innerHTML = PICK_HTML; return; }
+  combo = i; const c = F.ev.likely[i];
+  $$("#evpcList .combo").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  repaint();
+  if (keep && selected) return;
+  selected = null; $$("#fMap path").forEach(p => p.classList.remove("sel"));
+  const win = c.d >= 270 ? "D" : c.d === 269 ? "T" : "R";
+  $("#fDetail").innerHTML = `<div class="eyebrow">No. ${i + 1} most likely of ${F.ev.total.toLocaleString()} combinations</div>
+    <h3 style="margin-top:6px">${win === "D" ? "Democrat wins" : win === "R" ? "Republican wins" : "269–269 tie"}</h3>
+    <div class="big" style="color:${win === "D" ? "var(--dem)" : win === "R" ? "var(--rep)" : "var(--gold)"}">${c.d}–${538 - c.d}</div>
+    <dl><dt>How likely</dt><dd>${pc1(c.p)}</dd>
+      <dt>Democrat takes</dt><dd>${c.dStates.join(", ") || "None"}</dd>
+      <dt>Republican takes</dt><dd>${c.rStates.join(", ") || "None"}</dd></dl>
+    <p class="note">Every other state goes the way it's rated. <button type="button" class="pt-link" id="comboOff">Back to the forecast</button></p>`;
+  $("#comboOff").addEventListener("click", () => showCombo(i));
+}
+function showState(st, force){
   const s = F.states.find(x => x.st === st); if (!s) return;
+  if (st === selected && !force) return clearState();
   selected = st;
   $$("#fMap path").forEach(p => p.classList.toggle("sel", p.dataset.st === st));
   const tp = (F.sim.tipping.find(t => t.st === st) || { share: 0 }).share;
@@ -5599,7 +5650,8 @@ function showState(st){
       <dt>Won in simulations</dt><dd>D ${pc1(F.sim.stWins[st])}</dd>
       <dt>Tipping point</dt><dd>${tp ? pc1(tp) + " of sims" : "Rarely"}</dd>
     </dl>
-    <p class="note">Forecast = lean ${fmtM(s.lean)} + environment ${fmtM(F.nat.env)}.</p>`;
+    <p class="note">Forecast = lean ${fmtM(s.lean)} + environment ${fmtM(F.nat.env)}. <button type="button" class="pt-link" id="stOff">Deselect</button></p>`;
+  $("#stOff").addEventListener("click", clearState);
 }
 
 function drawHist(sim){
