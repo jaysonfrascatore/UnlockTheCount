@@ -57,17 +57,12 @@
   <div class="wrap" data-head>
     <div class="eyebrow">Unlock The Data</div>
     <h1>Florida</h1>
-    <p>The home of Florida Vote Tracker: live turnout, D vs R vs NPA margins, the Florida Legislature and build-your-own forecasts.</p>
+    <p>Home of the Florida Vote Tracker. View the live turnout based on registration during election season.</p>
   </div>
 </section>
 
 <section class="block">
   <div class="wrap">
-    <div class="stat-row">
-      <div class="stat"><b>67</b><span>counties tracked</span></div>
-      <div class="stat"><b>120</b><span>Florida House seats</span></div>
-      <div class="stat"><b>40</b><span>Florida Senate seats</span></div>
-    </div>
     <div class="fl-grid" id="flGrid"></div>
   </div>
 </section>
@@ -76,7 +71,14 @@
 <script src="../assets/nav.js"></script>
 <script src="../assets/common.js"></script>
 <script>
-$("#flGrid").innerHTML = FLORIDA_TOOLS.map(t => `
+$("#flGrid").innerHTML = FLORIDA_TOOLS.map(t => t.href ? `
+  <a class="fl-card fl-link" id="${t.page.split("#")[1]}" href="${t.href}" target="_blank" rel="noopener">
+    ${t.thumb ? `<img class="fl-thumb" src="../${t.thumb}" alt="${t.name}" loading="lazy">` : ""}
+    <div class="eyebrow">Florida</div>
+    <h3>${t.name}</h3>
+    <p>${t.desc}</p>
+    ${chip(t.status)} <span class="fl-go">Open the 2026 tracker ↗</span>
+  </a>` : `
   <div class="fl-card" id="${t.page.split("#")[1]}">
     <div class="eyebrow">Florida</div>
     <h3>${t.name}</h3>

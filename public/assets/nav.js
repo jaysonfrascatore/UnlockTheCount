@@ -29,10 +29,9 @@ window.SITE = {
     ] },
     { id: "data",       label: "Unlock The Data", href: "unlock/", all: true, children: [
       { id: "polls",    label: "Polls",    href: "polls/",    note: "National primary averages" },
-      { id: "races",    label: "Races",    href: "races/",    note: "The White House, Senate and governors" },
       { id: "matchups", label: "Matchups", href: "matchups/", note: "The forecast map and the states in play" },
       { id: "dates",    label: "Dates",    href: "dates/",    note: "Deadlines, debates and primaries" },
-      { id: "florida",  label: "Florida",  href: "florida/",  note: "Florida Vote Tracker and the Legislature" }
+      { id: "florida",  label: "Florida",  href: "florida/",  note: "Home of the Florida Vote Tracker" }
     ] },
     { id: "tools",      label: "Tools",           href: "tools/" },
     { id: "trackers",   label: "Trackers",        href: "trackers/" }

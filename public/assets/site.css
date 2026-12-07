@@ -1294,6 +1294,7 @@ a.tracker:hover .tracker-art img{transform:scale(1.03)}
 .tracker-body h3 a{color:inherit;text-decoration:none}.tracker-body h3 a:hover{color:var(--gold)}
 .tracker-body a.go{text-decoration:none}
 a.tracker-art{display:block}
+a.tracker-art.soon-art{display:grid;place-items:center}
 .see-more{margin-left:6px;color:var(--gold);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .fil-art svg{width:78%}
 .ed-list{list-style:none;margin:10px 0 0;padding:0}
@@ -2461,3 +2462,35 @@ html[data-theme=light] .rt-seat.out .stt{color:var(--ink)}
 .mp-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}.mp-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold)}.mp-dots i.on{background:var(--gold)}
 .pl-pre,.mp-pre{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed var(--line-2);color:var(--ink-2)}
 .mp-pre{display:block;margin:4px 0 0;width:max-content}
+.fl-link{display:block;color:inherit;text-decoration:none;transition:transform .25s,border-color .25s}.fl-link:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.fl-thumb{display:block;width:calc(100% + 2px);margin:-1px -1px 14px;aspect-ratio:1280/672;object-fit:cover;object-position:top;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.fl-go{font-size:13px;font-weight:700;color:var(--gold);margin-left:8px}
+.chip.archived{background:var(--line);color:var(--ink-2)}
+/* Retirement Watch and no-reason-to-retire */
+.rt-st.watch,.rt-box.watch rect{fill:#7b2cbf}.rt-st.safe,.rt-box.safe rect{fill:#ff006e}.rt-box.watch text,.rt-box.safe text{fill:#fff}
+.rt-badge{cursor:pointer}.rt-badge circle{stroke:var(--rt-line);stroke-width:2}.rt-badge text{fill:#fff;font-weight:900;text-anchor:middle;dominant-baseline:central;font-family:inherit;pointer-events:none}
+.rt-badge.out circle{fill:#e5383b}.rt-badge.watch circle{fill:#ffc300}.rt-badge.safe circle{fill:#2dc653}
+.rt-key i.out{background:#57CC99}.rt-key i.watch{background:#7b2cbf}.rt-key i.safe{background:#ff006e}
+.rt-pill.watch{background:#ffc300!important;color:#16191d!important}.rt-pill.safe{background:#ff006e!important;color:#fff!important}
+.rt-seat.watch{border-color:#7b2cbf}.rt-seat.safe{border-color:#ff006e}
+.rt-rules{font-size:13px;color:var(--ink-2);margin:-4px 0 16px;max-width:760px}.rt-rules b{color:var(--ink)}
+
+/* Home: Decision Maze card shows three real mazes fanned out */
+.hx-mz{position:relative;height:150px;display:block;margin:10px 0 8px}
+.hx-mz img{position:absolute;top:8px;left:50%;width:46%;max-width:190px;border-radius:8px;border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .6s var(--ease)}
+.hx-mz .m0{transform:translateX(-50%);z-index:3;top:0}
+.hx-mz .m1{transform:translateX(-102%) rotate(-7deg) scale(.86);z-index:1;opacity:.9}
+.hx-mz .m2{transform:translateX(2%) rotate(7deg) scale(.86);z-index:1;opacity:.9}
+a.hx-prod:hover .hx-mz .m1{transform:translateX(-108%) rotate(-9deg) scale(.86)}
+a.hx-prod:hover .hx-mz .m2{transform:translateX(8%) rotate(9deg) scale(.86)}
+.hx-mz .mz-light{display:none}
+:root[data-theme="light"] .hx-mz .mz-light{display:block}
+:root[data-theme="light"] .hx-mz .mz-dark{display:none}
+
+/* Primary Path: the small county tip */
+.pt-mapwrap{position:relative}
+.pt-cnote{position:absolute;left:50%;top:10px;transform:translate(-50%,-6px);white-space:nowrap;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:7px 8px 7px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);box-shadow:var(--shadow);font-size:.82rem;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:20}
+@media (max-width:520px){.pt-cnote{font-size:.74rem;padding:5px 6px 5px 10px;gap:4px}}
+.pt-cnote.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pt-cnote button{border:0;background:none;color:var(--ink-3);font-size:1.05rem;line-height:1;padding:2px 4px;cursor:pointer}
+.pt-cnote button:hover{color:var(--ink)}

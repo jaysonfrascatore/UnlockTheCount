@@ -241,10 +241,25 @@
       S.zoom = ab; drawMap(); legend();
       if (ZOOM) ZOOM.zoomTo(bboxOf(ab), 0.8);
       statePanel();
+      if (CO.states[ab] && S.cstate !== ab && calStates().some(s => s.state === ab)) countyTip();
     }
+    // A small note after clicking South Carolina, Nevada or New Hampshire: it goes away after 5 seconds or with its X
+    let TIP_T = null;
+    function countyTip(){
+      const wrap = $h("#ptMap"); if (!wrap) return;
+      let t = wrap.querySelector(".pt-cnote");
+      if (!t) { t = document.createElement("div"); t.className = "pt-cnote"; t.setAttribute("role", "status"); wrap.appendChild(t); }
+      const touch = matchMedia("(pointer: coarse)").matches;
+      t.innerHTML = `<span>${touch ? "Double tap" : "Double click"} to make county by county predictions.</span><button type="button" aria-label="Close">×</button>`;
+      t.querySelector("button").addEventListener("click", hideTip);
+      requestAnimationFrame(() => t.classList.add("on"));
+      clearTimeout(TIP_T); TIP_T = setTimeout(hideTip, 5000);
+    }
+    function hideTip(){ clearTimeout(TIP_T); const t = $h(".pt-cnote"); if (t) t.classList.remove("on"); }
     // Double-click South Carolina, Nevada or New Hampshire: predict it county by county
     function countyView(ab){
       if (!CO.states[ab]) return false;
+      hideTip();
       if (S.view !== "predict") { S.view = "predict"; host.querySelectorAll("#ptView button").forEach(b => b.classList.toggle("on", b.dataset.v === "predict")); }
       S.cstate = ab; S.brush = null;
       if (S.zoom !== ab) { S.zoom = ab; if (ZOOM) ZOOM.zoomTo(bboxOf(ab), 0.8); }
@@ -277,7 +292,7 @@
       const list = sim.list, order = list.map((c, i) => i).sort((a, b) => s.win[b] - s.win[a]);
       const note = (NOTES[p] || {})[S.zoom], pk = S.picks[p][S.zoom] || {}, shares = pk.shares || {};
       const cv = S.cstate === S.zoom, cw = cv ? countyWinner(p, S.zoom) : null;
-      const ctyBtn = CO.states[S.zoom] ? `<button type="button" class="pt-link" id="ptCty">${cv ? "Back to statewide" : "Call it county by county"}</button>` : "";
+      const ctyBtn = cv ? `<button type="button" class="pt-link" id="ptCty">Back to statewide</button>` : "";
       box.hidden = false;
       box.innerHTML = `<div class="pt-sh"><div><div class="eyebrow">${s.st ? "Super Tuesday" : "Contest " + s.order} · ${dshort(s.date)}${s.confirmed ? "" : " (not final)"}</div><h3>${NAMES[S.zoom]}</h3>
           <p class="note">${NUMF(s.delegates)} delegates · ${RULE_TEXT[p]}${s.note ? " " + s.note + "." : ""}${note ? " " + note : ""} <b>Subject to change.</b></p></div>${ctyBtn}</div>

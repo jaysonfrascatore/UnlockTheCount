@@ -46,7 +46,6 @@
     <div class="eyebrow">All or Filibuster · An Unlock The Count tracker</div>
     <h1>Will Democrats end the filibuster?</h1>
     <p class="lead">Major legislation needs 60 votes in the Senate to pass. Democrats will have 56 seats. Ending the filibuster only takes a simple majority, 51 votes, so Democrats could do it on their own if enough of them agree.</p>
-    <p class="sv-upd" id="svUpdated"></p>
   </div>
 </section>
 
@@ -139,12 +138,11 @@ Tammy Baldwin,D,WI,none,Hasn't said publicly since the midterms whether they'd e
 <script>
 /* All or Filibuster: where every Senate Democrat stands on ending the filibuster.
    The data is data/filibuster.csv: one row per senator, with a position, a note and a source. */
-const UPDATED = "December 2, 2026";
 const POS = [
   { id: "end",        label: "End filibuster",          color: "#008000", help: "Supports ending the filibuster" },
   { id: "exceptions", label: "End with exceptions",     color: "#ff6b35", help: "Supports ending it for certain bills, like voting rights or abortion rights" },
-  { id: "undecided",  label: "Undecided",               color: "#7b2cbf", help: "Says they haven't decided" },
-  { id: "unclear",    label: "Unclear",                 color: "#8c949e", help: "Wants changes, like a talking filibuster, but hasn't said whether to end it" },
+  { id: "undecided",  label: "Undecided",               color: "#ffb703", help: "Says they haven't decided" },
+  { id: "unclear",    label: "Unclear",                 color: "#7b2cbf", help: "Wants changes, like a talking filibuster, but hasn't said whether to end it" },
   { id: "none",       label: "No public position",      color: "var(--sv-none)", help: "Hasn't said since the midterms" },
   { id: "keep",       label: "Keep filibuster",         color: "#111111", help: "Opposes ending the filibuster" }
 ];
@@ -166,7 +164,6 @@ function render(){
   const seats = [...ROWS].sort((a, b) => rank(a) - rank(b));
   const n = id => ROWS.filter(s => s.position === id).length, nD = id => ROWS.filter(s => s.position === id && s.party === "D").length;
   const forIt = nD("end") + nD("exceptions");
-  document.getElementById("svUpdated").textContent = "Last updated " + UPDATED;
   document.getElementById("svCount").innerHTML = `<div><b>${forIt}</b><span>of 51</span></div><p>Democrats on record for ending the filibuster, fully or for certain bills. It takes 51 votes to change the rule, so ${51 - forIt} more would be needed if every one of them voted to change it.</p>`;
   // The bar: click a piece to see who's in it
   document.getElementById("svBar").innerHTML = POS.map(p => n(p.id) ? `<button type="button" class="sv-seg ${FILTER && FILTER !== p.id ? "dim" : ""} ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}" style="flex:${n(p.id)};--c:${p.color}" aria-label="${p.label}: ${n(p.id)}">${n(p.id) >= 5 ? `<b>${n(p.id)}</b>` : ""}</button>` : "").join("") + `<i class="sv-51" style="left:${(51 / ROWS.length * 100).toFixed(1)}%"><em>51</em></i>`;

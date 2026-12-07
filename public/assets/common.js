@@ -6,7 +6,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const pColor = p => p === "D" ? "var(--dem)" : "var(--rep)";
 const pHex   = p => p === "D" ? "#2F6FD0" : "#D64545";
 const fmt = n => (n >= 0 ? "+" : "") + n.toFixed(1);
-const chip = s => `<span class="chip ${s}">${s === "soon" ? "Coming soon" : s}</span>`;
+const chip = s => `<span class="chip ${s}">${s === "soon" ? "Coming soon" : s === "archived" ? "Archived" : s}</span>`;
 
 /* Calendar: feeds the countdown's "next up" line and the Dates page.
    2028 primary dates aren't final; add them as states set them. */
@@ -24,8 +24,8 @@ const CALENDAR = [
 /* Every tool on the site. key = which section it lives in, page = where it links.
    status: "live" | "beta" | "soon" */
 const TOOLS = [
-  { key: "Races",           name: "2028 Forecast",       page: "races/",                desc: "Who's likely to win the nomination and the White House.", status: "soon" },
-  { key: "Races",           name: "Senate 2028",         page: "races/#senate",         desc: "Probability tracker and path to the majority.", status: "soon" },
+  { key: "Races",           name: "2028 Forecast",       page: "matchups/",                desc: "Who's likely to win the nomination and the White House.", status: "soon" },
+  { key: "Races",           name: "Senate 2028",         page: "matchups/#senate",         desc: "Probability tracker and path to the majority.", status: "soon" },
   { key: "Matchups",     name: "Electoral Analysis",  page: "matchups/#forecast",    desc: "The 2028 forecast, simulations and a build-your-own map.", status: "beta" },
   { key: "Matchups",     name: "Primary Map",         page: "matchups/#primary",     desc: "Pick a winner in every state for each party's primary.", status: "beta" },
   { key: "Polls",           name: "Polling Averages",    page: "polls/",                desc: "Primary and general polls, weighted by pollster grade.", status: "beta" },
@@ -40,10 +40,10 @@ const TOOLS = [
 ];
 
 const FLORIDA_TOOLS = [
-  { name: "Florida Vote Tracker 2026 (archive)",      page: "florida/#tracker-2026", desc: "County turnout and D vs R vs NPA margins from 2026. Moving here from the current tracker site.", status: "live" },
-  { name: "Build Your Own Forecast",                  page: "florida/#forecast",     desc: "Set each county's starting point and a statewide environment. Moving here with the tracker.", status: "live" },
-  { name: "Florida Vote Tracker 2028",                page: "florida/#tracker-2028", desc: "Live turnout for the 2028 primary and general.", status: "soon" },
-  { name: "Florida Legislature: 120 House, 40 Senate", page: "florida/#legislature", desc: "Every seat, every member, every special election.", status: "soon" }
+  { name: "Florida 2027 Elections",       page: "florida/#elections-2027", desc: "The Florida races to watch in 2027.", status: "soon" },
+  { name: "Florida Vote Tracker 2028",    page: "florida/#tracker-2028",   desc: "Live turnout returns in January 2028 for the presidential primary, then again in September 2028 for the general election.", status: "soon" },
+  { name: "Florida Vote Tracker 2026",    page: "florida/#tracker-2026",   desc: "County by county turnout and D vs R vs NPA margins from the 2026 election cycle.", status: "archived",
+    href: "https://jaysonfrascatore.github.io/FloridaElection2026/", thumb: "thumbs/fvt-2026.jpg" }
 ];
 
 function toolCards(list, root){

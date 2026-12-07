@@ -196,5 +196,49 @@ window.RT = {
  },
  "HOUSE_RETIREES": [],
  "SENATE_NOMINEES": {},
- "PRIMARY_CHALLENGES": []
+ "PRIMARY_CHALLENGES": [],
+ "BIRTHDATES": {
+  "Katie Britt": "1982-02-02",
+  "Lisa Murkowski": "1957-05-22",
+  "Mark Kelly": "1964-02-21",
+  "John Boozman": "1950-12-10",
+  "Alex Padilla": "1973-03-22",
+  "Michael Bennet": "1964-11-28",
+  "Richard Blumenthal": "1946-02-13",
+  "Ashley Moody": "1975-03-28",
+  "Raphael Warnock": "1969-07-23",
+  "Brian Schatz": "1972-10-20",
+  "Mike Crapo": "1951-05-20",
+  "Tammy Duckworth": "1968-03-12",
+  "Todd Young": "1972-08-24",
+  "Chuck Grassley": "1933-09-17",
+  "Jerry Moran": "1954-05-29",
+  "Rand Paul": "1963-01-07",
+  "John Kennedy": "1951-11-21",
+  "Chris Van Hollen": "1959-01-10",
+  "Eric Schmitt": "1975-11-20",
+  "Catherine Cortez Masto": "1964-03-29",
+  "Maggie Hassan": "1958-02-27",
+  "Chuck Schumer": "1950-11-23",
+  "Ted Budd": "1971-10-21",
+  "John Hoeven": "1957-03-13",
+  "Sherrod Brown": "1952-11-09",
+  "James Lankford": "1968-03-04",
+  "Ron Wyden": "1949-05-03",
+  "John Fetterman": "1969-08-15",
+  "Tim Scott": "1965-09-19",
+  "John Thune": "1961-01-07",
+  "Mike Lee": "1971-06-04",
+  "Peter Welch": "1947-05-02",
+  "Patty Murray": "1950-10-11",
+  "Ron Johnson": "1955-04-08"
+ },
+ "WATCH_RULES": {
+  "electionDay": "2028-11-07",
+  "watchAge": 80,
+  "safeUnder": 60,
+  "safeExclude": {
+   "Raphael Warnock": "Talked about as a 2028 presidential candidate"
+  }
+ }
 };

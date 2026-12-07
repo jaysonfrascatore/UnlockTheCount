@@ -83,7 +83,19 @@ window.MapZoom = function (box, opts) {
   box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up); box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") up(e); });
   // a drag or pinch is not a click on a state
   box.addEventListener("click", e => { if (Date.now() - dragged < 350 && !e.target.closest(".zm-ui")) { e.stopPropagation(); e.preventDefault(); } }, true);
-  box.addEventListener("dblclick", e => { if (e.target.closest(".zm-ui")) return; e.preventDefault();
+  let ptype = "mouse", tap = null;
+  box.addEventListener("pointerdown", e => { ptype = e.pointerType; }, true);
+  const dblZoom = e => { const [mx, my] = toMap(e.clientX, e.clientY); const w = vb[2] / 2; animate([mx - w / 2, my - w / ar / 2, w, w / ar], 420); };
+  // iPhones don't send a double-click for a double tap, so two quick taps in one spot count as one
+  box.addEventListener("click", e => {
+    if (ptype !== "touch" || e.target.closest(".zm-ui")) { tap = null; return; }
+    const now = Date.now();
+    if (tap && now - tap.t < 450 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40) {
+      tap = null; e.preventDefault();
+      if (!(opts.onDblClick && opts.onDblClick(e))) dblZoom(e);
+    } else tap = { t: now, x: e.clientX, y: e.clientY };
+  });
+  box.addEventListener("dblclick", e => { if (e.target.closest(".zm-ui") || ptype === "touch") return; e.preventDefault();
     if (opts.onDblClick && opts.onDblClick(e)) return;   // the map can use a double-click for itself (county views)
     const [mx, my] = toMap(e.clientX, e.clientY); const w = vb[2] / 2;
     animate([mx - w / 2, my - w / ar / 2, w, w / ar], 420); });
@@ -116,6 +128,10 @@ window.pathBox = (function () { const cache = {}; return (key, d) => {
   return cache[key] = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }; })();
 
 /* Small Northeast states: on the full map their labels sit out in the Atlantic with a thin line to the state */
+// Where a label sits when the middle of the state's outline isn't the best spot (Florida's peninsula, Michigan's lower peninsula)
+window.LABEL_AT = { FL: [798, 548], MI: [690, 200], LA: [560, 466], ID: [212, 182], KY: [700, 318] };
+// Tiny states that always get a line out to the side on the full map, even on a big screen
+window.ALWAYS_CO = new Set(["MD", "DE", "DC", "RI"]);
 window.CALLOUTS = { VT: [862, 104, "end"], NH: [940, 132], MA: [940, 156], RI: [940, 180], CT: [940, 204], NJ: [940, 228], DE: [940, 252], MD: [940, 276], DC: [940, 300] };
 
 /* State labels that stay the same size on screen at any zoom and any screen width.
@@ -129,15 +145,19 @@ window.usLabels = function (svg, items, vb) {
     return (0.299 * r + 0.587 * g + 0.114 * b) > 165; };
   let out = "";
   items.forEach(({ ab, sub: sub0, fill }) => { let sub = sub0;
-    const c = M.centers[ab]; if (!c || !M.paths[ab]) return;
+    const c = LABEL_AT[ab] || M.centers[ab]; if (!c || !M.paths[ab]) return;
     const box = pathBox(ab, M.paths[ab]), co = CALLOUTS[ab], txt = dark(fill) ? "dk" : "lt";
     if (phone && zoom > 0.7) sub = null;   // on a phone the second line shows once zoomed in
-    const fits = box.w * ppu >= fpx * 2.1 && box.h * ppu >= fpx * (sub != null ? 2.3 : 1.3);
-    if (co && zoom > 0.5 && !fits) {
+    // Narrow states (Indiana on a phone) get a slightly smaller label instead of none
+    const k = Math.min(1, box.w * ppu / (fpx * 2.1), box.h * ppu / (fpx * (sub != null ? 2.3 : 1.3)));
+    const fits = k >= (co ? 1 : 0.72);
+    const force = !phone && zoom > 0.5 && co && ALWAYS_CO.has(ab);
+    if (fits && k < 1 && !force) { const ff = f * k; out += `<text class="zm-lab ${txt}" x="${c[0]}" y="${(c[1] + ff * 0.35).toFixed(1)}" style="font-size:${ff.toFixed(2)}px">${ab}</text>`; return; }
+    if (co && zoom > 0.5 && (!fits || force)) {
       if (phone) return;   // too crowded on a phone: pinch in to see these
       const [lx, ly, anchor] = co, tx = anchor === "end" ? lx - f * 0.3 : lx + f * 0.3;
-      out += `<line class="zm-co" x1="${c[0]}" y1="${c[1]}" x2="${lx}" y2="${ly - f * 0.35}" style="stroke-width:${(1 / ppu).toFixed(3)}"/>`
-        + `<text class="zm-lab far" x="${tx}" y="${ly}" text-anchor="${anchor || "start"}" style="font-size:${f.toFixed(2)}px">${ab}${sub != null ? `<tspan class="zm-sub" style="font-size:${sf.toFixed(2)}px"> ${sub}</tspan>` : ""}</text>`;
+      out += `<line class="zm-co" x1="${c[0]}" y1="${c[1]}" x2="${anchor === "end" ? lx + f * 0.1 : lx - f * 0.1}" y2="${ly - f * 0.35}" style="stroke-width:${(1 / ppu).toFixed(3)}"/>`
+        + `<text class="zm-lab far" x="${tx}" y="${ly}" style="text-anchor:${anchor || "start"};font-size:${f.toFixed(2)}px">${ab}${sub != null ? `<tspan class="zm-sub" style="font-size:${sf.toFixed(2)}px"> ${sub}</tspan>` : ""}</text>`;
       return;
     }
     if (!fits) return;
