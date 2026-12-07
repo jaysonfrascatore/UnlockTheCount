@@ -2505,3 +2505,4 @@ a.hx-prod:hover .hx-mz .m2{transform:translateX(8%) rotate(9deg) scale(.86)}
 .mv-polls td a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .mv-polls td.dt{white-space:nowrap}
 @media (max-width:600px){.mv-polls th:nth-child(3),.mv-polls td:nth-child(3){display:none}}
+.privacy-text h2{margin-top:34px}

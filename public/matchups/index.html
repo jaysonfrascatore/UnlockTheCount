@@ -5,6 +5,7 @@
 <style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matchups</title>
+<link rel="canonical" href="https://unlockthecount.com/matchups/">
 <meta property="og:site_name" content="Unlock The Count">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://unlockthecount.com/og.png">
@@ -29,25 +30,27 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 /* Matchups: the back link, the tool cards and the EVPC */
 .mu-back{display:block;width:max-content;margin:6px auto 12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none}
 .mu-back:hover{text-decoration:underline}.mu-back[hidden]{display:none}
-.ev-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ev-count b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--ink)}
-.ev-count span{display:block;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.ev-how{margin-top:4px}
-.ev-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-.ev-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line-2);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
-.ev-st:hover{border-color:var(--gold)}.ev-st:active{transform:scale(.97)}
-.ev-st b{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1}
-.ev-st .nm{font-size:13px;color:var(--ink-2)}.ev-st .evn{font-size:12px;font-weight:800;color:var(--ink-3)}
-.ev-st .ch{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.ev-st.D{background:var(--dem);border-color:var(--dem)}.ev-st.R{background:var(--rep);border-color:var(--rep)}
-.ev-st.D *,.ev-st.R *{color:#fff!important}
-.ev-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
-.ev-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;border-radius:16px;border:1.5px solid var(--line-2);border-top:5px solid var(--c);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.ev-bar{position:sticky;top:var(--evtop,96px);z-index:12;display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr);gap:18px;align-items:stretch;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.ev-count{display:flex;flex-direction:column;justify-content:center}
+.ev-count b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(44px,6vw,72px);line-height:.95;color:var(--ink)}
+.ev-count span{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.ev-count em{display:block;margin-top:4px;font-style:normal;font-size:13px;font-weight:700;color:var(--gold)}
+.ev-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ev-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line-2);border-top:5px solid var(--c);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
 .ev-tile:hover{border-color:var(--c)}
-.ev-tile.on{background:color-mix(in srgb,var(--c) 12%,transparent);border-color:var(--c)}
+.ev-tile.on{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:var(--c)}
 .ev-tile .evl{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
-.ev-tile b{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05}
+.ev-tile b{font-family:var(--serif);font-size:38px;font-weight:600;line-height:1.05}
 .ev-tile .pp{font-size:13px;color:var(--ink-2)}.ev-tile .pr{font-size:13px;font-weight:800;color:var(--ink)}
+.ev-mhead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+.ev-mhead .note{margin:0}
+#evpc{--evfree:#c8b98f;--evD:color-mix(in srgb,var(--likelyD) 50%,var(--bg));--evR:color-mix(in srgb,var(--likelyR) 50%,var(--bg))}
+:root[data-theme="dark"] #evpc{--evfree:#8a7a52}
+#evMap{margin-top:8px}#evMap path{cursor:default}#evMap path.ev-in{cursor:pointer;stroke:var(--ink);stroke-width:1.6}
+#evMap path.ev-in:hover{filter:brightness(1.1)}
+.ev-chip.free{background:var(--evfree)!important;color:var(--ink)}.ev-chip.D{background:var(--dem)!important}.ev-chip.R{background:var(--rep)!important}
+.ev-key{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:12.5px;color:var(--ink-2);margin-top:12px}
+.ev-key span{display:inline-flex;align-items:center;gap:7px}.ev-key i{width:14px;height:14px;border-radius:3px;display:inline-block}.ev-key i.free{background:var(--evfree);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .ev-lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px;padding-bottom:8px;border-bottom:1px solid var(--line-2)}
 .ev-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
 .ev-row .res{font-weight:800;font-size:16px}.ev-row.D .res{color:var(--dem)}.ev-row.R .res{color:var(--rep)}.ev-row.T .res{color:var(--gold)}
@@ -56,10 +59,11 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .ev-row .tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:5px;color:#fff}
 .ev-row .tag.D{background:var(--dem)}.ev-row .tag.R{background:var(--rep)}.ev-row .tag.lk{box-shadow:0 0 0 2px var(--gold)}
 .ev-row .p{text-align:right;font-weight:800;color:var(--gold)}
-@media (max-width:640px){
-  .ev-states{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ev-st{padding:9px 11px;gap:0}.ev-st b{font-size:22px}.ev-st .nm{font-size:12px}.ev-st .ch{margin-top:2px}
-  .ev-tiles{grid-template-columns:1fr}
-  .ev-tile{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.ev-tile .evl{width:100%}.ev-tile b{font-size:34px}
+@media (max-width:760px){
+  .ev-bar{grid-template-columns:1fr;gap:8px;padding:8px 0}
+  .ev-count{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;column-gap:10px}.ev-tile .lg{display:none}.ev-count b{font-size:34px}.ev-count span{margin:0}.ev-count em{width:100%;margin:0;font-size:12px}
+  .ev-tiles{gap:6px}.ev-tile{padding:8px 9px;border-top-width:4px;border-radius:11px}.ev-tile .evl{font-size:9.5px;letter-spacing:.08em}.ev-tile b{font-size:24px}.ev-tile .pp,.ev-tile .pr{font-size:11px}
+  .ev-mhead{flex-direction:column;align-items:flex-start;gap:8px}
   .ev-row{grid-template-columns:1fr auto;row-gap:6px}.ev-row .tags{grid-column:1/-1;grid-row:2}
 }
 .mode-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -310,15 +314,15 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <!-- ============ EVPC ============ -->
 <section class="block mode hidden" id="evpc">
   <div class="wrap wrap-wide">
-    <div class="ev-top">
-      <div class="ev-count"><b id="evN">0</b><span id="evNl">possible outcomes</span></div>
-      <button type="button" class="btn" id="evReset">Reset</button>
+    <div class="ev-bar" id="evBar">
+      <div class="ev-count"><b id="evN">0</b><span id="evNl">possible outcomes</span><em id="evOdds"></em></div>
+      <div class="ev-tiles" id="evTiles"></div>
     </div>
-    <p class="note" id="evBase"></p>
-    <div class="eyebrow" style="margin-top:22px">States in play</div>
-    <p class="note ev-how">Tap a state to give it to the Democrat. Tap again for the Republican, and a third time to set it free.</p>
-    <div class="ev-states" id="evStates"></div>
-    <div class="ev-tiles" id="evTiles"></div>
+    <div class="ev-mhead"><p class="note ev-how">Click a highlighted state to give it to the Democrat, again for the Republican, and a third time to set it free. Every count above updates.</p><button type="button" class="btn" id="evReset" hidden>Reset</button></div>
+    <svg class="usmap" id="evMap" role="img" aria-label="Map of the states in play"></svg>
+    <div class="chips" id="evChips"></div>
+    <div class="ev-key"><span><i class="free"></i>In play, not called</span><span><i style="background:var(--dem)"></i>Called for the Democrat</span><span><i style="background:var(--rep)"></i>Called for the Republican</span><span><i style="background:var(--likelyD);opacity:.55"></i>Goes to the Democrat</span><span><i style="background:var(--likelyR);opacity:.55"></i>Goes to the Republican</span></div>
+    <p class="note" id="evBase" style="margin-top:14px"></p>
     <div class="ev-lhead"><div class="eyebrow" id="evListTitle"></div><span class="note" id="evListNote"></span></div>
     <div id="evList"></div>
     <div style="text-align:center;margin-top:16px"><button type="button" class="btn" id="evMore" hidden></button></div>
@@ -6027,21 +6031,31 @@ function renderEVPC(){
   const G = { D: grp("D"), T: grp("T"), R: grp("R") };
   const locked = Object.keys(EVL).length;
   $("#evN").textContent = left.length.toLocaleString();
+  $("#evOdds").textContent = locked ? `These calls come true together in ${evP(pAll)} of simulations` : `${n} states in play`;
   $("#evNl").textContent = locked ? `possible outcome${left.length === 1 ? "" : "s"} left, out of ${all.length.toLocaleString()}` : `possible outcomes from ${n} states in play`;
-  $("#evBase").innerHTML = `The states in play are the ${n} closest to the tipping point in the forecast, the state that delivers the 270th electoral vote (now ${ev.tipSt.name}, ${fmtM(ev.tm)}), so the list moves with the polls. Every state more Democratic than these goes to the Democrat, starting them at <b style="color:var(--dem)">${ev.baseD}</b>, and every state more Republican goes to the Republican, starting them at <b style="color:var(--rep)">${ev.baseR}</b>. How likely each outcome is comes from ${SIM.n.toLocaleString()} simulations, where states move together the way they do in the forecast.`;
+  $("#evBase").innerHTML = `How it works: the states in play are the ${n} closest to the tipping point in the forecast, the state that delivers the 270th electoral vote (now ${ev.tipSt.name}, ${fmtM(ev.tm)}), so the list moves with the polls. Every state more Democratic than these goes to the Democrat, starting them at <b style="color:var(--dem)">${ev.baseD}</b>, and every state more Republican goes to the Republican, starting them at <b style="color:var(--rep)">${ev.baseR}</b>. How likely each outcome is comes from ${SIM.n.toLocaleString()} simulations, where states move together the way they do in the forecast.`;
   $("#evReset").hidden = !locked;
-  $("#evStates").innerHTML = toss.map(s => `<button type="button" class="ev-st ${EVL[s.st] || ""}" data-st="${s.st}" aria-pressed="${!!EVL[s.st]}">
-      <b>${s.st}</b><span class="nm">${s.name}</span><span class="evn">${s.ev} EV</span>
-      <span class="ch">${EVL[s.st] ? (EVL[s.st] === "D" ? "Democrat" : "Republican") : `D ${pc(s.pD)} · R ${pc(1 - s.pD)}`}</span></button>`).join("");
-  $$("#evStates .ev-st").forEach(b => b.addEventListener("click", () => { const st = b.dataset.st; EVL[st] = !EVL[st] ? "D" : EVL[st] === "D" ? "R" : undefined; if (!EVL[st]) delete EVL[st]; evShow = 25; renderEVPC(); }));
+  const nav = document.querySelector("header.nav"); if (nav) document.documentElement.style.setProperty("--evtop", nav.offsetHeight + "px");
+  // The map: states in play can be clicked; every other state is shaded toward the side it goes to
+  const inPlay = Object.fromEntries(toss.map(s => [s.st, s])), hi = Math.max(...toss.map(x => x.margin)), lo = Math.min(...toss.map(x => x.margin));
+  const byM = Object.fromEntries(F.states.map(x => [x.st, x.margin]));
+  const fill = st => inPlay[st] ? (EVL[st] === "D" ? "var(--dem)" : EVL[st] === "R" ? "var(--rep)" : "var(--evfree)")
+    : byM[st] == null ? "var(--none)" : byM[st] > hi ? "var(--evD)" : "var(--evR)";
+  const flip = st => { if (!inPlay[st]) return false; EVL[st] = !EVL[st] ? "D" : EVL[st] === "D" ? "R" : undefined; if (!EVL[st]) delete EVL[st]; evShow = 25; renderEVPC(); return false; };
+  if (!$("#evMap")._zoom || $("#evMap")._evN !== n) { drawMap("#evMap", fill, flip, false); $("#evMap")._evN = n; }
+  $$("#evMap path").forEach(pth => { const st = pth.dataset.st; pth.setAttribute("fill", fill(st)); pth.classList.toggle("ev-in", !!inPlay[st]);
+    const t = pth.querySelector("title"); if (t && inPlay[st]) t.textContent = `${inPlay[st].name} · ${inPlay[st].ev} EV · ${EVL[st] ? (EVL[st] === "D" ? "called for the Democrat" : "called for the Republican") : `D ${pc(inPlay[st].pD)} in the forecast`}`; });
+  $("#evMap")._zoom.relabel();
+  $("#evChips").innerHTML = toss.map(s => `<button type="button" class="st-chip ev-chip ${EVL[s.st] || "free"}" data-st="${s.st}" aria-pressed="${!!EVL[s.st]}">${s.st} <small>${s.ev}</small></button>`).join("");
+  $$("#evChips .ev-chip").forEach(b => b.addEventListener("click", () => flip(b.dataset.st)));
   const tile = (k, label, col) => `<button type="button" class="ev-tile ${k} ${evFilter === k ? "on" : ""}" data-k="${k}" style="--c:${col}">
-      <span class="evl">${label}</span><b>${G[k].n.toLocaleString()}</b><span class="pp">path${G[k].n === 1 ? "" : "s"} · ${left.length ? (G[k].n / left.length * 100).toFixed(1) : "0.0"}% of outcomes</span><span class="pr">${evP(G[k].p)} likely</span></button>`;
-  $("#evTiles").innerHTML = tile("D", "Democrat wins", "var(--dem)") + tile("T", "269–269 tie", "var(--gold)") + tile("R", "Republican wins", "var(--rep)");
+      <span class="evl">${label}</span><b>${G[k].n.toLocaleString()}</b><span class="pp">${left.length ? (G[k].n / left.length * 100).toFixed(1) : "0.0"}%<span class="lg"> of outcomes</span></span><span class="pr">${evP(G[k].p)} chance</span></button>`;
+  $("#evTiles").innerHTML = tile("D", `Democrat<span class="lg"> wins</span>`, "var(--dem)") + tile("T", `<span class="lg">269–269 </span>Tie`, "var(--gold)") + tile("R", `Republican<span class="lg"> wins</span>`, "var(--rep)");
   $$("#evTiles .ev-tile").forEach(b => b.addEventListener("click", () => { evFilter = evFilter === b.dataset.k ? "all" : b.dataset.k; evShow = 25; renderEVPC(); }));
   const rows = left.filter(c => evFilter === "all" || c.w === evFilter).sort((a, b) => b.p - a.p);
   const name = { all: "Every outcome", D: "Democratic wins", T: "Ties", R: "Republican wins" }[evFilter];
   $("#evListTitle").textContent = `${name} · ${rows.length.toLocaleString()}`;
-  $("#evListNote").textContent = evFilter === "all" ? "Likeliest first. Tap a tile above to see only those outcomes." : "Likeliest first. Tap the tile again to see every outcome.";
+  $("#evListNote").textContent = evFilter === "all" ? "Likeliest first. Click a tile above to see only those outcomes." : "Likeliest first. Click the tile again to see every outcome.";
   $("#evList").innerHTML = rows.length ? rows.slice(0, evShow).map(c => {
     const over = c.w === "D" ? c.d - 270 : c.w === "R" ? 538 - c.d - 270 : 0;
     return `<div class="ev-row ${c.w}">

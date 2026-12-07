@@ -221,13 +221,24 @@ window.setTheme = function (t, quiet) {
   }
 
   /* ---------- Privacy notice: a panel along the bottom on the first visit ---------- */
+  // Visitors in the EEA, the UK and Switzerland get the European version, which asks for consent.
+  // Once the AdSense code (with Google's certified consent message) is on the page, Google's message
+  // takes over for them and this one steps aside, so nobody sees two banners.
+  const EU_TZ = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\/Longyearbyen)/;
+  let inEurope = false; try { inEurope = EU_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) {}
+  const googleCMP = () => !!(window.googlefc || document.querySelector('script[src*="fundingchoicesmessages"], script[src*="adsbygoogle"]'));
+  window.UTC_EU = inEurope;
   (() => {
     let seen = !!window.UTC_CONSENTED;
-    try { seen = seen || localStorage.getItem("utc-consent") === "1"; } catch (e) {}
-    if (seen) return;
+    try { seen = seen || localStorage.getItem("utc-consent") === "1" || (inEurope && localStorage.getItem("utc-consent-eu")); } catch (e) {}
+    if (seen || (inEurope && googleCMP())) return;
     const box = document.createElement("div");
     box.className = "consent"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Privacy notice"); box.setAttribute("data-noshot", "");
-    box.innerHTML = `<div class="wrap consent-in">
+    box.innerHTML = inEurope ? `<div class="wrap consent-in">
+      <div class="consent-text"><p>Unlock The Count asks visitors in the European Economic Area, the United Kingdom and Switzerland for consent before cookies and similar tools are used. The <a href="${page(root, "privacy/")}#europe">Privacy Policy</a> explains what is stored and why.</p>
+        <p>With consent, these tools are used to provide the services, measure visits, and show ads, including personalized ads from Google and its partners. Consent can be changed or withdrawn at any time under Privacy and Cookie Settings at the bottom of every page.</p></div>
+      <div class="consent-btns"><button type="button" class="btn-gold" id="consentOk" data-eu="yes">Consent</button><button type="button" class="btn-line" id="consentNo" data-eu="no">Do Not Consent</button><a class="btn-line" href="${page(root, "privacy/")}#europe">View Privacy Options</a></div>
+    </div>` : `<div class="wrap consent-in">
       <div class="consent-text"><p>By continuing, you acknowledge the <a href="${page(root, "privacy/")}">Privacy Policy</a> applies, including your current data.</p>
         <p>This site will also use tools to provide the services, personalize your experience, and for analytics, marketing, and advertising.</p></div>
       <div class="consent-btns"><button type="button" class="btn-gold" id="consentOk">Continue</button><a class="btn-line" href="${page(root, "privacy/")}">View Privacy Options</a></div>
@@ -236,11 +247,11 @@ window.setTheme = function (t, quiet) {
     // On the home page it waits for the opening animation to finish, then half a second more
     if (document.getElementById("intro") && !window.UTC_INTRO_DONE) addEventListener("utc-intro-end", () => setTimeout(show, 500), { once: true });
     else show();
-    box.querySelector("#consentOk").addEventListener("click", () => {
-      try { localStorage.setItem("utc-consent", "1"); } catch (e) {}
+    box.querySelectorAll("#consentOk, #consentNo").forEach(b => b.addEventListener("click", () => {
+      try { if (inEurope) localStorage.setItem("utc-consent-eu", b.dataset.eu); else localStorage.setItem("utc-consent", "1"); } catch (e) {}
       if (window.parent !== window) try { window.parent.postMessage({ ktr: "consent" }, "*"); } catch (e) {}
       box.classList.remove("on"); setTimeout(() => box.remove(), 350);
-    });
+    }));
     window.addEventListener("message", e => { if ((e.data || {}).ktr === "consent") box.remove(); });
   })();
 
@@ -251,9 +262,16 @@ window.setTheme = function (t, quiet) {
         <div class="foot-brand">${S.brandHTML}</div>
         <p class="fnote">${S.descriptor}</p>
         <a class="kofi" href="${S.kofi}" target="_blank" rel="noopener" data-noshot>${CUP} Support on Ko-fi</a>
-        <p class="src">${S.sources}<br>${S.nav.flatMap(n => [n, ...(n.children || []).filter(k => k.href !== n.href)]).map(n => `<a href="${pageH(root, n.href)}">${n.label}</a>`).join(" &nbsp;·&nbsp; ")}<br>${S.menu.map(m => `<a href="${page(root, m.href)}">${m.label}</a>`).join(" &nbsp;·&nbsp; ")}<br><span style="white-space:nowrap">Created by ${S.creator}</span></p>
+        <p class="src">${S.sources}<br>${S.nav.flatMap(n => [n, ...(n.children || []).filter(k => k.href !== n.href)]).map(n => `<a href="${pageH(root, n.href)}">${n.label}</a>`).join(" &nbsp;·&nbsp; ")}<br>${S.menu.map(m => `<a href="${page(root, m.href)}">${m.label}</a>`).join(" &nbsp;·&nbsp; ")}<br><a href="${page(root, "privacy/")}#europe" class="cookie-set">Privacy and Cookie Settings</a> &nbsp;·&nbsp; <span style="white-space:nowrap">Created by ${S.creator}</span></p>
       </div>`;
   });
+
+  // Privacy and Cookie Settings: reopens Google's consent message once it's on the site; otherwise
+  // European visitors get this site's notice back, and everyone else goes to the Privacy Policy
+  document.querySelectorAll("a.cookie-set").forEach(a => a.addEventListener("click", e => {
+    if (window.googlefc && googlefc.showRevocationMessage) { e.preventDefault(); googlefc.showRevocationMessage(); return; }
+    if (inEurope) { e.preventDefault(); try { localStorage.removeItem("utc-consent-eu"); } catch (x) {} location.reload(); }
+  }));
 
   // In-page links marked data-page also work from file://
   document.querySelectorAll("a[data-page]").forEach(a => { a.href = page(a.dataset.root || root, a.dataset.page); });

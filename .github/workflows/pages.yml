@@ -1,5 +1,6 @@
-# Publishes the site (the public/ folder) to GitHub Pages on every change to main:
-# https://unlockthecount.com/
+# The real site is https://unlockthecount.com/ (Cloudflare). The GitHub Pages copy is now only
+# redirects: every old jaysonfrascatore.github.io/UnlockTheCount/ link sends people to the same
+# page on unlockthecount.com, so Google sees one site instead of two identical ones.
 # One-time setup: repository Settings > Pages > Build and deployment > Source: GitHub Actions.
 name: Pages
 
@@ -36,8 +37,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: python3 tools/make_redirect_site.py redirect-site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: redirect-site
       - id: deployment
         uses: actions/deploy-pages@v4

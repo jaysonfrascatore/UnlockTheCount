@@ -90,3 +90,5 @@ for d in (PUB / "candidates").iterdir():
     if d.is_dir() and d.name not in keep:
         shutil.rmtree(d)
 print(f"built {made} candidate pages")
+# Each new page points search engines at its unlockthecount.com address
+import add_canonical; add_canonical.run()
