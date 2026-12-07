@@ -32,6 +32,12 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .hidden{display:none!important}
 /* Forecast tab: no boxes, full width, and no sideways scrolling on phones */
 #forecast .panel{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 10px}
+/* Build Your Map and Senate 2028 match the Primary Map: no box around the map, the map full width */
+#build > .wrap > .panel{background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+#senate .sm-count{background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+#senate .sm-layout{grid-template-columns:minmax(0,1fr)}
+#senate .sm-panel{position:static;background:none;border:0;box-shadow:none;border-radius:0;padding:0;max-width:760px}
+#forecast .usmap,#build .usmap,#senate .usmap{width:100%;height:auto}
 #forecast .grid2{margin-top:26px}
 @media (max-width:600px){
   #forecast .tbl{min-width:0;font-size:12.5px}
@@ -241,7 +247,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 
 <!-- ============ CURRENT FORECAST ============ -->
 <section class="block mode" id="forecast">
-  <div class="wrap">
+  <div class="wrap wrap-wide">
     <div class="panel" data-reveal>
       <div class="topline">
         <div class="odds d"><span class="who">Democratic nominee</span><b id="fD">–</b><span class="evs" id="fDev"></span></div>
@@ -327,7 +333,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 
 <!-- ============ BUILD YOUR MAP ============ -->
 <section class="block mode hidden" id="build">
-  <div class="wrap">
+  <div class="wrap wrap-wide">
     <div class="panel">
       <div class="eyebrow">Build your map</div>
       <h3>Pick a color, then click states</h3>
@@ -365,7 +371,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 
 <!-- ============ SENATE ============ -->
 <section class="block mode hidden" id="senate">
-  <div class="wrap">
+  <div class="wrap wrap-wide">
     <div class="sec-head"><div><div class="eyebrow">Senate 2028</div><h2>The Senate map</h2><p>The 34 seats up in 2028, from the same forecast as the presidential map. Click a state to call it for a party, and the seat count and chances update. Click again to switch, and a third time to go back to the forecast.</p></div></div>
     <div class="sm-count panel" id="sCount"></div>
     <div class="sm-layout">
