@@ -115,6 +115,8 @@ function simulate(states, n = FC.sims, seed = FC.seed){
   let dWins = 0, rWins = 0, ties = 0;
   const tip = {}, stWins = Object.fromEntries(states.map(s => [s.st, 0]));
   const order = [...states];
+  // For each 10-electoral-vote bar of the chart: how many simulations landed there, and how often each state went D in them
+  const bins = Array.from({ length: 54 }, () => ({ n: 0, wins: Object.fromEntries(states.map(s => [s.st, 0])) }));
   for (let i = 0; i < n; i++) {
     const nat = gauss(r) * FC.nationalError;
     let d = 0; const res = [];
@@ -124,6 +126,7 @@ function simulate(states, n = FC.sims, seed = FC.seed){
       res.push([s, m]);
     }
     hist[d]++;
+    const bn = bins[Math.min(53, Math.floor(d / 10))]; bn.n++; for (const [s, m] of res) if (m > 0) bn.wins[s.st]++;
     if (d >= 270) dWins++; else if (d <= 268) rWins++; else ties++;
     // tipping point: sort by margin toward the winner, find the state that crosses 270
     const win = d >= 270 ? 1 : d <= 268 ? -1 : 0;
@@ -134,7 +137,7 @@ function simulate(states, n = FC.sims, seed = FC.seed){
   }
   let acc = 0, median = 0; for (let e = 0; e <= 538; e++) { acc += hist[e]; if (acc >= n / 2) { median = e; break; } }
   const mean = hist.reduce((t, c, e) => t + c * e, 0) / n;
-  return { n, hist, pD: dWins / n, pR: rWins / n, pTie: ties / n, median, mean,
+  return { n, hist, bins, pD: dWins / n, pR: rWins / n, pTie: ties / n, median, mean,
     tipping: Object.entries(tip).map(([st, c]) => ({ st, share: c / n })).sort((a, b) => b.share - a.share),
     stWins: Object.fromEntries(Object.entries(stWins).map(([k, v]) => [k, v / n])) };
 }

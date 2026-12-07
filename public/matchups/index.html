@@ -157,6 +157,9 @@ html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
 .combo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .combo:last-child{border-bottom:0}
 .combo .p{margin-left:auto;font-weight:800;color:var(--gold)}
+#histChart .hbar{cursor:pointer}#histChart .hbar.empty{cursor:default}
+#histChart .hbar .bar{opacity:.9;transition:opacity .15s}#histChart .hbar:hover .bar{opacity:1;stroke:var(--ink);stroke-width:1}
+#histChart.has-on .hbar:not(.on) .bar{opacity:.35}#histChart .hbar.on .bar{opacity:1;stroke:var(--ink);stroke-width:1.5}
 button.combo{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;padding:10px 8px;border-radius:8px}
 button.combo:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}
 button.combo.on{background:color-mix(in srgb,var(--gold) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -5558,7 +5561,7 @@ function renderForecast(){
   drawMap("#fMap", fill, showState, true);
   chipRow("#fChips", [...SMALL, ...DISTRICTS], fill, st => byId[st] && byId[st].rating, showState);
   // Nothing is picked until someone clicks a state
-  combo = null;
+  combo = null; binSel = null;
   if (selected) showState(selected, true); else $("#fDetail").innerHTML = `<div class="eyebrow">State forecast</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state on the map for its forecast margin, its chance and how often it decides the election.</p>`;
 
   // EVPC
@@ -5575,7 +5578,7 @@ function renderForecast(){
   $$("#evpcList .combo").forEach(b => b.addEventListener("click", () => showCombo(+b.dataset.i)));
 
   drawHist(sim);
-  $("#histSub").textContent = `The Democrat's electoral votes in each simulated election. Median ${sim.median}. Blue bars are Democratic wins, red Republican, gold a tie.`;
+  $("#histSub").textContent = `The Democrat's electoral votes in each simulated election. Median ${sim.median}. Blue bars are Democratic wins, red Republican, gold a tie. Click a bar to see the map in those simulations.`;
   $("#tipList").innerHTML = sim.tipping.slice(0, 6).map(t => `<div class="poll-line"><span><b>${byId[t.st].name}</b> <span style="color:var(--ink-3)">· ${byId[t.st].ev} EV</span></span><span style="font-weight:800;color:var(--gold)">${pc1(t.share)}</span></div>`).join("");
 
   // States in play table
@@ -5595,7 +5598,11 @@ function renderForecast(){
 let combo = null;
 const PICK_HTML = `<div class="eyebrow">State forecast</div><h3 style="margin-top:6px">Pick a state</h3><p class="note">Click any state on the map for its forecast margin, its chance and how often it decides the election. Click it again to deselect it.</p>`;
 function forecastFill(st){ const s = F.states.find(x => x.st === st); return s ? RCOL(s.rating) : "var(--none)"; }
+// A clicked bar of the 11,111-simulation chart: each state colored by how often it went D in those simulations
+let binSel = null;
+const binShade = p => p >= 0.9 ? "var(--safeD)" : p >= 0.7 ? "var(--likelyD)" : p > 0.5 ? "var(--leanD)" : p === 0.5 ? "var(--toss)" : p > 0.3 ? "var(--leanR)" : p > 0.1 ? "var(--likelyR)" : "var(--safeR)";
 function comboFill(st){
+  if (binSel != null) { const b = F.sim.bins[binSel], w = b && b.wins[st]; if (b && b.n && w != null) return binShade(w / b.n); }
   const c = combo != null && F.ev.likely[combo];
   if (c) { if (c.dStates.includes(st)) return "var(--dem)"; if (c.rStates.includes(st)) return "var(--rep)"; }
   return forecastFill(st);
@@ -5612,7 +5619,28 @@ function clearState(){
   if (combo != null) showCombo(combo, true); else $("#fDetail").innerHTML = PICK_HTML;
   return false;
 }
+function showBin(i){
+  const back = () => { binSel = null; drawHist(F.sim); repaint(); if (combo != null) showCombo(combo, true); else if (selected) showState(selected, true); else $("#fDetail").innerHTML = PICK_HTML; };
+  if (binSel === i) return back();
+  const b = F.sim.bins[i]; if (!b || !b.n) return;
+  binSel = i; combo = null; $$("#evpcList .combo").forEach(x => x.classList.remove("on"));
+  selected = null; $$("#fMap path").forEach(p => p.classList.remove("sel"));
+  drawHist(F.sim); repaint();
+  const lo = i * 10, hi = Math.min(538, lo + 9), share = b.n / F.sim.n;
+  const who = hi < 269 ? "R" : lo >= 270 ? "D" : "mix";
+  // The states that swing in these simulations, closest to a coin flip first
+  const swing = F.states.map(s => ({ s, p: b.wins[s.st] / b.n })).filter(x => x.p > 0.02 && x.p < 0.98).sort((a, c) => Math.abs(a.p - 0.5) - Math.abs(c.p - 0.5)).slice(0, 8);
+  $("#fDetail").innerHTML = `<div class="eyebrow">${b.n.toLocaleString()} of ${F.sim.n.toLocaleString()} simulations · ${pc1(share)}</div>
+    <h3 style="margin-top:6px">${who === "D" ? "Democrat wins" : who === "R" ? "Republican wins" : "Right at the line"}</h3>
+    <div class="big" style="color:${who === "D" ? "var(--dem)" : who === "R" ? "var(--rep)" : "var(--gold)"}">${lo}–${hi} <span style="font-size:.45em">D electoral votes</span></div>
+    <p class="note">The map shows how often each state went to the Democrat in just these simulations: dark blue almost always, dark red almost never.</p>
+    ${swing.length ? `<dl>${swing.map(x => `<dt>${x.s.name}</dt><dd>D in ${pc(x.p)}</dd>`).join("")}</dl>` : ""}
+    <p class="note"><button type="button" class="pt-link" id="binOff">Back to the forecast</button></p>`;
+  $("#binOff").addEventListener("click", back);
+  $("#fMap").scrollIntoView({ behavior: "smooth", block: "center" });
+}
 function showCombo(i, keep){
+  if (binSel != null) { binSel = null; drawHist(F.sim); }
   if (combo === i && !keep) { combo = null; $$("#evpcList .combo").forEach(b => b.classList.remove("on")); repaint(); if (selected) showState(selected, true); else $("#fDetail").innerHTML = PICK_HTML; return; }
   combo = i; const c = F.ev.likely[i];
   $$("#evpcList .combo").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
@@ -5631,6 +5659,7 @@ function showCombo(i, keep){
 }
 function showState(st, force){
   const s = F.states.find(x => x.st === st); if (!s) return;
+  if (binSel != null) { binSel = null; drawHist(F.sim); repaint(); }
   if (st === selected && !force) return clearState();
   selected = st;
   $$("#fMap path").forEach(p => p.classList.toggle("sel", p.dataset.st === st));
@@ -5662,10 +5691,11 @@ function drawHist(sim){
   const bw = (W - L - R) / 54 - 1.5;
   let g = "";
   [0, 0.5, 1].forEach(f => { const yy = y(max * f); g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${(max * f / sim.n * 100).toFixed(1)}%</text>`; });
-  bins.forEach(b => { const col = b.e + 9 < 269 ? "var(--rep)" : b.e >= 270 ? "var(--dem)" : "var(--gold)"; g += `<rect x="${x(b.e) + .75}" y="${y(b.c)}" width="${bw}" height="${H - B - y(b.c)}" rx="1.5" fill="${col}" opacity=".9"><title>${b.e}–${b.e + 9} D electoral votes: ${(b.c / sim.n * 100).toFixed(1)}%</title></rect>`; });
+  bins.forEach(b => { const col = b.e + 9 < 269 ? "var(--rep)" : b.e >= 270 ? "var(--dem)" : "var(--gold)"; g += `<g class="hbar${b.c ? "" : " empty"}${binSel === b.e / 10 ? " on" : ""}" data-b="${b.e / 10}"><rect class="hit" x="${x(b.e)}" y="${T}" width="${bw + 1.5}" height="${H - B - T}" fill="transparent"/><rect class="bar" x="${x(b.e) + .75}" y="${y(b.c)}" width="${bw}" height="${H - B - y(b.c)}" rx="1.5" fill="${col}"><title>${b.e}–${Math.min(538, b.e + 9)} D electoral votes: ${(b.c / sim.n * 100).toFixed(1)}%</title></rect></g>`; });
   g += `<line x1="${x(270)}" x2="${x(270)}" y1="${T - 4}" y2="${H - B}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/><text x="${x(270) + 6}" y="${T + 8}" fill="var(--gold)" style="fill:var(--gold);font-weight:800">270</text>`;
   [0, 100, 200, 300, 400, 538].forEach(e => g += `<text x="${x(e)}" y="${H - 10}" text-anchor="middle">${e}</text>`);
-  $("#histChart").innerHTML = g;
+  $("#histChart").innerHTML = g; $("#histChart").classList.toggle("has-on", binSel != null);
+  $$("#histChart .hbar:not(.empty)").forEach(el => el.addEventListener("click", () => showBin(+el.dataset.b)));
 }
 
 function drawTrend(trend){
