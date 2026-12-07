@@ -36,7 +36,7 @@ const COLLECTION = [
     tag: "The chance each 2028 hopeful declares.",
     desc: "The probability each person declares a candidacy for president, from the Decision Maze, simulated 11,111 times. The Viability Market opens for each candidate the day they declare.",
     features: ["Presidential Probability for every candidate", "Every input and weight, listed one by one", "A profile and a Viability Market for every candidate", "Trend lines on a fixed 0% to 100% scale"] },
-  { id: "forecast-2028", name: "2028 Forecast", edition: "Presidential", icon: "dome", accent: "#7a2f2b", status: "soon", page: "matchups/", line: "National",
+  { id: "forecast-2028", name: "2028 Forecast", edition: "Presidential", icon: "dome", accent: "#7a2f2b", status: "soon", page: "matchups/#forecast", line: "National",
     tag: "Who wins the nomination, and the White House.",
     desc: "A full forecast model for both primaries and the general election, built on Presidential Probability, the Viability Market and the polling averages. Odds for every candidate and every state.",
     features: ["Nomination odds for each party", "State-by-state general election odds", "Thousands of simulated elections", "Daily updates once primaries are close"] },

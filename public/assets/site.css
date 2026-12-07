@@ -2498,7 +2498,7 @@ a.hx-prod:hover .hx-mz .m2{transform:translateX(8%) rotate(9deg) scale(.86)}
 /* Viability Market: Today and Forecast tags on the range, and the candidate's own polls */
 .ladder li.now:not(.on){border-color:var(--line-2);border-style:dashed}
 .lad-tg{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;font:700 10.5px/1.6 var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;font-style:normal;vertical-align:1px}
-.lad-tg.fc{background:var(--gold);color:#14110b}
+.lad-tg.fc{background:var(--gold);color:var(--on-accent)}
 .lad-tg.now{border:1px solid var(--line-2);color:var(--ink-2)}
 .ladder li.on span .lad-tg.now{color:var(--ink-2);font-weight:700}
 .mv-pe{margin-top:20px}

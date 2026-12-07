@@ -24,7 +24,7 @@ const CALENDAR = [
 /* Every tool on the site. key = which section it lives in, page = where it links.
    status: "live" | "beta" | "soon" */
 const TOOLS = [
-  { key: "Races",           name: "2028 Forecast",       page: "matchups/",                desc: "Who's likely to win the nomination and the White House.", status: "soon" },
+  { key: "Races",           name: "2028 Forecast",       page: "matchups/#forecast",                desc: "Who's likely to win the nomination and the White House.", status: "soon" },
   { key: "Races",           name: "Senate 2028",         page: "matchups/#senate",         desc: "Probability tracker and path to the majority.", status: "soon" },
   { key: "Matchups",     name: "Electoral Analysis",  page: "matchups/#forecast",    desc: "The 2028 forecast, simulations and a build-your-own map.", status: "beta" },
   { key: "Matchups",     name: "Primary Map",         page: "matchups/#primary",     desc: "Pick a winner in every state for each party's primary.", status: "beta" },

@@ -26,6 +26,42 @@
   --none:#e6dfd0; --mapStroke:var(--bg);
 }
 html.dark{ --none:#2a261f; --leanR:#d98a84; --leanD:#8eaee6; }
+/* Matchups: the back link, the tool cards and the EVPC */
+.mu-back{display:block;width:max-content;margin:6px auto 12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.mu-back:hover{text-decoration:underline}.mu-back[hidden]{display:none}
+.ev-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ev-count b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(56px,9vw,96px);line-height:.95;color:var(--ink)}
+.ev-count span{display:block;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.ev-how{margin-top:4px}
+.ev-states{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ev-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line-2);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.ev-st:hover{border-color:var(--gold)}.ev-st:active{transform:scale(.97)}
+.ev-st b{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1}
+.ev-st .nm{font-size:13px;color:var(--ink-2)}.ev-st .evn{font-size:12px;font-weight:800;color:var(--ink-3)}
+.ev-st .ch{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ev-st.D{background:var(--dem);border-color:var(--dem)}.ev-st.R{background:var(--rep);border-color:var(--rep)}
+.ev-st.D *,.ev-st.R *{color:#fff!important}
+.ev-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.ev-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;border-radius:16px;border:1.5px solid var(--line-2);border-top:5px solid var(--c);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.ev-tile:hover{border-color:var(--c)}
+.ev-tile.on{background:color-mix(in srgb,var(--c) 12%,transparent);border-color:var(--c)}
+.ev-tile .evl{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.ev-tile b{font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.05}
+.ev-tile .pp{font-size:13px;color:var(--ink-2)}.ev-tile .pr{font-size:13px;font-weight:800;color:var(--ink)}
+.ev-lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px;padding-bottom:8px;border-bottom:1px solid var(--line-2)}
+.ev-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.ev-row .res{font-weight:800;font-size:16px}.ev-row.D .res{color:var(--dem)}.ev-row.R .res{color:var(--rep)}.ev-row.T .res{color:var(--gold)}
+.ev-row .res small{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.ev-row .tags{display:flex;flex-wrap:wrap;gap:5px}
+.ev-row .tag{font-size:11px;font-weight:800;padding:3px 7px;border-radius:5px;color:#fff}
+.ev-row .tag.D{background:var(--dem)}.ev-row .tag.R{background:var(--rep)}.ev-row .tag.lk{box-shadow:0 0 0 2px var(--gold)}
+.ev-row .p{text-align:right;font-weight:800;color:var(--gold)}
+@media (max-width:640px){
+  .ev-states{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ev-st{padding:9px 11px;gap:0}.ev-st b{font-size:22px}.ev-st .nm{font-size:12px}.ev-st .ch{margin-top:2px}
+  .ev-tiles{grid-template-columns:1fr}
+  .ev-tile{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}.ev-tile .evl{width:100%}.ev-tile b{font-size:34px}
+  .ev-row{grid-template-columns:1fr auto;row-gap:6px}.ev-row .tags{grid-column:1/-1;grid-row:2}
+}
 .mode-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .mode-tabs a{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:11px 18px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);transition:all .3s}
 .mode-tabs a.on{background:var(--gold-grad);color:var(--on-accent);border-color:transparent;box-shadow:0 8px 22px -10px color-mix(in srgb,var(--gold) 70%,transparent)}
@@ -233,17 +269,37 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <main>
 <section class="page-hero">
   <div class="wrap" data-head>
-    <h1>Matchups</h1>
-    <p>The Unlock The Count forecast for 2028: every state's chance, every combination of the states in play, and 11,111 simulated elections. Or build your own map.</p>
-    <nav class="mode-tabs" style="margin-top:24px" id="modeTabs">
-      <a href="#forecast" data-mode="forecast" class="on">Forecast</a>
-      <a href="#hypothetical" data-mode="hypothetical">Hypothetical Matchups</a>
-      <a href="#build" data-mode="build">Build Your Map</a>
-      <a href="#primary" data-mode="primary">Primary Map</a>
-      <a href="#senate" data-mode="senate">Senate 2028</a>
-    </nav>
+    <a class="mu-back" href="#all" id="muBack" hidden>← All matchup tools</a>
+    <h1 id="muTitle">Matchups</h1>
+    <p id="muLead">The 2028 forecast and every tool built on it. Pick one to open it.</p>
   </div>
 </section>
+
+<!-- ============ ALL TOOLS ============ -->
+<section class="block mode hidden" id="all">
+  <div class="wrap">
+    <div class="trackers mu-hub" id="muHub"></div>
+  </div>
+</section>
+
+<!-- ============ EVPC ============ -->
+<section class="block mode hidden" id="evpc">
+  <div class="wrap wrap-wide">
+    <div class="ev-top">
+      <div class="ev-count"><b id="evN">0</b><span id="evNl">possible outcomes</span></div>
+      <button type="button" class="btn" id="evReset">Reset</button>
+    </div>
+    <p class="note" id="evBase"></p>
+    <div class="eyebrow" style="margin-top:22px">States in play</div>
+    <p class="note ev-how">Tap a state to give it to the Democrat. Tap again for the Republican, and a third time to set it free.</p>
+    <div class="ev-states" id="evStates"></div>
+    <div class="ev-tiles" id="evTiles"></div>
+    <div class="ev-lhead"><div class="eyebrow" id="evListTitle"></div><span class="note" id="evListNote"></span></div>
+    <div id="evList"></div>
+    <div style="text-align:center;margin-top:16px"><button type="button" class="btn" id="evMore" hidden></button></div>
+  </div>
+</section>
+
 
 <!-- ============ CURRENT FORECAST ============ -->
 <section class="block mode" id="forecast">
@@ -280,7 +336,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
         <h3>Every combination</h3>
         <p class="sub" id="evpcSub"></p>
         <div class="combo-stats" id="evpcStats"></div>
-        <p class="note" style="margin-top:12px">The most likely combinations are under the map. Click one to see it on the map.</p>
+        <p class="note" style="margin-top:12px">The most likely combinations are under the map. Click one to see it on the map, or <a href="#evpc" style="color:var(--gold);font-weight:800">open the EVPC</a> to go through every one.</p>
       </div>
       <div class="panel" data-reveal>
         <div class="eyebrow">11,111 simulations</div>
@@ -326,7 +382,6 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <!-- ============ HYPOTHETICAL MATCHUPS ============ -->
 <section class="block mode hidden" id="hypothetical">
   <div class="wrap">
-    <div class="sec-head"><div><div class="eyebrow">Hypothetical Matchups</div><h2>Head to head</h2><p>Possible 2028 general elections, each with its own forecast and polling. Click one to open it.</p></div></div>
     <div class="hm-grid" id="hmGrid"></div>
   </div>
 </section>
@@ -372,7 +427,6 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <!-- ============ SENATE ============ -->
 <section class="block mode hidden" id="senate">
   <div class="wrap wrap-wide">
-    <div class="sec-head"><div><div class="eyebrow">Senate 2028</div><h2>The Senate map</h2><p>The 34 seats up in 2028, from the same forecast as the presidential map. Click a state to call it for a party, and the seat count and chances update. Click again to switch, and a third time to go back to the forecast.</p></div></div>
     <div class="sm-count panel" id="sCount"></div>
     <div class="sm-layout">
       <div>
@@ -5901,18 +5955,120 @@ function renderSenate(){
 /* =========================================================
    MODE TABS
    ========================================================= */
-const MODES = ["forecast", "hypothetical", "build", "primary", "senate"];
+/* =========================================================
+   EVPC: every combination of the states in play
+   ========================================================= */
+const EVL = {};          // locked states: st -> "D" or "R"
+let evFilter = "all", evShow = 25;
+const EV_STATES = 10;
+const evP = p => p > 0 && p < 0.001 ? "<0.1%" : pc1(p);
+// The states in play: the ten closest to the tipping point (the state that delivers the 270th electoral vote).
+// States more Democratic than all of them go to the Democrat; states more Republican go to the Republican.
+function evpcField(){
+  const order = [...F.states].sort((a, b) => b.margin - a.margin);
+  let acc = 0, tip = 0; for (let i = 0; i < order.length; i++) { acc += order[i].ev; if (acc >= 270) { tip = i; break; } }
+  const tm = order[tip].margin;
+  const pick = [...order].sort((a, b) => Math.abs(a.margin - tm) - Math.abs(b.margin - tm)).slice(0, EV_STATES);
+  const lo = Math.min(...pick.map(x => x.margin)), hi = Math.max(...pick.map(x => x.margin));
+  const rest = order.filter(x => !pick.includes(x));
+  return { toss: pick.sort((a, b) => b.ev - a.ev || a.st.localeCompare(b.st)), tipSt: order[tip], tm,
+    baseD: rest.filter(x => x.margin > hi).reduce((t, x) => t + x.ev, 0), baseR: rest.filter(x => x.margin < lo).reduce((t, x) => t + x.ev, 0) };
+}
+// How likely each combination is: the share of 11,111 simulations where the states in play fell exactly that way.
+// The simulations move states together (one national miss plus each state's own), the same as the forecast.
+function evpcSims(toss){
+  const cnt = new Map(), r = rng(FC.seed + 777), n = FC.sims;
+  for (let k = 0; k < n; k++) {
+    const nat = gauss(r) * FC.nationalError; let mask = 0;
+    toss.forEach((s, i) => { if (s.margin + nat + gauss(r) * FC.stateError > 0) mask |= 1 << i; });
+    cnt.set(mask, (cnt.get(mask) || 0) + 1);
+  }
+  return { cnt, n };
+}
+function renderEVPC(){
+  if (!F._evpc) { const f = evpcField(); F._evpc = { f, sims: evpcSims(f.toss) }; }
+  const ev = F._evpc.f, SIM = F._evpc.sims, toss = ev.toss, n = toss.length;
+  // every combination, with how often it came up in the simulations
+  const all = [];
+  for (let mask = 0; mask < 2 ** n; mask++) {
+    let d = ev.baseD;
+    for (let i = 0; i < n; i++) if (mask & (1 << i)) d += toss[i].ev;
+    all.push({ mask, d, p: (SIM.cnt.get(mask) || 0) / SIM.n, w: d >= 270 ? "D" : d === 269 ? "T" : "R" });
+  }
+  const sideOf = (c, i) => c.mask & (1 << i) ? "D" : "R";
+  const left = all.filter(c => toss.every((s, i) => !EVL[s.st] || EVL[s.st] === sideOf(c, i)));
+  const pAll = left.reduce((t, c) => t + c.p, 0) || 1;   // with states locked, chances are out of the simulations where those states went that way
+  const grp = k => { const g = left.filter(c => c.w === k); return { n: g.length, p: g.reduce((t, c) => t + c.p, 0) / pAll }; };
+  const G = { D: grp("D"), T: grp("T"), R: grp("R") };
+  const locked = Object.keys(EVL).length;
+  $("#evN").textContent = left.length.toLocaleString();
+  $("#evNl").textContent = locked ? `possible outcome${left.length === 1 ? "" : "s"} left, out of ${all.length.toLocaleString()}` : `possible outcomes from ${n} states in play`;
+  $("#evBase").innerHTML = `The states in play are the ${n} closest to the tipping point in the forecast, the state that delivers the 270th electoral vote (now ${ev.tipSt.name}, ${fmtM(ev.tm)}), so the list moves with the polls. Every state more Democratic than these goes to the Democrat, starting them at <b style="color:var(--dem)">${ev.baseD}</b>, and every state more Republican goes to the Republican, starting them at <b style="color:var(--rep)">${ev.baseR}</b>. How likely each outcome is comes from ${SIM.n.toLocaleString()} simulations, where states move together the way they do in the forecast.`;
+  $("#evReset").hidden = !locked;
+  $("#evStates").innerHTML = toss.map(s => `<button type="button" class="ev-st ${EVL[s.st] || ""}" data-st="${s.st}" aria-pressed="${!!EVL[s.st]}">
+      <b>${s.st}</b><span class="nm">${s.name}</span><span class="evn">${s.ev} EV</span>
+      <span class="ch">${EVL[s.st] ? (EVL[s.st] === "D" ? "Democrat" : "Republican") : `D ${pc(s.pD)} · R ${pc(1 - s.pD)}`}</span></button>`).join("");
+  $$("#evStates .ev-st").forEach(b => b.addEventListener("click", () => { const st = b.dataset.st; EVL[st] = !EVL[st] ? "D" : EVL[st] === "D" ? "R" : undefined; if (!EVL[st]) delete EVL[st]; evShow = 25; renderEVPC(); }));
+  const tile = (k, label, col) => `<button type="button" class="ev-tile ${k} ${evFilter === k ? "on" : ""}" data-k="${k}" style="--c:${col}">
+      <span class="evl">${label}</span><b>${G[k].n.toLocaleString()}</b><span class="pp">path${G[k].n === 1 ? "" : "s"} · ${left.length ? (G[k].n / left.length * 100).toFixed(1) : "0.0"}% of outcomes</span><span class="pr">${evP(G[k].p)} likely</span></button>`;
+  $("#evTiles").innerHTML = tile("D", "Democrat wins", "var(--dem)") + tile("T", "269–269 tie", "var(--gold)") + tile("R", "Republican wins", "var(--rep)");
+  $$("#evTiles .ev-tile").forEach(b => b.addEventListener("click", () => { evFilter = evFilter === b.dataset.k ? "all" : b.dataset.k; evShow = 25; renderEVPC(); }));
+  const rows = left.filter(c => evFilter === "all" || c.w === evFilter).sort((a, b) => b.p - a.p);
+  const name = { all: "Every outcome", D: "Democratic wins", T: "Ties", R: "Republican wins" }[evFilter];
+  $("#evListTitle").textContent = `${name} · ${rows.length.toLocaleString()}`;
+  $("#evListNote").textContent = evFilter === "all" ? "Likeliest first. Tap a tile above to see only those outcomes." : "Likeliest first. Tap the tile again to see every outcome.";
+  $("#evList").innerHTML = rows.length ? rows.slice(0, evShow).map(c => {
+    const over = c.w === "D" ? c.d - 270 : c.w === "R" ? 538 - c.d - 270 : 0;
+    return `<div class="ev-row ${c.w}">
+      <span class="res">${c.w === "D" ? "D " + c.d : c.w === "R" ? "R " + (538 - c.d) : "Tie"}<small>${c.w === "T" ? "269–269" : `${c.d}–${538 - c.d}${over ? " · +" + over + " over 270" : " · exactly 270"}`}</small></span>
+      <span class="tags">${toss.map((s, i) => `<span class="tag ${sideOf(c, i)} ${EVL[s.st] ? "lk" : ""}">${s.st}</span>`).join("")}</span>
+      <span class="p">${evP(c.p / pAll)}</span></div>`; }).join("") : `<p class="note">No outcome ends this way with those states locked.</p>`;
+  const more = $("#evMore"); more.hidden = rows.length <= evShow;
+  more.textContent = `Show all ${rows.length.toLocaleString()}`;
+}
+$("#evMore").addEventListener("click", () => { evShow = Infinity; renderEVPC(); });
+$("#evReset").addEventListener("click", () => { Object.keys(EVL).forEach(k => delete EVL[k]); evFilter = "all"; evShow = 25; renderEVPC(); });
+
+const MODES = ["all", "forecast", "evpc", "hypothetical", "build", "primary", "senate"];
+// Each tool: its card on the Matchups page and its title when open
+const MU_TOOLS = {
+  forecast:     { title: "Forecast", eyebrow: "Presidential · 2028", thumb: "mu-forecast", card: "Every state's chance and 11,111 simulated elections, from the weighted forecast.", lead: "The Unlock The Count forecast for 2028: every state's chance, the most likely outcomes and 11,111 simulated elections." },
+  evpc:         { title: "EVPC", eyebrow: "Electoral Vote Probability Calculator", thumb: "mu-evpc", card: "Every way the states in play could fall. Lock in states and see how many paths are left to a win or a 269–269 tie.", lead: "The Electoral Vote Probability Calculator. Every way the states in play could fall, and how many of those paths end in a win for each side or a 269–269 tie." },
+  hypothetical: { title: "Hypothetical Matchups", eyebrow: "Head to head", thumb: "mu-hypothetical", card: "Possible 2028 general elections, each with its own forecast and polling.", lead: "Possible 2028 general elections, each with its own forecast and polling. Click one to open it." },
+  build:        { title: "Build Your Map", eyebrow: "Your map", thumb: "mu-build", card: "Pick a color, then click states. Start from the forecast, the 2024 results or a blank map.", lead: "Pick a color, then click states. Start from the forecast, the 2024 results or a blank map." },
+  primary:      { title: "Primary Map", eyebrow: "Primaries · 2028", thumb: "mu-primary", card: "Both parties' primaries, from the early states through Super Tuesday, with delegates and nomination odds.", lead: "Both parties' primaries, from the early states through Super Tuesday. Use the forecast or make your own predictions." },
+  senate:       { title: "Senate 2028", eyebrow: "Path to the majority", thumb: "mu-senate", card: "The 34 seats up in 2028. Call any race and watch the seat count and chances update.", lead: "The 34 seats up in 2028, from the same forecast as the presidential map. Click a state to call it for a party, and the seat count and chances update. Click again to switch, and a third time to go back to the forecast." }
+};
+$("#muHub").innerHTML = Object.entries(MU_TOOLS).map(([id, t]) => `<div class="tracker" data-reveal>
+    <a class="tracker-art" href="#${id}" tabindex="-1"><img src="../thumbs/${t.thumb}.jpg" alt="" loading="lazy"></a>
+    <div class="tracker-body"><div class="eyebrow">${t.eyebrow}</div><h3><a href="#${id}">${t.title}</a></h3><p>${t.card}</p><a class="go" href="#${id}">Open ${t.title} →</a></div></div>`).join("");
 function setMode(mode){
   if (mode === "general") mode = "forecast";
-  if (!MODES.includes(mode)) mode = "forecast";
+  if (!MODES.includes(mode)) mode = "all";
   $$(".mode").forEach(s => s.classList.toggle("hidden", s.id !== mode));
-  $$("#modeTabs a").forEach(a => a.classList.toggle("on", a.dataset.mode === mode));
+  const t = MU_TOOLS[mode];
+  $("#muTitle").textContent = t ? t.title : "Matchups";
+  $("#muLead").textContent = t ? t.lead : "The 2028 forecast and every tool built on it. Pick one to open it.";
+  $("#muBack").hidden = !t;
+  document.title = (t ? t.title + " · " : "") + "Matchups · Unlock The Count";
+  if (mode !== "all") window.scrollTo(0, 0);
+  if (mode === "evpc" && F) renderEVPC();
   // The Primary Map is the same tool as Primary Path in Tools
   if (mode === "senate" && !window._smOn && F) { window._smOn = true; renderSenateMap(); }
   if (mode === "primary" && !window._ptOn) { window._ptOn = true; loadMarket().then(M => { window.MARKET = M; renderPrimaryTool("#primaryTool", M); }); }
 }
-$$("#modeTabs a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); try { history.replaceState(null, "", "#" + a.dataset.mode); } catch (x) {} setMode(a.dataset.mode); }));
 window.addEventListener("hashchange", () => setMode(location.hash.slice(1)));
+// Links between tools (#evpc, #all…) switch tools without the browser jumping down to the section
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  const m = a.getAttribute("href").slice(1); if (!MODES.includes(m)) return;
+  e.preventDefault();
+  try { history.pushState(null, "", m === "all" ? location.pathname + location.search : "#" + m); } catch (x) {}
+  setMode(m); window.scrollTo(0, 0);
+});
+window.addEventListener("popstate", () => { setMode(location.hash.slice(1)); window.scrollTo(0, 0); });
+// A tool's link lands at the top of the page with its title, not scrolled down to the tool
+window.addEventListener("load", () => { if (location.hash) setTimeout(() => window.scrollTo(0, 0), 0); });
 setMode(location.hash.slice(1));
 
 /* =========================================================
@@ -5926,6 +6082,7 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
 
   F = runForecast(POLLS);
   renderForecast();
+  if (location.hash === "#evpc") renderEVPC();
   if (location.hash === "#senate" && !window._smOn) { window._smOn = true; renderSenateMap(); }
   $("#hmGrid").innerHTML = MATCHUP_PAGES.map(m => {
     const ALL = POLLS.concat(window.PRE_POLLS || []), k = matchupKey(ALL, m), lp = k && latestFor(POLLS, k), a = lp && averageAsOf(POLLS, k, lp);
