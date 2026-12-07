@@ -47,9 +47,16 @@
     <div class="eyebrow">All or Filibuster · An Unlock The Count tracker</div>
     <h1>Will Democrats end the filibuster?</h1>
     <p class="lead">Major legislation needs 60 votes in the Senate to pass. Democrats will have 56 seats. Ending the filibuster only takes a simple majority, 51 votes, so Democrats could do it on their own if enough of them agree.</p>
+    <p class="sv-upd" id="svUpd"></p>
+    <nav class="sv-tabs" id="svTabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" data-view="tracker" aria-selected="true">Latest Tracker</button>
+      <button type="button" role="tab" data-view="predict" aria-selected="false">Create Predictions</button>
+      <button type="button" role="tab" data-view="updates" aria-selected="false">Previous Updates</button>
+    </nav>
   </div>
 </section>
 
+<div class="sv-view" data-view="tracker">
 <section class="sv-sec">
   <div class="wrap wrap-wide">
     <div class="sv-card">
@@ -57,7 +64,11 @@
       <div class="sv-bar" id="svBar"></div>
       <div class="sv-key" id="svKey" role="toolbar" aria-label="Show one position"></div>
       <div class="sv-pick" id="svPick" hidden></div>
-      <div class="sv-chamber" id="svChamber"></div>
+      <div class="sv-stage">
+        <div class="sv-chamber" id="svChamber"></div>
+        <aside class="sv-record" id="svRecord" aria-live="polite"></aside>
+      </div>
+      <div class="sv-caption" id="svCaption" aria-live="polite"></div>
       <p class="note sv-how">Each marble is a senator, filled with where they stand. All 56 are Democrats. The dashed line is the 51st vote. Click a bar or a key to see who's in it, and tap or hover a marble for what they've said.</p>
     </div>
   </div>
@@ -69,6 +80,34 @@
     <p class="note sv-src">Sources: <a href="https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/" target="_blank" rel="noopener">Washington Examiner</a>, <a href="https://thehill.com/homenews/senate/6234676-senate-democrats-filibuster-clash/" target="_blank" rel="noopener">The Hill</a>, <a href="https://ctmirror.org/2026/12/01/blumenthal-backs-schumer-for-majority-leader-murphy-misses-vote/" target="_blank" rel="noopener">CT Mirror</a>, <a href="https://www.foxnews.com/politics/schumer-eyes-reshaping-washington-move-republicans-refused-filibuster" target="_blank" rel="noopener">Fox News</a>, <a href="https://time.com/article/2026/12/01/democrats-senate-filibuster-reform/" target="_blank" rel="noopener">TIME</a>, <a href="https://www.washingtontimes.com/news/2026/nov/29/senate-democrats-eye-elimination-filibuster-pass-left-wing-agenda/" target="_blank" rel="noopener">The Washington Times</a>, <a href="https://world-today-journal.com/senate-democrats-split-over-filibuster-reform-after-winning-56-seat-majority/" target="_blank" rel="noopener">World Today Journal</a>. The new Senate is sworn in January 3, 2027.</p>
   </div>
 </section>
+</div>
+
+<div class="sv-view" data-view="predict" hidden>
+<section class="sv-sec">
+  <div class="wrap wrap-wide">
+    <p class="disclaimer"><b>Prediction mode.</b> Everything on this tab is a prediction you make. It is not where senators actually stand. For reported positions, see the Latest Tracker.</p>
+    <div class="sv-card" style="margin-top:18px">
+      <div class="sv-count" id="pCount"></div>
+      <div class="sv-bar" id="pBar"></div>
+      <div class="sv-key" id="pKey"></div>
+      <div class="sv-stage">
+        <div class="sv-chamber" id="pChamber"></div>
+        <aside class="sv-record" id="pRecord" aria-live="polite"></aside>
+      </div>
+    </div>
+    <div class="sv-q" id="pQuestion" aria-live="polite"></div>
+    <div class="sv-plists" id="pLists"></div>
+  </div>
+</section>
+</div>
+
+<div class="sv-view" data-view="updates" hidden>
+<section class="sv-sec">
+  <div class="wrap">
+    <div id="svHistory"></div>
+  </div>
+</section>
+</div>
 </main>
 
 <footer data-footer data-root="../../"></footer>
@@ -132,80 +171,385 @@ Maria Cantwell,D,WA,none,Hasn't said publicly since the midterms. The Washington
 Patty Murray,D,WA,unclear,"Counted by the Washington Examiner among Democrats who back reforming or ending the filibuster, from interviews this week. Hasn't said which.",https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
 Tammy Baldwin,D,WI,undecided,"""I think we have to have a further discussion as we enter a new Congress with a new Democratic majority.""",https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
 </script>
+<script type="text/plain" id="filibuster-updates-fallback">
+date,label,senator,from,to,source_url
+2026-12-07,"December 7, 2026 at 5:00 PM",Chris Van Hollen,unclear,end,https://thehill.com/homenews/senate/6234676-senate-democrats-filibuster-clash/
+2026-12-07,"December 7, 2026 at 5:00 PM",Elizabeth Warren,exceptions,end,https://www.foxnews.com/politics/schumer-eyes-reshaping-washington-move-republicans-refused-filibuster
+2026-12-07,"December 7, 2026 at 5:00 PM",John Hickenlooper,keep,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Tammy Baldwin,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Sherrod Brown,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Scott Colom,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Chris Coons,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Roy Cooper,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Mark Kelly,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Jon Ossoff,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Mary Peltola,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Jack Reed,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Brian Schatz,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Peter Welch,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Sheldon Whitehouse,none,undecided,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Angela Alsobrooks,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Richard Blumenthal,none,unclear,https://ctmirror.org/2026/12/01/blumenthal-backs-schumer-for-majority-leader-murphy-misses-vote/
+2026-12-07,"December 7, 2026 at 5:00 PM",Cory Booker,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Tammy Duckworth,undecided,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Troy Jackson,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Andy Kim,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Ben Ray Luján,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Catherine Cortez Masto,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Patty Murray,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Chris Pappas,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Lisa Blunt Rochester,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Elissa Slotkin,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+2026-12-07,"December 7, 2026 at 5:00 PM",Ron Wyden,none,unclear,https://www.washingtonexaminer.com/news/senate/4824210/where-every-senate-democrat-stand-filibuster/
+</script>
 <script>window.PAGE_ROOT = "../../"; window.DATA_ROOT = "../../data/";</script>
 <script src="../../assets/nav.js"></script>
 <script src="../../assets/common.js"></script>
 <script src="../../assets/polls-core.js"></script>
 <script>
 /* All or Filibuster: where every Senate Democrat stands on ending the filibuster.
-   The data is data/filibuster.csv: one row per senator, with a position, a note and a source. */
+   data/filibuster.csv            one row per senator: position, note and source (where they stand now)
+   data/filibuster-updates.csv    every change, oldest first: date, label, senator, from, to, source
+   Built like The 29th Vote: an On the Record box for the latest update, marbles that roll out and back in
+   when it plays, a prediction tab and a log of every update. */
 const POS = [
-  { id: "end",        label: "End filibuster",          color: "#d90429", help: "Supports ending the filibuster" },
-  { id: "exceptions", label: "End with exceptions",     color: "#ff4d6d", help: "Supports ending it for certain bills, like voting rights or abortion rights" },
-  { id: "undecided",  label: "Undecided",               color: "#ffb703", help: "Says they haven't decided" },
-  { id: "unclear",    label: "Unclear",                 color: "#7b2cbf", help: "Backs changing it, like a talking filibuster, but hasn't said whether to end it" },
-  { id: "none",       label: "No public position",      color: "var(--sv-none)", help: "Hasn't said since the midterms" },
-  { id: "keep",       label: "Keep filibuster",         color: "#008000", help: "Opposes ending the filibuster" }
+  { id: "end",        label: "End filibuster",      color: "#d90429", help: "Supports ending the filibuster" },
+  { id: "exceptions", label: "End with exceptions", color: "#ff70a6", help: "Supports ending it for certain bills, like voting rights or abortion rights" },
+  { id: "undecided",  label: "Undecided",           color: "#ffb703", help: "Says they haven't decided" },
+  { id: "unclear",    label: "Unclear",             color: "#7b2cbf", help: "Backs changing it, like a talking filibuster, but hasn't said whether to end it" },
+  { id: "none",       label: "No public position",  color: "var(--sv-none)", help: "Hasn't said since the midterms" },
+  { id: "keep",       label: "Keep filibuster",     color: "#008000", help: "Opposes ending the filibuster" }
 ];
 const POS_BY = Object.fromEntries(POS.map(p => [p.id, p]));
+// Text in a position's color: yellow and the no-position gray are too light to read as text
+const TXT = k => ({ undecided: "var(--sv-yel)", none: "var(--ink-2)" })[k] || POS_BY[k].color;
+const ORDER = POS.map(p => p.id);
 const PARTY = { D: "#3f6ac2", R: "#c2524d" };
+const FIRST_COUNT = "December 2, 2026";
+const NEED = 51;
+const OUTLET = u => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return ({ "washingtonexaminer.com": "Washington Examiner", "thehill.com": "The Hill", "foxnews.com": "Fox News", "ctmirror.org": "CT Mirror", "time.com": "TIME", "washingtontimes.com": "The Washington Times", "world-today-journal.com": "World Today Journal" })[h] || h; } catch (e) { return "Source"; } };
 const photoOf = name => { const last = name.split(" ").slice(name.includes("Blunt Rochester") || name.includes("Van Hollen") || name.includes("Cortez Masto") ? -2 : -1).join("_").normalize("NFD").replace(/[̀-ͯ]/g, ""); return (window.SV_PHOTOS || {})[last] || `photos/${last}.webp`; };
-let FILTER = null, ROWS = [];
 const lastName = s => s.senator.split(" ").pop();
+const pctOf = (k, n) => Math.round(k / n * 100) + "%";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ROWS = [], UPDATES = [], FILTER = null, N = 56;
+let NOW = {}, PREV = null, MOVES = [], LATEST = null;
 
-// The seats in a half circle, left to right
+const countOf = pos => { const c = Object.fromEntries(ORDER.map(k => [k, 0])); Object.values(pos).forEach(p => c[p]++); return c; };
+const layoutFor = c => ORDER.flatMap(k => Array(c[k]).fill(k));
+const face = s => `<span class="sv-ph ${s.party}"><img src="${photoOf(s.senator)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+
+/* ---------- Counts, bar and key (used by the tracker and the replay) ---------- */
+function drawCount(el, c, mode){
+  const yes = c.end + (c.exceptions || 0);
+  el.innerHTML = mode === "pred"
+    ? `<div><b>${c.end}</b><span>of ${NEED}</span></div><p>${c.end >= NEED ? `<strong class="sv-yes">✓ In your prediction, Democrats end the filibuster.</strong>` : c.keep > N - NEED ? `<strong class="sv-no">In your prediction, the filibuster stays.</strong> ${c.keep} would vote to keep it, so ${NEED} can't be reached.` : `Votes to end the filibuster in your prediction. ${NEED - c.end} more would be needed.`}</p>`
+    : `<div><b>${yes}</b><span>of ${NEED}</span></div><p>Democrats on record for ending the filibuster, fully or for certain bills (${pctOf(yes, N)} of the caucus). It takes ${NEED} votes to change the rule, so ${Math.max(0, NEED - yes)} more would be needed if every one of them voted to change it.</p>`;
+}
+function drawBar(el, c, cats, filt){
+  el.innerHTML = cats.map(p => c[p.id] ? `<button type="button" class="sv-seg ${filt && filt !== p.id ? "dim" : ""} ${filt === p.id ? "on" : ""}" data-pos="${p.id}" style="flex:${c[p.id]};--c:${p.color}" aria-label="${p.label}: ${c[p.id]}, ${pctOf(c[p.id], N)}">${c[p.id] >= 4 ? `<b>${c[p.id]}<small> · ${pctOf(c[p.id], N)}</small></b>` : c[p.id] >= 2 ? `<b>${c[p.id]}</b>` : ""}</button>` : "").join("") + `<i class="sv-51" style="left:${(NEED / N * 100).toFixed(1)}%"><em>${NEED}</em></i>`;
+}
+function drawKey(el, c, cats, filt){
+  el.innerHTML = cats.map(p => `<button type="button" class="sv-k ${filt === p.id ? "on" : ""}" data-pos="${p.id}"><i style="background:${p.color}"></i>${p.label} <b>${c[p.id]}</b><span class="sv-kp">${pctOf(c[p.id], N)}</span></button>`).join("");
+}
+
+/* ---------- The seats ---------- */
 function seatXY(n){
   const rows = n > 70 ? 6 : 4, r0 = 120, r1 = 300, cx = 320, cy = 330, radii = [...Array(rows)].map((_, i) => r0 + (r1 - r0) * i / (rows - 1));
   const tot = radii.reduce((a, b) => a + b, 0); let counts = radii.map(r => Math.round(n * r / tot)); counts[rows - 1] += n - counts.reduce((a, b) => a + b, 0);
   const pts = []; radii.forEach((r, i) => { const c = counts[i]; for (let k = 0; k < c; k++) { const a = Math.PI * (1 - (c > 1 ? k / (c - 1) : .5)); pts.push({ a, x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) }); } });
   return pts.sort((p, q) => q.a - p.a);
 }
-function render(){
-  const order = POS.map(p => p.id), rank = s => order.indexOf(s.position) * 2 + (s.party === "D" ? 0 : 1);
-  const seats = [...ROWS].sort((a, b) => rank(a) - rank(b));
-  const n = id => ROWS.filter(s => s.position === id).length, nD = id => ROWS.filter(s => s.position === id && s.party === "D").length;
-  const forIt = nD("end") + nD("exceptions");
-  document.getElementById("svCount").innerHTML = `<div><b>${forIt}</b><span>of 51</span></div><p>Democrats on record for ending the filibuster, fully or for certain bills. It takes 51 votes to change the rule, so ${51 - forIt} more would be needed if every one of them voted to change it.</p>`;
-  // The bar: click a piece to see who's in it
-  document.getElementById("svBar").innerHTML = POS.map(p => n(p.id) ? `<button type="button" class="sv-seg ${FILTER && FILTER !== p.id ? "dim" : ""} ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}" style="flex:${n(p.id)};--c:${p.color}" aria-label="${p.label}: ${n(p.id)}">${n(p.id) >= 5 ? `<b>${n(p.id)}</b>` : ""}</button>` : "").join("") + `<i class="sv-51" style="left:${(51 / ROWS.length * 100).toFixed(1)}%"><em>51</em></i>`;
-  document.getElementById("svKey").innerHTML = POS.map(p => `<button type="button" class="sv-k ${FILTER === p.id ? "on" : ""}" data-pos="${p.id}"><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></button>`).join("");
-  // Who's in the piece that was clicked
-  const pick = document.getElementById("svPick");
-  if (FILTER) { const p = POS_BY[FILTER], who = ROWS.filter(s => s.position === FILTER).sort((a, b) => a.party.localeCompare(b.party) || lastName(a).localeCompare(lastName(b)));
-    pick.hidden = false;
-    pick.innerHTML = `<div class="sv-pick-h"><span><i style="background:${p.color}"></i>${p.label} <b>${who.length}</b></span><button type="button" class="sv-x" aria-label="Close">×</button></div><p class="note">${p.help}.</p>
-      <div class="sv-names">${who.map(s => `<a href="#sv-${ROWS.indexOf(s)}" class="sv-name">${face(s)}<span>${s.senator}</span><em class="${s.party}">${s.party}-${s.state}</em></a>`).join("")}</div>`;
-  } else pick.hidden = true;
-  // the chamber
-  const N = ROWS.length, pts = seatXY(N);
-  const a51 = (pts[50].a + pts[51].a) / 2, L = (r) => [320 + r * Math.cos(a51), 330 - r * Math.sin(a51)], [ax, ay] = L(100), [bx, by] = L(318);
-  document.getElementById("svChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 350" role="img" aria-label="All ${N} Senate Democrats by position on the filibuster">
+function buildChamber(host, label){
+  const pts = seatXY(N), a51 = (pts[NEED - 1].a + pts[NEED].a) / 2, L = r => [320 + r * Math.cos(a51), 330 - r * Math.sin(a51)], [ax, ay] = L(100), [bx, by] = L(318);
+  host.innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 350" role="img" aria-label="${label}">
     <line class="sv-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>
-    ${seats.map((s, i) => `<circle class="sv-seat ${FILTER && FILTER !== s.position ? "dim" : ""}" data-i="${ROWS.indexOf(s)}" cx="${pts[i].x.toFixed(1)}" cy="${pts[i].y.toFixed(1)}" r="${N > 70 ? 11.5 : 16}" style="fill:${POS_BY[s.position].color};stroke:${PARTY[s.party]}"/>`).join("")}
+    ${pts.map((p, i) => `<circle class="sv-seat" data-seat="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="16"/>`).join("")}
   </svg><div class="pg-tip sv-tip" hidden></div></div>`;
-  // the lists
-  document.getElementById("svLists").innerHTML = POS.filter(p => n(p.id)).map(p => `<section class="sv-list" id="pos-${p.id}"><h2><i style="background:${p.color}"></i>${p.label} <b>${n(p.id)}</b></h2><p class="note">${p.help}.</p>
-    <div class="sv-rows">${ROWS.filter(s => s.position === p.id).sort((a, b) => a.party.localeCompare(b.party) || lastName(a).localeCompare(lastName(b))).map(row).join("")}</div></section>`).join("");
-  wire();
+  return [...host.querySelectorAll("circle.sv-seat")];
 }
-const face = s => s.party === "D" ? `<span class="sv-ph D"><img src="${photoOf(s.senator)}" alt="" loading="lazy" onerror="this.remove()"></span>` : `<span class="sv-ph R"><b>${s.senator.split(" ").map(w => w[0]).join("").slice(0, 2)}</b></span>`;
-const row = s => `<div class="sv-row" id="sv-${ROWS.indexOf(s)}">${face(s)}<div><b>${s.senator}</b> <span class="sv-ps ${s.party}">${s.party}-${s.state}</span><p>${s.note}${s.source_url ? ` <a href="${s.source_url}" target="_blank" rel="noopener">Source</a>` : ""}</p></div></div>`;
-function wire(){
-  const wrap = document.querySelector(".sv-wrap"), tip = wrap.querySelector(".sv-tip");
-  const show = (el, x, y) => { const s = ROWS[+el.dataset.i], p = POS_BY[s.position], r = wrap.getBoundingClientRect();
+function setSeat(circles, i, color){ const c = circles[i]; c.classList.remove("gap"); c.style.fill = color; c.style.stroke = PARTY.D; }
+function setGap(circles, i){ circles[i].classList.add("gap"); }
+
+/* ---------- Tracker ---------- */
+let circles = [], seatWho = [];
+function paintTracker(c){
+  drawCount(document.getElementById("svCount"), c);
+  drawBar(document.getElementById("svBar"), c, POS, FILTER);
+  drawKey(document.getElementById("svKey"), c, POS, FILTER);
+  layoutFor(c).forEach((k, i) => { setSeat(circles, i, POS_BY[k].color); circles[i].dataset.cat = k; circles[i].classList.toggle("dim", !!FILTER && FILTER !== k); });
+}
+function assignNames(){
+  // each senator sits in their group, alphabetically, so a marble can be hovered for what they said
+  const lay = layoutFor(countOf(NOW)), by = {};
+  ORDER.forEach(k => by[k] = ROWS.filter(s => NOW[s.senator] === k).sort((a, b) => lastName(a).localeCompare(lastName(b))));
+  const used = Object.fromEntries(ORDER.map(k => [k, 0]));
+  seatWho = lay.map(k => by[k][used[k]++]);
+}
+function renderTracker(){
+  paintTracker(countOf(NOW));
+  const pick = document.getElementById("svPick");
+  if (FILTER) { const p = POS_BY[FILTER], who = ROWS.filter(s => NOW[s.senator] === FILTER).sort((a, b) => lastName(a).localeCompare(lastName(b)));
+    pick.hidden = false;
+    pick.innerHTML = `<div class="sv-pick-h"><span><i style="background:${p.color}"></i>${p.label} <b>${who.length}</b> <em>${pctOf(who.length, N)}</em></span><button type="button" class="sv-x" aria-label="Close">×</button></div><p class="note">${p.help}.</p>
+      <div class="sv-names">${who.map(s => `<a href="#sv-${ROWS.indexOf(s)}" class="sv-name">${face(s)}<span>${s.senator}</span><em class="${s.party}">${s.party}-${s.state}</em></a>`).join("")}</div>`;
+    pick.querySelector(".sv-x").onclick = () => { FILTER = null; renderTracker(); };
+  } else pick.hidden = true;
+  document.querySelectorAll("#svBar .sv-seg, #svKey .sv-k").forEach(b => b.onclick = () => { if (running) return; FILTER = FILTER === b.dataset.pos ? null : b.dataset.pos; renderTracker(); });
+}
+function renderLists(){
+  const c = countOf(NOW);
+  const row = s => `<div class="sv-row" id="sv-${ROWS.indexOf(s)}">${face(s)}<div><b>${s.senator}</b> <span class="sv-ps ${s.party}">${s.party}-${s.state}</span><p>${s.note}${s.source_url ? ` <a href="${s.source_url}" target="_blank" rel="noopener">${OUTLET(s.source_url)} reported</a>` : ""}</p></div></div>`;
+  document.getElementById("svLists").innerHTML = POS.filter(p => c[p.id]).map(p => `<section class="sv-list" id="pos-${p.id}"><h2><i style="background:${p.color}"></i>${p.label} <b>${c[p.id]}</b> <span class="sv-lp">${pctOf(c[p.id], N)}</span></h2><p class="note">${p.help}.</p>
+    <div class="sv-rows">${ROWS.filter(s => NOW[s.senator] === p.id).sort((a, b) => lastName(a).localeCompare(lastName(b))).map(row).join("")}</div></section>`).join("");
+}
+function wireTips(){
+  const wrap = document.querySelector("#svChamber .sv-wrap"), tip = wrap.querySelector(".sv-tip");
+  const show = (el, x, y) => { if (running) return; const s = seatWho[+el.dataset.seat]; if (!s) return; const p = POS_BY[NOW[s.senator]], r = wrap.getBoundingClientRect();
     tip.innerHTML = `<div class="sv-tip-h">${face(s)}<div><b>${s.senator}</b><span class="sv-ps ${s.party}">${s.party}-${s.state}</span></div></div><div class="sv-tag"><i style="background:${p.color}"></i>${p.label}</div><p>${s.note}</p>`;
     tip.hidden = false;
-    if (r.width < 600) { tip.classList.add("below"); tip.style.left = "0px"; tip.style.top = ""; return; }   // on a phone the card sits under the seats
+    if (r.width < 600) { tip.classList.add("below"); tip.style.left = "0px"; tip.style.top = ""; return; }
     tip.classList.remove("below"); tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x - r.left - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(0, y - r.top - tip.offsetHeight - 16) + "px"; };
-  wrap.querySelectorAll(".sv-seat").forEach(el => {
+  circles.forEach(el => {
     el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(el, e.clientX, e.clientY); });
     el.addEventListener("click", e => show(el, e.clientX, e.clientY));
   });
   wrap.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.hidden = true; });
-  document.querySelectorAll(".sv-seg, .sv-k").forEach(b => b.addEventListener("click", () => { FILTER = FILTER === b.dataset.pos ? null : b.dataset.pos; render(); }));
-  const x = document.querySelector(".sv-x"); if (x) x.addEventListener("click", () => { FILTER = null; render(); });
 }
-loadCSV(DATA_ROOT + "filibuster.csv", "filibuster-fallback").then(rows => { ROWS = rows.filter(r => r.senator); render(); });
+
+/* ---------- On the Record: what the latest update changed ---------- */
+function renderRecord(){
+  const rec = document.getElementById("svRecord");
+  if (!MOVES.length) { rec.innerHTML = `<h3>On the record</h3><p class="note">No changes since the first count on ${FIRST_COUNT}.</p>`; return; }
+  const a = countOf(PREV), b = countOf(NOW), onA = N - a.none, onB = N - b.none;
+  const changed = POS.filter(p => a[p.id] !== b[p.id]);
+  const SHOW = 4;
+  rec.innerHTML = `<h3>On the record</h3>
+    ${onA !== onB ? `<div class="rec-total">${onA} → ${onB} of ${N} senators</div>` : ""}
+    ${changed.map(p => `<div class="rec-row"><span><i style="background:${p.color}"></i>${p.label}</span><b>${a[p.id]} → ${b[p.id]}</b></div>`).join("")}
+    <div class="rec-latest">Latest <span>(${LATEST})</span>:</div>
+    ${MOVES.slice(0, SHOW).map(m => `<div class="rec-mover"><b style="color:${TXT(m.to)}">${m.senator}</b><small>→ ${POS_BY[m.to].label}</small></div>`).join("")}
+    ${MOVES.length > SHOW ? `<a class="rec-more" href="#updates" data-go="updates">and ${MOVES.length - SHOW} more →</a>` : ""}
+    <div class="rec-since">Since ${UPDATES.length > MOVES.length ? "the previous update" : `the first count on ${FIRST_COUNT}`}</div>
+    <a class="rec-prev" href="#updates" data-go="updates">See previous changes →</a>
+    ${canAnimate() ? `<div class="rec-actions"><button type="button" id="replayBtn">▶ Replay changes</button><button type="button" id="skipBtn" hidden>Skip</button></div>` : ""}`;
+  const rb = document.getElementById("replayBtn"); if (rb) rb.onclick = () => playMoves();
+  const sb = document.getElementById("skipBtn"); if (sb) sb.onclick = () => { skip = true; };
+}
+
+/* ---------- Marbles: each change in the latest update plays out ---------- */
+let layer = null, running = false, skip = false;
+function canAnimate(){
+  if (!MOVES.length || reduceMotion) return false;
+  const c = countOf(PREV); for (const m of MOVES) { c[m.from]--; c[m.to]++; if (c[m.from] < 0) return false; }
+  const d = countOf(NOW); return ORDER.every(k => c[k] === d[k]);
+}
+function seatBox(i){ const r = circles[i].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width }; }
+function floorY(){ return document.querySelector("#svChamber svg").getBoundingClientRect().bottom + 4; }
+function makeMarble(color, d){
+  if (!layer) { layer = document.createElement("div"); layer.className = "sv-marbles"; document.body.appendChild(layer); }
+  const m = document.createElement("div"); m.className = "sv-marble"; m.style.width = m.style.height = d + "px"; m.style.setProperty("--c", color);
+  m.innerHTML = '<i class="sw"></i>'; layer.appendChild(m); return m;
+}
+const place = (m, x, y, d) => { m.style.left = (x - d / 2) + "px"; m.style.top = (y - d / 2) + "px"; };
+const popSeat = i => circles[i].animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(.92)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+const sideOf = k => k === "end" || k === "exceptions" ? "left" : k === "keep" || k === "none" ? "right" : "center";
+let SPD = 1;
+const T = ms => ms * SPD;
+async function dropInto(i, k){
+  const { x, y, d } = seatBox(i), startY = Math.max(-d, document.querySelector("#svChamber svg").getBoundingClientRect().top - 140);
+  const m = makeMarble(POS_BY[k].color, d); place(m, x, startY, d);
+  await m.animate([{ transform: "translateY(0)" }, { transform: `translateY(${y - startY}px)` }], { duration: T(620), easing: "cubic-bezier(.5,0,1,.6)", fill: "forwards" }).finished;
+  setSeat(circles, i, POS_BY[k].color); popSeat(i); m.remove();
+}
+async function liftAndRollAway(i, k, dir){
+  const { x, y, d } = seatBox(i), m = makeMarble(POS_BY[k].color, d); place(m, x, y, d);
+  setGap(circles, i);
+  const drop = floorY() - d / 2 - y;
+  await m.animate([{ transform: "translate(0,0)" }, { transform: "translate(0,-14px)" }], { duration: T(180), easing: "ease-out", fill: "forwards" }).finished;
+  await m.animate([{ transform: "translate(0,-14px)" }, { transform: `translate(0,${drop}px)` }], { duration: T(380 + Math.min(260, drop)), easing: "cubic-bezier(.5,0,1,.6)", fill: "forwards" }).finished;
+  await m.animate([{ transform: `translate(0,${drop}px)` }, { transform: `translate(0,${drop - d * .45}px)` }, { transform: `translate(0,${drop}px)` }], { duration: T(260), easing: "ease-in-out", fill: "forwards" }).finished;
+  const endX = dir === "right" ? (innerWidth + d * 2) - x : -(x + d * 2), dur = T(900 + Math.abs(endX) * 0.7), turns = Math.abs(endX) / (Math.PI * d) * 360 * (dir === "right" ? 1 : -1);
+  m.querySelector(".sw").animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${turns}deg)` }], { duration: dur, easing: "cubic-bezier(.35,0,.9,1)", fill: "forwards" });
+  await m.animate([{ transform: `translate(0,${drop}px)` }, { transform: `translate(${endX}px,${drop}px)` }], { duration: dur, easing: "cubic-bezier(.35,0,.9,1)", fill: "forwards" }).finished;
+  m.remove();
+}
+async function shootInto(i, k, fromSide){
+  const { x, y, d } = seatBox(i), fy = floorY() - d / 2;
+  const startX = fromSide === "left" ? -d * 2 : innerWidth + d * 2, sign = fromSide === "left" ? 1 : -1, launchX = x - sign * Math.min(160, innerWidth * 0.18);
+  const m = makeMarble(POS_BY[k].color, d); place(m, startX, fy, d);
+  const rollDist = launchX - startX, dur = T(700 + Math.abs(rollDist) * 0.55), sw = m.querySelector(".sw");
+  sw.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${rollDist / (Math.PI * d) * 360}deg)` }], { duration: dur, easing: "cubic-bezier(.1,.6,.4,1)", fill: "forwards" });
+  await m.animate([{ transform: "translate(0,0)" }, { transform: `translate(${rollDist}px,0)` }], { duration: dur, easing: "cubic-bezier(.1,.6,.4,1)", fill: "forwards" }).finished;
+  const peak = Math.min(y, fy) - Math.max(70, d * 3), frames = [];
+  for (let s = 0; s <= 16; s++) { const t = s / 16, px = rollDist + (x - launchX) * t, py = 2 * (1 - t) * t * (peak - fy) + t * t * (y - fy); frames.push({ transform: `translate(${px}px,${py}px)` }); }
+  sw.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${sign * 300}deg)` }], { duration: T(560), fill: "forwards" });
+  await m.animate(frames, { duration: T(560), easing: "cubic-bezier(.3,.1,.6,1)", fill: "forwards" }).finished;
+  setSeat(circles, i, POS_BY[k].color); popSeat(i); m.remove();
+}
+function caption(m){
+  const cap = document.getElementById("svCaption"), c = TXT;
+  cap.innerHTML = m ? `<b style="color:${c(m.to)}">${m.senator}</b> <span>${POS_BY[m.from].label} → <b style="color:${c(m.to)}">${POS_BY[m.to].label}</b></span>` : "";
+  cap.classList.toggle("show", !!m);
+}
+async function playMoves(){
+  if (!canAnimate() || running) return;
+  running = true; skip = false; FILTER = null; document.getElementById("svPick").hidden = true;
+  document.querySelector("#svChamber .sv-tip").hidden = true;
+  const rb = document.getElementById("replayBtn"), sb = document.getElementById("skipBtn"); if (rb) rb.disabled = true; if (sb) sb.hidden = false;
+  SPD = MOVES.length > 10 ? 0.45 : MOVES.length > 4 ? 0.7 : 1;    // a big update plays faster
+  let cur = countOf(PREV); paintTracker(cur);
+  await sleep(T(450));
+  for (const m of MOVES) {
+    if (skip) break;
+    const next = { ...cur }; next[m.from]--; next[m.to]++;
+    const A = layoutFor(cur), B = layoutFor(next), diff = [];
+    A.forEach((k, i) => { if (k !== B[i]) diff.push(i); });
+    const fromSeat = diff.find(i => A[i] === m.from && B[i] !== m.from), toSeat = diff.find(i => B[i] === m.to && A[i] !== m.to);
+    caption(m);
+    let away = sideOf(m.from); if (away === "center") away = sideOf(m.to) === "right" ? "left" : "right";
+    if (fromSeat !== undefined && m.from !== "none") await liftAndRollAway(fromSeat, m.from, away);
+    diff.forEach(i => { if (i !== toSeat) setSeat(circles, i, POS_BY[B[i]].color); });
+    if (toSeat !== undefined) {
+      if (m.from === "none") { setSeat(circles, toSeat, POS_BY.none.color); await sleep(T(200)); await dropInto(toSeat, m.to); }
+      else { setGap(circles, toSeat); await sleep(T(180)); await shootInto(toSeat, m.to, away === "left" ? "right" : "left"); }
+    }
+    cur = next;
+    drawCount(document.getElementById("svCount"), cur); drawBar(document.getElementById("svBar"), cur, POS, null); drawKey(document.getElementById("svKey"), cur, POS, null);
+    await sleep(T(900));
+  }
+  if (layer) layer.innerHTML = "";
+  caption(null); renderTracker(); assignNames();
+  if (rb) rb.disabled = false; if (sb) sb.hidden = true;
+  running = false;
+}
+
+/* ---------- Previous Updates ---------- */
+function renderHistory(){
+  // replay every update from the first count to get each one's before and after
+  const groups = []; UPDATES.forEach(u => { const g = groups.find(x => x.date === u.date); if (g) g.moves.push(u); else groups.push({ date: u.date, label: u.label, moves: [u] }); });
+  let state = { ...PREV0 };
+  const rows = groups.map(g => { const before = countOf(state); g.moves.forEach(m => state[m.senator] = m.to); return { ...g, before, after: countOf(state) }; });
+  const chip = k => `<span class="h-chip" style="--c:${POS_BY[k].color}">${POS_BY[k].label}</span>`;
+  const first = countOf(PREV0);
+  document.getElementById("svHistory").innerHTML = rows.reverse().map(g => `<section class="h-up">
+      <h2>${g.label}</h2><p class="note">${g.moves.length} change${g.moves.length === 1 ? "" : "s"}. ${NEED - (g.after.end + g.after.exceptions)} more votes needed to reach ${NEED} after this update.</p>
+      <div class="h-counts">${POS.filter(p => g.before[p.id] !== g.after[p.id]).map(p => `<span><i style="background:${p.color}"></i>${p.label} <b>${g.before[p.id]} → ${g.after[p.id]}</b></span>`).join("")}</div>
+      <div class="h-moves">${g.moves.map(m => { const s = ROWS.find(r => r.senator === m.senator) || { senator: m.senator, party: "D", state: "" };
+        return `<div class="h-move">${face(s)}<div><b>${m.senator}</b> <span class="sv-ps D">D-${s.state}</span><div class="h-ft">${chip(m.from)}<span class="h-arr">→</span>${chip(m.to)}</div>${m.source_url ? `<a href="${m.source_url}" target="_blank" rel="noopener">${OUTLET(m.source_url)} reported</a>` : ""}</div></div>`; }).join("")}</div>
+    </section>`).join("") + `<section class="h-up"><h2>${FIRST_COUNT}</h2><p class="note">The first count, from TIME, The Washington Times and other reporting after the midterms.</p>
+      <div class="h-counts">${POS.map(p => `<span><i style="background:${p.color}"></i>${p.label} <b>${first[p.id]}</b></span>`).join("")}</div></section>`;
+}
+
+/* ---------- Create Predictions ---------- */
+const PRED = {
+  end:  { label: "Vote to end it",  btn: "End it",   color: "#d90429" },
+  toss: { label: "Toss-up",         btn: "Toss-up",  color: "#ffb703" },
+  keep: { label: "Vote to keep it", btn: "Keep it",  color: "#008000" }
+};
+const PCATS = [{ id: "end", label: "Vote to end it", color: PRED.end.color }, { id: "toss", label: "Toss-up", color: PRED.toss.color }, { id: "open", label: "Not picked yet", color: "var(--sv-none)" }, { id: "keep", label: "Vote to keep it", color: PRED.keep.color }];
+const PKEY = "aof-pred-v1";
+let pState = null, pCircles = [];
+const seedOf = s => NOW[s.senator] === "end" || NOW[s.senator] === "exceptions" ? "end" : NOW[s.senator] === "keep" ? "keep" : null;
+function freshPred(){
+  const order = ROWS.filter(s => !seedOf(s)).map(s => s.senator);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return { answers: Object.fromEntries(ROWS.filter(seedOf).map(s => [s.senator, seedOf(s)])), order, history: [], editing: null };
+}
+function loadPred(){ try { const p = JSON.parse(localStorage.getItem(PKEY)); if (p && p.answers && p.order) return p; } catch (e) {} return freshPred(); }
+function savePred(){ try { localStorage.setItem(PKEY, JSON.stringify(pState)); } catch (e) {} }
+function pCounts(){ const c = { end: 0, toss: 0, open: 0, keep: 0 }; ROWS.forEach(s => c[pState.answers[s.senator] || "open"]++); return c; }
+function paintPred(){
+  const c = pCounts();
+  drawCount(document.getElementById("pCount"), c, "pred");
+  drawBar(document.getElementById("pBar"), c, PCATS, null);
+  drawKey(document.getElementById("pKey"), c, PCATS, null);
+  PCATS.flatMap(p => Array(c[p.id]).fill(p.color)).forEach((col, i) => setSeat(pCircles, i, col));
+  const rec = document.getElementById("pRecord");
+  rec.innerHTML = `<h3>Your prediction</h3>${PCATS.map(p => `<div class="rec-row"><span><i style="background:${p.color}"></i>${p.label}</span><b>${c[p.id]}</b></div>`).join("")}
+    <div class="rec-since">Starts from the Latest Tracker: senators already on record to end it (fully or with exceptions) or keep it are filled in. Everyone else is up to you.</div>`;
+  renderQuestion(); renderPicks();
+}
+function currentId(){ return pState.editing || pState.order.find(n => !pState.answers[n]) || null; }
+function renderQuestion(){
+  const q = document.getElementById("pQuestion"), id = currentId(), asked = pState.order.filter(n => pState.answers[n]).length, total = pState.order.length;
+  if (!id) {
+    const c = pCounts();
+    q.innerHTML = `<div class="q-done"><div class="q-prog">Every senator picked</div><h2>${c.end >= NEED ? "In your prediction, Democrats end the filibuster." : c.keep > N - NEED ? "In your prediction, the filibuster stays." : `In your prediction, ending it falls ${NEED - c.end} short, with ${c.toss} toss-up${c.toss === 1 ? "" : "s"}.`}</h2><p>Tap any name below to change your pick.</p><div class="q-btns"><button type="button" class="q-link" id="pReset">Start over</button></div></div>`;
+  } else {
+    const s = ROWS.find(r => r.senator === id), cur = pState.answers[id], tp = POS_BY[NOW[id]];
+    q.innerHTML = `<div class="q-prog">${pState.editing ? "Changing your pick" : `Senator ${Math.min(asked + 1, total)} of ${total}`} <span>· random order</span></div>
+      <div class="q-av">${face(s)}</div>
+      <h2>Will <b>${s.senator} (${s.state})</b> vote to end the filibuster?</h2>
+      <div class="q-tr">On the Latest Tracker: <b>${tp.label}</b>. ${s.note}</div>
+      <div class="q-btns">${["end", "toss", "keep"].map(k => `<button type="button" class="q-b ${k} ${cur === k ? "picked" : ""}" data-pick="${k}">${PRED[k].btn}</button>`).join("")}</div>
+      <div class="q-foot"><button type="button" class="q-link" id="pBack" ${pState.history.length || pState.editing ? "" : "disabled"}>${pState.editing ? "Cancel" : "← Back"}</button><button type="button" class="q-link" id="pReset">Start over</button></div>`;
+    q.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => answer(id, b.dataset.pick));
+    document.getElementById("pBack").onclick = () => { if (pState.editing) { pState.editing = null; } else { const n = pState.history.pop(); if (n) { delete pState.answers[n]; pState.order = [n, ...pState.order.filter(x => x !== n)]; } } savePred(); paintPred(); };
+  }
+  const rs = document.getElementById("pReset");
+  rs.onclick = () => { if (rs.dataset.arm !== "1" && pState.history.length) { rs.dataset.arm = "1"; rs.textContent = "Tap again to clear your picks"; setTimeout(() => { if (rs.isConnected) { rs.dataset.arm = ""; rs.textContent = "Start over"; } }, 3000); return; } pState = freshPred(); savePred(); paintPred(); };
+}
+async function answer(id, k){
+  const prev = pState.answers[id];
+  pState.answers[id] = k;
+  if (!pState.editing && !pState.history.includes(id)) pState.history.push(id);
+  pState.editing = null; savePred();
+  if (prev === k || reduceMotion) { paintPred(); return; }
+  const c = pCounts(), lay = PCATS.flatMap(p => Array(c[p.id]).fill(p.id)), i = k === "keep" ? lay.length - 1 - [...lay].reverse().indexOf("keep") : lay.lastIndexOf(k);
+  paintPred();
+  if (i < 0) return;
+  const r = pCircles[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, d = r.width;
+  setGap(pCircles, i);
+  const startY = Math.max(-d, document.querySelector("#pChamber svg").getBoundingClientRect().top - 140), m = makeMarble(PRED[k].color, d); place(m, x, startY, d);
+  await m.animate([{ transform: "translateY(0)" }, { transform: `translateY(${y - startY}px)` }], { duration: 560, easing: "cubic-bezier(.5,0,1,.6)", fill: "forwards" }).finished;
+  m.remove(); setSeat(pCircles, i, PRED[k].color);
+  pCircles[i].animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(.92)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+}
+function renderPicks(){
+  const by = { end: [], toss: [], keep: [] };
+  ROWS.forEach(s => { const v = pState.answers[s.senator]; if (by[v]) by[v].push(s); });
+  document.getElementById("pLists").innerHTML = ["end", "toss", "keep"].map(k => `<div class="p-col"><h3><b style="color:${PRED[k].color}">${by[k].length}</b> ${PRED[k].label}</h3>
+    <ul>${by[k].sort((a, b) => lastName(a).localeCompare(lastName(b))).map(s => `<li><button type="button" data-ed="${s.senator}">${s.senator} <span>(${s.state})</span></button></li>`).join("") || "<li class='empty'>None yet</li>"}</ul></div>`).join("");
+  document.querySelectorAll("#pLists [data-ed]").forEach(b => b.onclick = () => { pState.editing = b.dataset.ed; paintPred(); document.getElementById("pQuestion").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); });
+}
+
+/* ---------- Tabs ---------- */
+function setView(v){
+  if (!["tracker", "predict", "updates"].includes(v)) v = "tracker";
+  document.querySelectorAll(".sv-view").forEach(el => el.hidden = el.dataset.view !== v);
+  document.querySelectorAll("#svTabs [data-view]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
+  if (v === "predict" && !pCircles.length) { pCircles = buildChamber(document.getElementById("pChamber"), "Your predicted seat chart"); pState = loadPred(); }
+  if (v === "predict") paintPred();
+}
+document.querySelectorAll("#svTabs [data-view]").forEach(b => b.addEventListener("click", () => { try { history.replaceState(null, "", b.dataset.view === "tracker" ? location.pathname : "#" + b.dataset.view); } catch (e) {} setView(b.dataset.view); }));
+document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); try { history.replaceState(null, "", "#" + a.dataset.go); } catch (x) {} setView(a.dataset.go); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); });
+
+/* ---------- Load ---------- */
+let PREV0 = {};
+Promise.all([loadCSV(DATA_ROOT + "filibuster.csv", "filibuster-fallback"), loadCSV(DATA_ROOT + "filibuster-updates.csv", "filibuster-updates-fallback").catch(() => [])]).then(([rows, ups]) => {
+  ROWS = rows.filter(r => r.senator); N = ROWS.length;
+  UPDATES = (ups || []).filter(u => u.senator && POS_BY[u.from] && POS_BY[u.to]);
+  NOW = Object.fromEntries(ROWS.map(s => [s.senator, s.position]));
+  // undo every update to get the first count, and just the latest to get the count before it
+  PREV0 = { ...NOW }; [...UPDATES].reverse().forEach(u => PREV0[u.senator] = u.from);
+  const lastDate = UPDATES.length ? UPDATES[UPDATES.length - 1].date : null;
+  MOVES = UPDATES.filter(u => u.date === lastDate);
+  LATEST = MOVES.length ? MOVES[0].label.replace(/, \d{4} at/, ",") : null;
+  PREV = { ...NOW }; [...MOVES].reverse().forEach(u => PREV[u.senator] = u.from);
+  document.getElementById("svUpd").textContent = `Last updated ${MOVES.length ? MOVES[0].label : FIRST_COUNT}`;
+  circles = buildChamber(document.getElementById("svChamber"), `All ${N} Senate Democrats by position on the filibuster`);
+  wireTips(); renderLists(); renderRecord(); renderHistory();
+  setView(location.hash.slice(1));
+  if (canAnimate()) {
+    // start from the previous update and play the changes when the seats scroll into view
+    paintTracker(countOf(PREV));
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !document.querySelector('.sv-view[data-view="tracker"]').hidden) { io.disconnect(); setTimeout(playMoves, 300); } }, { threshold: 0.55 });
+    io.observe(document.getElementById("svChamber"));
+  } else { renderTracker(); }
+  assignNames();
+});
 </script>
 </body>
 </html>
