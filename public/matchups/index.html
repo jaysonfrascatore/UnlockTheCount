@@ -6003,13 +6003,15 @@ document.addEventListener("click", e => { const b = e.target.closest("#evPaint b
   evBrush = b.dataset.c; $$("#evPaint button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); });
 const EV_STATES = 10;
 const evP = p => p > 0 && p < 0.001 ? "<0.1%" : pc1(p);
-// The states in play: the ten closest to the tipping point (the state that delivers the 270th electoral vote).
+// The states in play: up to ten real contests (each side wins at least 5% of simulations), closest to the
+// tipping point first (the state that delivers the 270th electoral vote).
 // States more Democratic than all of them go to the Democrat; states more Republican go to the Republican.
 function evpcField(){
   const order = [...F.states].sort((a, b) => b.margin - a.margin);
   let acc = 0, tip = 0; for (let i = 0; i < order.length; i++) { acc += order[i].ev; if (acc >= 270) { tip = i; break; } }
   const tm = order[tip].margin;
-  const pick = [...order].sort((a, b) => Math.abs(a.margin - tm) - Math.abs(b.margin - tm)).slice(0, EV_STATES);
+  // Only real contests count: each side has to win the state in at least 5% of simulations
+  const pick = order.filter(x => x.pD > 0.05 && x.pD < 0.95).sort((a, b) => Math.abs(a.margin - tm) - Math.abs(b.margin - tm)).slice(0, EV_STATES);
   const lo = Math.min(...pick.map(x => x.margin)), hi = Math.max(...pick.map(x => x.margin));
   const rest = order.filter(x => !pick.includes(x));
   return { toss: pick.sort((a, b) => b.ev - a.ev || a.st.localeCompare(b.st)), tipSt: order[tip], tm,
@@ -6045,7 +6047,7 @@ function renderEVPC(){
   $("#evN").textContent = left.length.toLocaleString();
   $("#evOdds").textContent = locked ? `Your calls happen together in ${evP(pAll)} of simulations` : `${n} states in play`;
   $("#evNl").textContent = locked ? `outcome${left.length === 1 ? "" : "s"} left of ${all.length.toLocaleString()}` : `possible outcomes`;
-  $("#evBase").innerHTML = `How it works: the states in play are the ${n} closest to the tipping point in the forecast, the state that delivers the 270th electoral vote (now ${ev.tipSt.name}, ${fmtM(ev.tm)}), so the list moves with the polls. Every state more Democratic than these goes to the Democrat, starting them at <b style="color:var(--dem)">${ev.baseD}</b>, and every state more Republican goes to the Republican, starting them at <b style="color:var(--rep)">${ev.baseR}</b>. How likely each outcome is comes from ${SIM.n.toLocaleString()} simulations, where states move together the way they do in the forecast.`;
+  $("#evBase").innerHTML = `How it works: the states in play are the ${n} closest contests to the tipping point in the forecast, counting only states where each side wins at least 5% of simulations, the state that delivers the 270th electoral vote (now ${ev.tipSt.name}, ${fmtM(ev.tm)}), so the list moves with the polls. Every state more Democratic than these goes to the Democrat, starting them at <b style="color:var(--dem)">${ev.baseD}</b>, and every state more Republican goes to the Republican, starting them at <b style="color:var(--rep)">${ev.baseR}</b>. How likely each outcome is comes from ${SIM.n.toLocaleString()} simulations, where states move together the way they do in the forecast.`;
   $("#evReset").hidden = !locked;
   const nav = document.querySelector("header.nav"); if (nav) document.documentElement.style.setProperty("--evtop", nav.offsetHeight + "px");
   // The map: states in play can be clicked; every other state is shaded toward the side it goes to
