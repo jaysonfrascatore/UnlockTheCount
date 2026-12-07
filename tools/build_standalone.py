@@ -83,7 +83,7 @@ for src, view, _ in ALL:
             return m.group(0)
         mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}[f.suffix[1:].lower()]
         return 'src="data:%s;base64,%s"' % (mime, base64.b64encode(f.read_bytes()).decode())
-    html = re.sub(r'src="((?:home/)?[\w.-]+\.(?:png|jpe?g|webp))"', inline_img, html)
+    html = re.sub(r'src="((?:\.\./)*(?:home/|thumbs/)?[\w.-]+\.(?:png|jpe?g|webp))"', inline_img, html)
     # Plain links between pages (like Trackers → Schedules) switch pages inside the one file
     import posixpath
     def relink(m):
