@@ -278,7 +278,32 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 <!-- ============ ALL TOOLS ============ -->
 <section class="block mode hidden" id="all">
   <div class="wrap">
-    <div class="trackers mu-hub" id="muHub"></div>
+    <div class="trackers mu-hub" id="muHub">
+      <div class="tracker">
+        <a class="tracker-art" href="#forecast" tabindex="-1"><img src="../thumbs/mu-forecast.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Presidential · 2028</div><h3><a href="#forecast">Forecast</a></h3><p>Every state's chance and 11,111 simulated elections, from the weighted forecast.</p><a class="go" href="#forecast">Open Forecast →</a></div>
+      </div>
+      <div class="tracker">
+        <a class="tracker-art" href="#evpc" tabindex="-1"><img src="../thumbs/mu-evpc.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Electoral Vote Probability Calculator</div><h3><a href="#evpc">EVPC</a></h3><p>Every way the states in play could fall. Lock in states and see how many paths are left to a win or a 269–269 tie.</p><a class="go" href="#evpc">Open EVPC →</a></div>
+      </div>
+      <div class="tracker">
+        <a class="tracker-art" href="#hypothetical" tabindex="-1"><img src="../thumbs/mu-hypothetical.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Head to head</div><h3><a href="#hypothetical">Hypothetical Matchups</a></h3><p>Possible 2028 general elections, each with its own forecast and polling.</p><a class="go" href="#hypothetical">Open Hypothetical Matchups →</a></div>
+      </div>
+      <div class="tracker">
+        <a class="tracker-art" href="#build" tabindex="-1"><img src="../thumbs/mu-build.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Your map</div><h3><a href="#build">Build Your Map</a></h3><p>Pick a color, then click states. Start from the forecast, the 2024 results or a blank map.</p><a class="go" href="#build">Open Build Your Map →</a></div>
+      </div>
+      <div class="tracker">
+        <a class="tracker-art" href="#primary" tabindex="-1"><img src="../thumbs/mu-primary.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Primaries · 2028</div><h3><a href="#primary">Primary Map</a></h3><p>Both parties' primaries, from the early states through Super Tuesday, with delegates and nomination odds.</p><a class="go" href="#primary">Open Primary Map →</a></div>
+      </div>
+      <div class="tracker">
+        <a class="tracker-art" href="#senate" tabindex="-1"><img src="../thumbs/mu-senate.jpg" alt="" loading="lazy"></a>
+        <div class="tracker-body"><div class="eyebrow">Path to the majority</div><h3><a href="#senate">Senate 2028</a></h3><p>The 34 seats up in 2028. Call any race and watch the seat count and chances update.</p><a class="go" href="#senate">Open Senate 2028 →</a></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -6039,9 +6064,6 @@ const MU_TOOLS = {
   primary:      { title: "Primary Map", eyebrow: "Primaries · 2028", thumb: "mu-primary", card: "Both parties' primaries, from the early states through Super Tuesday, with delegates and nomination odds.", lead: "Both parties' primaries, from the early states through Super Tuesday. Use the forecast or make your own predictions." },
   senate:       { title: "Senate 2028", eyebrow: "Path to the majority", thumb: "mu-senate", card: "The 34 seats up in 2028. Call any race and watch the seat count and chances update.", lead: "The 34 seats up in 2028, from the same forecast as the presidential map. Click a state to call it for a party, and the seat count and chances update. Click again to switch, and a third time to go back to the forecast." }
 };
-$("#muHub").innerHTML = Object.entries(MU_TOOLS).map(([id, t]) => `<div class="tracker" data-reveal>
-    <a class="tracker-art" href="#${id}" tabindex="-1"><img src="../thumbs/${t.thumb}.jpg" alt="" loading="lazy"></a>
-    <div class="tracker-body"><div class="eyebrow">${t.eyebrow}</div><h3><a href="#${id}">${t.title}</a></h3><p>${t.card}</p><a class="go" href="#${id}">Open ${t.title} →</a></div></div>`).join("");
 function setMode(mode){
   if (mode === "general") mode = "forecast";
   if (!MODES.includes(mode)) mode = "all";
