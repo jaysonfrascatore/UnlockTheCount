@@ -298,7 +298,7 @@ const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(
 const isNamed = c => !/^undecided|^other|^someone/i.test(c.name);
 
 // Tracked before any poll names them: they join their party's field at 0% until one does
-const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: ["Rick Scott"] };
+const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: ["Rick Scott", "Josh Hawley"] };
 
 /* ---------- Build the market from the poll and news files ---------- */
 async function loadMarket(){
