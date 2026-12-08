@@ -2577,7 +2577,9 @@ html.dark .sv-yes{color:#2dc653}
 .h-ft{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
 .h-chip{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--ink)}
 .h-arr{color:var(--ink-3)}
-@media (max-width:1180px){.sv-stage{grid-template-columns:minmax(0,600px) 250px}.sv-spacer{display:none}}
+/* Too narrow for a column on each side: the seats stay centered and On the Record moves underneath */
+@media (max-width:1180px){.sv-stage{grid-template-columns:minmax(0,600px);justify-content:center}.sv-spacer{display:none}
+  .sv-stage .sv-record{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}}
 @media (max-width:900px){
   .sv-stage{grid-template-columns:1fr;gap:6px}
   .sv-record{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
@@ -2696,7 +2698,10 @@ html.dark .sv{--sv-redt:#ff5a6a;--sv-pinkt:#ff8fbc;--sv-yel:#ffc533;--sv-purt:#c
 .imp-seg small{font-weight:600;opacity:.9}
 .imp-seg[style*="#ffb703"],.imp-seg[style*="--imp-nv"],.imp-seg[style*="--imp-new"]{color:#1a1408}
 .imp-seg.dim{opacity:.25}
-.imp-stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start;margin-top:18px}
+/* The chamber sits in the middle of the card, with On the Record to its right and an equal space to its left */
+.imp-stage{display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:26px;align-items:start;margin-top:18px}
+.imp-stage>#impChamber{grid-column:2}.imp-stage>.imp-record{grid-column:3}
+@media (max-width:1240px){.imp-stage{grid-template-columns:minmax(0,760px);justify-content:center}.imp-stage>#impChamber,.imp-stage>.imp-record{grid-column:auto}.imp-record{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}}
 .imp-wrap{position:relative;max-width:760px;margin:0 auto}
 .imp-wrap svg{width:100%;height:auto;display:block}
 .imp-seat{stroke-width:1.6;cursor:pointer;transition:opacity .3s}
@@ -2729,7 +2734,7 @@ html[data-theme="light"] .imp-pp.D{color:#1f4f9e}html[data-theme="light"] .imp-p
 .imp-list ul{list-style:none;margin:0;padding:0;columns:4 200px;column-gap:24px}
 .imp-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line);font-size:13.5px;color:var(--ink-2);break-inside:avoid}
 .imp-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:900px){.imp-stage{grid-template-columns:1fr}.imp-record{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}}
+@media (max-width:900px){.imp-stage{grid-template-columns:1fr}.imp-stage>#impChamber,.imp-stage>.imp-record{grid-column:auto}.imp-record{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}}
 @media (max-width:640px){
   .imp-steps{grid-auto-flow:row;grid-auto-columns:auto;gap:0}
   .imp-steps li{padding:2px 0 18px 40px}
@@ -2785,7 +2790,8 @@ html[data-theme="light"] .dm-deadtag text{fill:#2b2823}
 .sh-group{margin:0 0 44px}
 .sh-group .ev-h span{font-family:var(--sans);font-size:14px;font-weight:800;color:var(--ink-3);margin-left:6px}
 .sh-group>.note{margin:-6px 0 18px}
-.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,380px));justify-content:center;gap:22px;align-items:start}
+.sh-group>.ev-h,.sh-group>.note{text-align:center}
 .sh-item{display:flex;flex-direction:column}
 .sh-item .cd{--k:.88;width:100%;max-width:none}
 .sh-plaque{margin-top:-14px;padding:24px 18px 16px;border:1px solid var(--line-2);border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 10%,var(--panel)),var(--panel))}
