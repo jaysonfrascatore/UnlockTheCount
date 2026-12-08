@@ -2792,4 +2792,18 @@ html[data-theme="light"] .dm-deadtag text{fill:#2b2823}
 .sh-plaque .lbl{color:var(--gold)}
 .sh-plaque p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2)}
 .sh-plaque a{color:var(--gold)}
-.sh-item.out .cd{filter:saturate(.35)}
+.sh-item .cd{filter:grayscale(1)}
+.pp-check{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.pp-check i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 13px/1 var(--sans);font-style:normal;color:#fff;background:#8f8a80}
+.pp-check.pink{color:#c2185b}.pp-check.pink i{background:#ff70a6;color:#3a0a1d}
+html.dark .pp-check.pink{color:#ff70a6}
+
+/* Home: Potential Presidency Hall feature */
+.hx-hall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center;padding:34px;border:1px solid var(--line-2);border-radius:26px;background:linear-gradient(135deg,var(--panel-2),var(--bg-2))}
+.hx-hall-t h2{font-family:var(--serif);font-weight:600;font-size:clamp(36px,5vw,54px);line-height:1;margin:8px 0 12px}
+.hx-hall-t p{color:var(--ink-2);margin:0 0 20px;max-width:520px}
+.hx-hall-l{display:grid;gap:12px}
+.hh-e{display:flex;align-items:center;gap:16px;padding:14px 18px;border:1px solid var(--line-2);border-radius:18px;background:var(--bg-2)}
+.hh-e .ph-ring.hh-ph{font-size:7px;flex:none;filter:grayscale(1)}
+.hh-e b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1;margin-bottom:6px}
+@media (max-width:820px){.hx-hall{grid-template-columns:1fr;padding:22px}}

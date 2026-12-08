@@ -61,7 +61,7 @@ function oddsTrump119(){
     <div class="imp-big imp-no"><span>Articles tabled or blocked</span><b>${pc1(1 - sim.p)}</b><em>${(SIMS - sim.pass).toLocaleString()} of ${SIMS.toLocaleString()} simulations</em></div>
     <div class="imp-typ"><span>Typical simulation</span><b>${sim.no}–${sim.yes}</b><em>to table, with ${sim.present} present</em></div>
   </div>
-  <p class="note imp-onote">Each member's chance comes from their vote on Green's September resolution: those who voted to keep it alive vote that way again 92% of the time, those who voted present 25%, Democrats who voted to table it 10%, and Republicans 0.5%. Every member has a 4% chance of missing the vote. These are the site's stated weights, not past results.</p>`;
+  <p class="note imp-onote">Each member's chance comes from their vote on Green's September resolution: those who voted to keep it alive vote that way again 92% of the time, those who voted present 25%, Democrats who voted to table it 10%, and Republicans 0.5%. Each member has a 4% chance of missing the vote. These are the site's stated weights, not past results.</p>`;
 }
 function odds120(){
   const H = CASEDATA.house120, isH = CASE === "hegseth";

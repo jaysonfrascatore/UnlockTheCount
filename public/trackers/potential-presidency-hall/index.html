@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speculation Hall</title>
-<link rel="canonical" href="https://unlockthecount.com/trackers/speculation-hall/">
+<title>Potential Presidency Hall</title>
+<link rel="canonical" href="https://unlockthecount.com/trackers/potential-presidency-hall/">
 <meta property="og:site_name" content="Unlock The Count">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Speculation Hall · Unlock The Count">
-<meta property="og:description" content="Every name in the 2028 presidential speculation, and what became of each one: who ran, who passed, and who ran for something else.">
-<meta property="og:url" content="https://unlockthecount.com/trackers/speculation-hall/">
-<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-speculation-hall.jpg">
+<meta property="og:title" content="Potential Presidency Hall · Unlock The Count">
+<meta property="og:description" content="Each person in the Potential Presidency Hall made a name for themselves. You can see how their journey played out from speculations to final decisions.">
+<meta property="og:url" content="https://unlockthecount.com/trackers/potential-presidency-hall/">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-potential-presidency-hall.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-speculation-hall.jpg">
-<meta name="description" content="Every name in the 2028 presidential speculation, and what became of each one: who ran, who passed, and who ran for something else.">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-potential-presidency-hall.jpg">
+<meta name="description" content="Each person in the Potential Presidency Hall made a name for themselves. You can see how their journey played out from speculations to final decisions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,17 +47,13 @@
 <section class="sv-hero">
   <div class="wrap">
     <a class="sv-back" href="../">← Trackers</a>
-    <div class="eyebrow">Speculation Hall · 2028</div>
-    <h1>Speculation Hall</h1>
-    <p class="lead">Every name in the 2028 presidential speculation, and what became of each one. Who ran, who passed, and who ran for something else. Once a name is in the hall, it stays.</p>
-    <p class="upd" id="shUpd"></p>
+    <div class="eyebrow">Potential Presidency Hall</div>
+    <h1>Potential Presidency Hall</h1>
+    <p class="lead">Each person in the Potential Presidency Hall made a name for themselves. You can see how their journey played out from speculations to final decisions.</p>
   </div>
 </section>
 <section class="sv-sec">
-  <div class="wrap">
-    <div class="sh-ctl"><div class="pseg" id="shParty" role="tablist" aria-label="Party"><button type="button" data-p="all" class="on">Everyone</button><button type="button" data-p="D">Democrats</button><button type="button" data-p="R">Republicans</button></div></div>
-    <div id="shHall"></div>
-  </div>
+  <div class="wrap" id="ppHall"></div>
 </section>
 </main>
 
@@ -5203,37 +5199,9 @@ date,candidate,party,type,status,signal,state,headline,source,source_url,source2
 <script src="../../assets/polls-core.js"></script>
 <script src="../../assets/market.js"></script>
 <script src="../../assets/count.js"></script>
+<script src="../../assets/hall.js"></script>
 <script>
-/* Speculation Hall: everyone the model has ever tracked, in or out. Each card is the Presidential Probability card,
-   with a plaque underneath. A plaque tells what happened, with its sources; without one, the profile bio stands in. */
-const HALL = {
-  "Alexandria Ocasio-Cortez": { text: "Alexandria Ocasio-Cortez was widely expected to run for higher office in 2028. After New York Sen. Chuck Schumer announced his retirement, AOC decided to run for Senate instead of President of the United States. She declared on December 8, 2026.",
-    src: [["CBS News reported", "https://www.cbsnews.com/news/alexandria-ocasio-cortez-aoc-senate-race-chuck-schumer/"], ["The Associated Press also reported", "https://www.washingtontimes.com/news/2026/dec/8/rep-alexandria-ocasio-cortez-announces-2028-campaign-replace-sen/"]] }
-};
-const GROUPS = [
-  ["declared", "Declared", "Running for president."],
-  ["watching", "Watching", "Still in the speculation."],
-  ["out", "Moved On", "No longer a candidate for president, and why."]
-];
-const groupOf = c => c.status === "declared" ? "declared" : isOut(c) ? "out" : "watching";
-const statusLine = c => c.other ? `${c.other.short} · ${medDate(c.other.date)}` : c.status === "declared" ? "Declared" : c.status === "dropped" ? "Dropped out" : c.status === "ruled_out" ? "Ruled out a run" : "Watching";
-loadMarket().then(M => {
-  window.MARKET = M;
-  document.getElementById("shUpd").textContent = "Updated " + medDate(M.today);
-  let party = "all";
-  const draw = () => {
-    const all = M.all.filter(c => party === "all" || c.party === party);
-    document.getElementById("shHall").innerHTML = GROUPS.map(([g, title, sub]) => {
-      const list = all.filter(c => groupOf(c) === g).sort((a, b) => b.odds - a.odds || a.name.localeCompare(b.name));
-      if (!list.length) return "";
-      return `<div class="sh-group"><h2 class="ev-h">${title} <span>${list.length}</span></h2><p class="note">${sub}</p>
-        <div class="sh-grid">${list.map(c => { const h = HALL[c.name];
-          return `<div class="sh-item ${g}">${probCard(c, M)}<div class="sh-plaque"><div class="lbl">${statusLine(c)}</div><p>${h ? h.text : c.meta.bio}${h && h.src ? " " + h.src.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(". ") + "." : ""}</p></div></div>`; }).join("")}</div></div>`;
-    }).join("");
-  };
-  document.querySelectorAll("#shParty button").forEach(b => b.onclick = () => { party = b.dataset.p; document.querySelectorAll("#shParty button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
-  draw();
-});
+loadMarket().then(M => { window.MARKET = M; document.getElementById("ppHall").innerHTML = hallHTML(M); });
 </script>
 </body>
 </html>

@@ -792,7 +792,7 @@ function renderDecisionMaze(sel, M){
     const st = stepsOf(c);
     if (!st.length) return `<p class="note">Nothing is moving them yet.</p>`;
     return `<ol class="dm-steps"><li class="dm-s0"><i>0</i><div><b>Start</b><span>The starting point for any name this early</span></div><em>${P1(MAZE.base * 100)}</em></li>${st.map(r => `<li class="${r.eff > 0 ? "up" : "dn"}"><i>${r.k}</i><div><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div><em><small>${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</small>${P1(r.p)}</em></li>`).join("")}</ol>
-      ${c.other ? `<ol class="dm-steps dm-dead"><li class="dn"><i>✕</i><div><b>${c.other.maze}</b><span>Announced ${medDate(c.other.date)}. Every step above came before that.</span></div><em>100% No</em></li></ol>` : ""}
+      ${c.other ? `<ol class="dm-steps dm-dead"><li class="dn"><i>✕</i><div><b>${c.other.maze}</b><span>Announced ${medDate(c.other.date)}. All of the steps above came before that.</span></div><em>100% No</em></li></ol>` : ""}
       <p class="note dm-foot">Each number matches a marker in the maze. The percentage is where the candidate stands after that step. The last step lands on today's model reading; the card shows the share of 11,111 simulations.</p>`;
   };
   const next = c => {

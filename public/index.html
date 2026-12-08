@@ -136,6 +136,17 @@
   </div>
 </section>
 
+<section class="hx-sec">
+  <div class="wrap">
+    <div class="hx-hall" data-reveal>
+      <div class="hx-hall-t"><span class="eyebrow">Potential Presidency Hall</span><h2>The Hall</h2>
+        <p>Each person in the Potential Presidency Hall made a name for themselves. You can see how their journey played out from speculations to final decisions.</p>
+        <a class="btn-gold" data-page="trackers/potential-presidency-hall/">Potential Presidency Hall</a></div>
+      <div class="hx-hall-l" id="hxHall"></div>
+    </div>
+  </div>
+</section>
+
 
 <section class="hx-sec">
   <div class="wrap">
@@ -5395,6 +5406,7 @@ date,candidate,party,type,status,signal,state,headline,source,source_url,source2
 <script src="assets/count.js"></script>
 <script src="assets/primary-rules.js"></script>
 <script src="assets/us-map.js"></script>
+<script src="assets/hall.js"></script>
 <script>
 loadMarket().then(M => {
   window.MARKET = M;
@@ -5422,6 +5434,9 @@ loadMarket().then(M => {
   $("#hxDays").textContent = Math.max(0, Math.ceil((eday - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)).toLocaleString("en-US");
   renderField("#field", M);
   renderYesNo("#yesNo", M, { top: 6 });
+  // The hall: newest entries first, in black and white with their check
+  { const h = document.getElementById("hxHall"), list = hallEntries(M).slice(0, 4);
+    h.innerHTML = list.map(c => { const st = hallStatus(c); return `<div class="hh-e">${photoHTML(c, "hh-ph")}<div><b>${c.name}</b><div class="pp-check ${st.cls}"><i>${st.mark}</i>${st.text}${st.date ? ` · ${medDate(st.date)}` : ""}</div></div></div>`; }).join("") || `<p class="note">The first names enter the hall as their 2028 decisions come in.</p>`; }
   // Small live previews on the tool cards
   $("#vizProb").innerHTML = top.map(c => `<div><i style="width:${c.odds.toFixed(1)}%;background:#008000"></i><i style="width:${(100 - c.odds).toFixed(1)}%;background:#d90429"></i></div>`).join("");
   if (window.US_MAP) {
