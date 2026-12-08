@@ -97,20 +97,22 @@ function barHTML(c, v = c.odds){
 function probCard(c, M){
   const t = trendOf(c);
   return `<article class="cd" data-id="${c.id}" aria-label="${c.name}">
-    <div class="cd-top"><span class="lbl">No. ${c.rank} · ${PARTY_ONE[c.party]}</span>${phasePillHTML(c)}</div>
+    <div class="cd-top"><span class="lbl">${c.rank && !c.other ? `No. ${c.rank} · ` : ""}${PARTY_ONE[c.party]}</span>${phasePillHTML(c)}</div>
     ${photoHTML(c, "cd-ph")}
     <h3 class="cd-name">${c.name}</h3>
     <p class="cd-role">${roleLine(c)}</p>
     <div class="cd-prob">
       <div class="cd-row"><span class="lbl">Presidential Probability</span>${changeHTML(c)}</div>
-      <div class="cd-sub">Declares a 2028 Presidential Campaign</div>
+      ${c.other ? `<div class="cd-sub">No longer a candidate for president</div>
+      <div class="cd-num"><b class="num">100% No</b></div>
+      <div class="cd-sims">Announced a run for the ${c.other.race} on ${medDate(c.other.date)}</div>` : `<div class="cd-sub">Declares a 2028 Presidential Campaign</div>
       <div class="cd-num"><i class="cd-dot" style="background:${colorOf(c)}"></i><b class="num">${P1(c.odds)}</b></div>
-      <div class="cd-sims">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</div>
+      <div class="cd-sims">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</div>`}
     </div>
     <div class="cd-trend"><span class="lbl">Presidential Probability over time</span>${yesNoSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div>${ynKeyHTML(c)}</div>
     <div class="cd-meta"><div><div class="lbl">Primary average</div><b>${pct(c.pct, c.rounded)}</b></div><div><div class="lbl">Last updated</div><b>${medDate(M.today)}</b></div></div>
     <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line")}</div>
-    <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
+    <p class="cd-note">${c.other ? "No Viability Market opens for a candidate in another race." : isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
   </article>`;
 }
 
@@ -663,7 +665,7 @@ function renderMazeTokens(sel, previewSel, M){
         <div class="cd-num"><b class="num">${P1(c.odds)}</b><span>${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</span></div>${barHTML(c)}</div>
       <div class="pv-trend"><span class="lbl">Trend</span>${trendSVG(c, { w: 520, h: 220, left: 46, fs: 13, sw: 4 })}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div></div>
       <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line")}</div>
-      <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>`;
+      <p class="cd-note">${c.other ? "No Viability Market opens for a candidate in another race." : isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>`;
   };
   host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show(); });
   show();

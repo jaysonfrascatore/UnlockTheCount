@@ -72,6 +72,7 @@
     const modeled = cal.reduce((t, s) => t + s.delegates, 0), rest = Math.max(0, TOTAL[p] - modeled);
     const nom = new Float64Array(C), win = cal.map(() => new Float64Array(C)), winNom = cal.map(() => new Float64Array(C)), dels = cal.map(() => new Float64Array(C));
     const ran = new Float64Array(C);
+    const fin = list.map(() => new Float32Array(n)), ranIt = list.map(() => new Uint8Array(n)), need = Math.floor(TOTAL[p] / 2) + 1, clinch = new Float64Array(C);   // each one's final delegate count in every simulation
     const str = new Float64Array(C), run = new Array(C), sh = new Array(C), tot = new Float64Array(C), wins = new Int32Array(cal.length);
     for (let it = 0; it < n; it++) {
       let k = 0;
@@ -103,12 +104,17 @@
       for (let i = 0; i < C; i++) sh[i] /= sum;
       const a = allocate(sh.slice(), rest, p);
       let best = 0; for (let i = 0; i < C; i++) { tot[i] += a[i]; if (tot[i] > tot[best]) best = i; }
+      for (let i = 0; i < C; i++) { fin[i][it] = tot[i]; ranIt[i][it] = run[i] ? 1 : 0; if (tot[i] >= need) clinch[i]++; }
       nom[best]++;
       cal.forEach((s, j) => winNom[j][wins[j]] += wins[j] === best ? 1 : 0);
     }
     return {
       n, cal, list, rest,
       nominee: list.map((c, i) => nom[i] / n),
+      total: TOTAL[p], need,
+      // mean across every simulation (it ranks them); the range only where they ran
+      final: list.map((c, i) => { const a = Float32Array.from(fin[i].filter((v, it) => ranIt[i][it])).sort(), m = a.length, q = f => m ? a[Math.min(m - 1, Math.floor(f * m))] : 0;
+        return { mean: fin[i].reduce((t, v) => t + v, 0) / n, low: q(0.1), high: q(0.9), clinch: clinch[i] / n }; }),
       ran: list.map((c, i) => ran[i] / n),
       states: cal.map((s, j) => ({ ...s,
         win: list.map((c, i) => win[j][i] / n),
@@ -155,6 +161,7 @@
         </div>
       </div>
       <div class="pt-state panel" id="ptState" hidden></div>
+      <section class="panel pt-dt"><div class="pf-row"><div class="eyebrow">Delegate Tracker</div><span class="note" style="margin:0" id="ptDtNote"></span></div><div id="ptDt"></div></section>
       <div class="pt-results">
         <section class="panel"><div class="pf-row"><div class="eyebrow">Delegates</div><span class="note" style="margin:0" id="ptDelNote"></span></div><div id="ptDel"></div></section>
         <section class="panel"><div class="pf-row"><div class="eyebrow">Nomination</div><span class="note" style="margin:0" id="ptSims"></span></div><div id="ptNom"></div></section>
@@ -342,7 +349,23 @@
     }
 
     /* ---------- Calendar strip, delegates and nomination bars ---------- */
+    // The top five by delegates at the end of the calendar. Anyone out of the race has none, so the next one in line moves up.
+    function tracker(){
+      const p = S.party, sim = S.sim[p], list = sim.list, max = sim.total * 0.75;
+      const top = list.map((c, i) => ({ c, ...sim.final[i] })).filter(x => x.mean >= 1).sort((a, b) => b.mean - a.mean).slice(0, 5);
+      const x = v => Math.min(100, v / max * 100).toFixed(2);
+      $h("#ptDtNote").textContent = `${NUMF(sim.need)} of ${NUMF(sim.total)} pledged delegates to win · ${NUMF(sim.n)} simulations`;
+      $h("#ptDt").innerHTML = `<div class="dt-rows"><div class="dt-row dt-head"><span></span><span></span><span class="dt-track dt-lbl"><span style="left:${x(sim.need)}%">${NUMF(sim.need)} to win</span></span><span class="dt-num"></span><span class="dt-win"></span></div>${top.map((t, k) => `<div class="dt-row">
+          <span class="dt-rank">${k + 1}</span>
+          <span class="dt-who">${photoHTML(t.c, "dt-ph")}<b>${(n => n.includes(" ") ? `<span class="dt-fn">${n.slice(0, n.lastIndexOf(" ") + 1)}</span>${n.slice(n.lastIndexOf(" ") + 1)}` : n)(dispName(t.c.name).replace(" Jr.", "\u00a0Jr."))}</b></span>
+          <span class="dt-track"><i class="dt-fill" style="width:${x(t.mean)}%;background:${colorOf(t.c)}"></i><i class="dt-need" style="left:${x(sim.need)}%"></i></span>
+          <span class="dt-num"><b>${NUMF(Math.round(t.mean))}</b><em>delegates</em></span>
+          <span class="dt-win"><b>${P0(t.clinch)}</b><em>clinch</em></span></div>`).join("") || `<p class="note">No one is projected to win delegates yet.</p>`}
+</div>
+        <p class="note">Projected pledged delegates at the end of the calendar, averaged across ${NUMF(sim.n)} simulations. The line marks a majority, and "clinch" is the share of simulations where they reach it before the convention. Totals use the 2024 delegate counts until the 2028 numbers are set. Anyone who leaves the race drops off, and the next candidate in line moves up.</p>`;
+    }
     function results(){
+      tracker();
       const p = S.party, sim = S.sim[p], base = S.base[p], list = sim.list;
       // Delegates: from the picks (Predictions) or the forecast average
       const won = new Array(list.length).fill(0); let counted = 0;
