@@ -68,7 +68,7 @@ class Gate(Base):
 
     def test_two_stage_gate(self):
         for c in self.s1["candidates"]:
-            want = "candidate" if c["status"] == "declared" else "out" if c["status"] in ("ruled_out", "dropped") else "watching"
+            want = "candidate" if c["status"] == "declared" else "out" if c["status"] in ("ruled_out", "dropped", "other_office") else "watching"
             self.assertEqual(c["phase"], want, c["name"])
 
     def test_announcement_odds_never_beat_the_odds_of_running(self):

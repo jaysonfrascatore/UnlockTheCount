@@ -64,7 +64,7 @@ def simulate_party(cfg, party, stage1, today, sims=None, seed=None, force_out=()
     log_s = np.log(pct) + s2["strengthScale"] * points
 
     # Chance each one is in the race
-    p_run = np.array([0.0 if (c["status"] == "dropped" or c["name"] in force_out) else 1.0 if c["status"] == "declared" else c["launch"] for c in cands])
+    p_run = np.array([0.0 if (c["status"] in ("dropped", "other_office") or c["name"] in force_out) else 1.0 if c["status"] == "declared" else c["launch"] for c in cands])
 
     # Where voters go when someone leaves (row i -> column j)
     base_s = np.exp(log_s)

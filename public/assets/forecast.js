@@ -195,12 +195,10 @@ function runForecast(POLLS, opts = {}){
 // A matchup page shows its own forecast once at least this many polls of that matchup are out
 const MATCHUP_MIN_POLLS = 3;
 const MATCHUP_PAGES = [
-  { slug: "aoc-vs-vance",     title: "AOC vs. Vance",     D: "Alexandria Ocasio-Cortez", R: "JD Vance",    dPhoto: "Ocasio-Cortez", rPhoto: "Vance" },
   { slug: "harris-vs-vance",  title: "Harris vs. Vance",  D: "Kamala Harris",            R: "JD Vance",    dPhoto: "Harris",        rPhoto: "Vance" },
   { slug: "harris-vs-rubio",  title: "Harris vs. Rubio",  D: "Kamala Harris",            R: "Marco Rubio", dPhoto: "Harris",        rPhoto: "Rubio" },
   { slug: "newsom-vs-vance",  title: "Newsom vs. Vance",  D: "Gavin Newsom",             R: "JD Vance",    dPhoto: "Newsom",        rPhoto: "Vance" },
-  { slug: "newsom-vs-rubio",  title: "Newsom vs. Rubio",  D: "Gavin Newsom",             R: "Marco Rubio", dPhoto: "Newsom",        rPhoto: "Rubio" },
-  { slug: "aoc-vs-rubio",     title: "AOC vs. Rubio",     D: "Alexandria Ocasio-Cortez", R: "Marco Rubio", dPhoto: "Ocasio-Cortez", rPhoto: "Rubio" }
+  { slug: "newsom-vs-rubio",  title: "Newsom vs. Rubio",  D: "Gavin Newsom",             R: "Marco Rubio", dPhoto: "Newsom",        rPhoto: "Rubio" }
 ];
 // The poll key for a matchup (general:<r last>-<d last>), found by the candidates' last names
 function matchupKey(POLLS, m){

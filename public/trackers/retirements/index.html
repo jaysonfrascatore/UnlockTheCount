@@ -196,7 +196,8 @@ function panel(ab){
     ? `<div class="rt-who">${face(out, 64, true)}<div><b>${withAge(out.name)}</b><span>${out.role} · ${PARTY[out.party]}</span><span class="rt-pill out">Retiring</span></div></div><p class="rt-when">Announced ${longD(out.date)}</p>
        <p>${out.bio}</p>${out.quote ? `<blockquote>“${out.quote}”</blockquote>` : ""}<p class="rt-src">${out.sources.map(link).join(" and ")}.</p>`
     : `<div class="rt-who"><div><b>${withAge(h[0])}</b><span>Senator · ${PARTY[h[1]]}</span><span class="rt-pill ${statusOf(ab)}">${STATUS[statusOf(ab)].pill}</span></div></div><p class="rt-muted">${STATUS[statusOf(ab)].note(h[0])}</p>`;
-  const person = m => `<li>${face(m, 40, false)}<div><b>${m.name}</b> ${partyTag(m.party)}<span>${m.role}</span><p>${m.note} ${[m.src, m.src2].filter(Boolean).map(link).join(". ")}${m.src ? "." : ""}</p></div></li>`;
+  const odds = m => m.nom ? `<div class="rt-nom"><b>${m.nom.odds}</b><span>${m.nom.label}</span><em>${m.nom.why}</em></div>` : "";
+  const person = m => `<li>${face(m, 40, false)}<div><b>${m.name}</b> ${partyTag(m.party)}<span>${m.role}</span>${odds(m)}<p>${m.note} ${[m.src, m.src2].filter(Boolean).map(link).join(". ")}${m.src ? "." : ""}</p></div></li>`;
   const cands = out || c.announced.length || c.mentioned.length
     ? `<h4>Candidates</h4>${c.announced.length ? `<ul class="rt-people">${c.announced.map(person).join("")}</ul>` : `<p class="rt-muted">No one has announced a run for this seat yet.</p>`}
        ${c.mentioned.length ? `<h4>Might run</h4><ul class="rt-people">${c.mentioned.map(person).join("")}</ul>` : ""}`
@@ -235,6 +236,8 @@ document.getElementById("rtSeats").innerHTML = Object.entries(SENATE_2028).sort(
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (!g) return; select(g.dataset.go); document.getElementById("rtSenate").scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 setChamber("senate");
+// A link like trackers/retirements/#NY opens that state's race
+{ const h = location.hash.slice(1).toUpperCase(); if (SENATE_2028[h]) select(h); }
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawMap, 150); });
 </script>
 </body>

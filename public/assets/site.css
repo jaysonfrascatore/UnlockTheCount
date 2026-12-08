@@ -2739,3 +2739,19 @@ html[data-theme="light"] .imp-pp.D{color:#1f4f9e}html[data-theme="light"] .imp-p
   .imp-big b,.imp-typ b{font-size:36px}
   .imp .sv-card{border:0;background:none;padding:0}
 }
+
+/* Decision Maze: the label on a dead end for someone running for another office */
+.dm-deadtag rect{fill:#1b1916;stroke:#8f8a80;stroke-width:1.2}
+.dm-deadtag text{font:800 10.5px var(--sans);letter-spacing:.12em;fill:#e8e2d6}
+html[data-theme="light"] .dm-deadtag rect{fill:#f4f1ea;stroke:#6d675c}
+html[data-theme="light"] .dm-deadtag text{fill:#2b2823}
+
+/* Retirement Tracker: a candidate's chance of the nomination */
+.rt-nom{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;margin:6px 0 4px;padding:8px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2)}
+.rt-nom b{grid-row:span 2;font-size:24px;font-weight:800;color:var(--ink)}
+.rt-nom span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.rt-nom em{grid-column:1/-1;margin-top:4px;font-style:normal;font-size:12px;color:var(--ink-3);line-height:1.4}
+.pill-ph.other{color:var(--ink-2);border-color:var(--ink-3);border-style:solid}
+.dm-dead{margin-top:-6px}.dm-dead li i{background:#6d675c!important;color:#fff!important}
+.ph-ring.is-out{background:linear-gradient(160deg,#77736c,#3b3934)!important;border-color:#8f8a80!important}
+.pf-num b.num{white-space:nowrap}

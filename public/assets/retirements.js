@@ -1,7 +1,7 @@
 // Retirement Tracker data. tools/retirements.py reads and writes this file; everything after "window.RT =" is plain JSON.
 // Photos: public/trackers/retirements/photos/<firstlast>.webp (png or jpg also work), e.g. chuckschumer.webp, patryan.png
 window.RT = {
- "updated": "2026-12-06",
+ "updated": "2026-12-08",
  "SENATE_2028": {
   "AL": [
    "Katie Britt",
@@ -165,30 +165,40 @@ window.RT = {
  ],
  "SEAT_CANDIDATES": {
   "senate-NY": {
-   "announced": [],
-   "mentioned": [
+   "announced": [
     {
      "name": "Alexandria Ocasio-Cortez",
      "party": "D",
      "role": "Representative, NY-14",
-     "note": "Hasn't said whether she'll run for the seat or for president. She praised Schumer in a statement the morning he announced.",
+     "note": "Announced a run for the seat on December 8, 2026, passing on a run for president.",
+     "nom": {
+      "odds": ">99%",
+      "label": "Chance of the Democratic nomination",
+      "why": "Stated weight. She is the only Democrat who has announced, and the one other Democrat weighing a run had said he would run only if she didn't."
+     },
      "src": [
-      "Axios reported",
-      "https://www.axios.com/2026/12/06/chuck-schumer-retire-2028"
+      "CBS News reported",
+      "https://www.cbsnews.com/news/alexandria-ocasio-cortez-aoc-senate-race-chuck-schumer/"
+     ],
+     "src2": [
+      "The Associated Press also reported",
+      "https://www.washingtontimes.com/news/2026/dec/8/rep-alexandria-ocasio-cortez-announces-2028-campaign-replace-sen/"
      ]
-    },
+    }
+   ],
+   "mentioned": [
     {
      "name": "Pat Ryan",
      "party": "D",
      "role": "Representative, NY-18",
-     "note": "Considering a run for the seat and waiting for Ocasio-Cortez to decide, according to a person with direct knowledge of his plans.",
+     "note": "Said he is \"seriously considering\" a run. Before Ocasio-Cortez announced, a person with direct knowledge of his plans said he would run if she didn't.",
      "src": [
-      "POLITICO reported",
-      "https://www.yahoo.com/news/politics/articles/sen-aoc-schumer-retirement-avoids-153812194.html"
+      "ABC News reported",
+      "https://www.yahoo.com/news/politics/articles/schumers-exit-sparks-senate-succession-220324056.html"
      ],
      "src2": [
-      "Roll Call also named him",
-      "https://rollcall.com/2026/12/02/house-members-senate-candidates-2028-elections"
+      "POLITICO reported",
+      "https://www.yahoo.com/news/politics/articles/sen-aoc-schumer-retirement-avoids-153812194.html"
      ]
     }
    ]
@@ -196,6 +206,14 @@ window.RT = {
  },
  "HOUSE_RETIREES": [],
  "SENATE_NOMINEES": {},
+ "SENATE_FAVORITES": {
+  "NY": {
+   "D": {
+    "name": "Alexandria Ocasio-Cortez",
+    "odds": ">99%"
+   }
+  }
+ },
  "PRIMARY_CHALLENGES": [],
  "BIRTHDATES": {
   "Katie Britt": "1982-02-02",
@@ -237,7 +255,10 @@ window.RT = {
   "electionDay": "2028-11-07",
   "watchAge": 80,
   "safeUnder": 60,
-  "watchInclude": {"Ron Johnson": "Said in May 2025 that he doesn't want to run for a fourth term but won't rule it out, <a href=\"https://www.foxnews.com/politics/sen-ron-johnson-suggests-he-may-not-run-re-election-2028\" target=\"_blank\" rel=\"noopener\">Fox News reported</a>. In November 2026 he <a href=\"https://spectrumnews1.com/wi/madison/news/2026/11/18/democrats-ben-wikler-ron-johnson\" target=\"_blank\" rel=\"noopener\">told Spectrum News</a> he hasn't decided."},"safeExclude": {
+  "watchInclude": {
+   "Ron Johnson": "Said in May 2025 that he doesn't want to run for a fourth term but won't rule it out, <a href=\"https://www.foxnews.com/politics/sen-ron-johnson-suggests-he-may-not-run-re-election-2028\" target=\"_blank\" rel=\"noopener\">Fox News reported</a>. In November 2026 he <a href=\"https://spectrumnews1.com/wi/madison/news/2026/11/18/democrats-ben-wikler-ron-johnson\" target=\"_blank\" rel=\"noopener\">told Spectrum News</a> he hasn't decided."
+  },
+  "safeExclude": {
    "Raphael Warnock": "Talked about as a 2028 presidential candidate"
   }
  }

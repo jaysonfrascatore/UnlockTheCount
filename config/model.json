@@ -246,7 +246,8 @@
       "exploring": 0.9,
       "declared": 1.0,
       "ruled_out": 0.15,
-      "dropped": 0.0
+      "dropped": 0.0,
+      "other_office": 0.0
     },
     "newsHalfLife": 10,
     "standing": {

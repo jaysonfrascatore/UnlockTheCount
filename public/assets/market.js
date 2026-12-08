@@ -89,7 +89,12 @@ const STATUS = {
   exploring:  { label: "Exploring a run", w: 0.90 },
   declared:   { label: "Declared", w: 1.00 },
   ruled_out:  { label: "Ruled out a run", w: 0.15 },
-  dropped:    { label: "Dropped out", w: 0.00 }
+  dropped:    { label: "Dropped out", w: 0.00 },
+  other_office: { label: "Running for another office", w: 0.00 }
+};
+// Left the presidential race to run for another office: out of the lineup, kept for the profile and the maze
+const OTHER_OFFICE = {
+  "Alexandria Ocasio-Cortez": { short: "Running for Senate", race: "U.S. Senate in New York", btn: "Senate 2028 · New York", date: "2026-12-08", maze: "RAN FOR SENATE", link: "trackers/retirements/#NY" }
 };
 const NEWS_HALF_LIFE = 10;
 
@@ -236,7 +241,7 @@ const PHASES = {
   candidate: { label: "Candidate" },
   out:       { label: "Not running" }
 };
-const phaseOf = c => c.status === "declared" ? "candidate" : (c.status === "ruled_out" || c.status === "dropped") ? "out" : "watching";
+const phaseOf = c => c.status === "declared" ? "candidate" : (c.status === "ruled_out" || c.status === "dropped" || c.status === "other_office") ? "out" : "watching";
 
 /* Announcement odds: the chance they announce in the next 30 days.
    = chance they run x the share of announcements that land in the next 30 days.
@@ -382,7 +387,7 @@ async function loadMarket(){
     const launchOn = (name, pctNow, d, extra) => {
       const st = statusOn(name, d);
       if (st === "declared") return 1;
-      if (st === "dropped") return 0;
+      if (st === "dropped" || st === "other_office") return 0;
       if (st === "ruled_out") return MAZE.ruledOut;
       return logistic(mazeOn(name, pctNow, d, extra).x);
     };
@@ -432,10 +437,14 @@ async function loadMarket(){
         stage2: primary && primary.parties && primary.parties[cfg.party] ? primary.parties[cfg.party].candidates.find(x => x.name === c.name) || null : null
       };
     }).sort((a, b) => b.launch - a.launch || a.name.localeCompare(b.name));
-    list.forEach((c, i) => c.rank = i + 1);
-    M[cfg.party] = list;
+    // Anyone running for another office leaves the lineup but stays findable (profile, maze)
+    list.forEach(c => { if (c.status === "other_office") c.other = OTHER_OFFICE[c.name] || { short: "Running for another office", race: "", maze: "OTHER OFFICE" }; });
+    M.other = [...(M.other || []), ...list.filter(c => c.other)];
+    M[cfg.party] = list.filter(c => !c.other);
+    M[cfg.party].forEach((c, i) => c.rank = i + 1);
   }
-  M.all = [...M.D, ...M.R];
+  M.other = M.other || [];
+  M.all = [...M.D, ...M.R, ...M.other];
   await findPhotos(M.all);
   polls.forEach(p => Object.entries(p.races).forEach(([race, cs]) => {
     if (!race.startsWith("general:")) return;

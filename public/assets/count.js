@@ -36,12 +36,17 @@ function changeHTML(c){
   const d = changeOf(c), t = trendOf(c), cls = d >= 0.05 ? "up" : d <= -0.05 ? "down" : "";
   return `<span class="chg ${cls}">${cls === "up" ? "▲" : cls === "down" ? "▼" : "■"} ${Math.abs(d).toFixed(1)} in 30 days</span>`;
 }
+// Someone running for another office: their race in place of the Viability Market, and 100% No in place of the odds
+const otherHref = c => (window.PAGE_ROOT || "../") + c.other.link;
+const mktBtn = (c, cls) => c.other ? `<a class="${cls}" href="${otherHref(c)}">${c.other.btn || "Their race"}</a>` : `<a class="${cls}" href="${marketHref(c)}">Viability Market</a>`;
+const oddsBig = (c, tag, sub) => c.other ? `<${tag} class="num">100% No</${tag}>${sub ? `<span>No longer a candidate for president</span>` : ""}` : `<${tag} class="num">${P1(c.odds)}</${tag}>${sub ? `<span>${sub}</span>` : ""}`;
 function phasePillHTML(c){
+  if (c.other) return `<span class="pill-ph out other">${c.other.short}</span>`;
   const ph = phaseOf(c);
   return `<span class="pill-ph ${ph}">${PHASES[ph].label}</span>`;
 }
 // Out of the race (dropped out or ruled it out): shown in black and white
-const isOut = c => c.status === "dropped" || c.status === "ruled_out";
+const isOut = c => c.status === "dropped" || c.status === "ruled_out" || c.status === "other_office";
 function photoHTML(c, cls = ""){
   if (isOut(c)) cls += " is-out";
   const src = photoSrc(c.id);
@@ -104,7 +109,7 @@ function probCard(c, M){
     </div>
     <div class="cd-trend"><span class="lbl">Presidential Probability over time</span>${yesNoSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div>${ynKeyHTML(c)}</div>
     <div class="cd-meta"><div><div class="lbl">Primary average</div><b>${pct(c.pct, c.rounded)}</b></div><div><div class="lbl">Last updated</div><b>${medDate(M.today)}</b></div></div>
-    <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
+    <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line")}</div>
     <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
   </article>`;
 }
@@ -320,7 +325,7 @@ function renderField(sel, M){
       <span class="fld-sub">${off ? `Ran ${days(on.date) - days(off.date) + 1} days` : `Day ${days(on.date)} of the campaign`}</span></div>
     <div class="fld-when"><span class="lbl">Primary average</span><b>${c.pct.toFixed(1)}%</b>
       ${on.source_url ? `<a class="fld-sub" href="${on.source_url}" target="_blank" rel="noopener">${on.source || "Announcement"} →</a>` : ""}</div>
-    <a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></li>`).join("")}</ol>`;
+    ${mktBtn(c, "btn-line sm")}</li>`).join("")}</ol>`;
 }
 
 function renderDeclared(sel, M){
@@ -393,10 +398,10 @@ function profileHTML(c, M){
       ${photoHTML(c, "pf-ph")}
       <div class="pf-id"><div class="pf-tags"><span class="lbl">${PARTY_ONE[c.party]}${c.meta.from ? " · " + c.meta.from : ""}</span>${phasePillHTML(c)}</div>
         <h1>${c.name}</h1><p>${c.meta.role}</p></div>
-      <div class="pf-num"><div class="lbl">Presidential Probability</div><b class="num">${P1(c.odds)}</b>
-        <div class="pf-sub">Chance to declare a candidacy</div>
-        <div class="pf-sub">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations · Updated ${medDate(M.today)}</div>
-        <a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></div>
+      <div class="pf-num"><div class="lbl">Presidential Probability</div>${oddsBig(c, "b")}
+        <div class="pf-sub">${c.other ? "No longer a candidate for president" : "Chance to declare a candidacy"}</div>
+        <div class="pf-sub">${c.other ? `Announced a run for the ${c.other.race} on ${medDate(c.other.date)}` : `${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations · Updated ${medDate(M.today)}`}</div>
+        ${mktBtn(c, "btn-line sm")}</div>
     </section>
     ${weightsHTML()}
     <div class="pf-cols">
@@ -523,6 +528,9 @@ function forecastParty(M, party){
   return out;
 }
 function marketHTML(c, M){
+  if (c.other) return `<div class="pf"><a class="pf-back" href="#" data-close>← All candidates</a><section class="pf-head">${photoHTML(c, "pf-ph")}
+    <div class="pf-id"><div class="eyebrow">Viability Market</div><h1>${c.name}</h1><p>${c.name.split(" ").slice(-1)[0]} announced a run for the ${c.other.race} on ${medDate(c.other.date)} and is no longer a candidate for president, so no Viability Market opens.</p>
+    <div class="cd-btns" style="margin-top:14px"><a class="btn-gold sm" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line sm")}</div></div></section></div>`;
   const fc = (M._fc = M._fc || {})[c.party] || (M._fc[c.party] = forecastParty(M, c.party));
   const band = BANDS.find(b => b.id === (fc[c.id] || {}).band) || BANDS.at(-1), r = forecastReadings(c, c.pct), st = MAZE.standing[c.name] || {};
   const shareUrl = location.protocol === "file:" || window.STANDALONE_LINKS ? location.href.split("#")[0] + marketHref(c) : new URL((window.PAGE_ROOT || "../") + "candidates/" + c.id + "/market/", location.href).href;
@@ -654,7 +662,7 @@ function renderMazeTokens(sel, previewSel, M){
       <div class="pv-prob"><span class="lbl">Presidential Probability</span><div class="cd-sub">Chance to declare a candidacy</div>
         <div class="cd-num"><b class="num">${P1(c.odds)}</b><span>${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</span></div>${barHTML(c)}</div>
       <div class="pv-trend"><span class="lbl">Trend</span>${trendSVG(c, { w: 520, h: 220, left: 46, fs: 13, sw: 4 })}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div></div>
-      <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a><a class="btn-line" href="${marketHref(c)}">Viability Market</a></div>
+      <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line")}</div>
       <p class="cd-note">${isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>`;
   };
   host.addEventListener("click", e => { const b = e.target.closest(".mz-tok"); if (!b) return; picked = b.dataset.id; show(); });
@@ -734,11 +742,13 @@ function renderDecisionMaze(sel, M){
   })();
   const GATES = [10, 25, 50, 75];
   const mazeSVG = c => {
-    const col = colorOf(c), out = c.status === "declared" ? 100 : c.odds, me = walk(out), [cx, cy] = me.pts.at(-1);
+    const oth = c.other, col = oth ? "#8f8a80" : colorOf(c), out = c.status === "declared" ? 100 : oth ? 0 : c.odds, me = walk(out), [cx, cy] = me.pts.at(-1);
+    const tagW = oth ? 22 + (oth.maze.length + 11) * 6.4 : 0, tagX = Math.max(MX + 2, Math.min(W - MX - 2 - tagW, cx - tagW / 2)), tagY = cy + 22 + 24 > H ? cy - 46 : cy + 22;
+    const deadTag = oth ? `<g class="dm-deadtag"><rect x="${tagX.toFixed(1)}" y="${tagY.toFixed(1)}" width="${tagW.toFixed(1)}" height="22" rx="11"/><text x="${(tagX + tagW / 2).toFixed(1)}" y="${(tagY + 15).toFixed(1)}" text-anchor="middle">DEAD END · ${oth.maze}</text></g>` : "";
     const h = c.launchHistory, ago = h[Math.max(0, h.length - 31)].v, then = walk(ago).pts.at(-1);
     const gates = GATES.map(g => { const [x, y] = ctr(MZ.path[Math.round(g / 100 * (MZ.path.length - 1))]); return `<g class="dm-gate"><circle cx="${x}" cy="${y}" r="3.5"/></g>`; }).join("");
     const src = photoSrc(c.id), ex = MX + (COLS - 0.5) * S, ey = MT + ROWS * S;
-    return `<svg class="dm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name}: ${P1(c.odds)}, ${me.dead ? "headed down a dead end" : "on the way out of the maze"}">
+    return `<svg class="dm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name}: ${oth ? "dead end, " + oth.short : P1(c.odds) + ", " + (me.dead ? "headed down a dead end" : "on the way out of the maze")}">
       <path class="dm-walls" d="${WALLS}"/>
       ${gates}
       <text class="dm-se" x="${MX + S + 6}" y="${MT - 10}">START</text><path class="dm-in" d="M${MX + 0.5 * S},${MT - 20} v14 m-6,-6 l6,6 l6,-6"/>
@@ -749,9 +759,10 @@ function renderDecisionMaze(sel, M){
         return `<g class="dm-step ${r.eff > 0 ? "up" : "dn"}"><circle cx="${(x0 + (x1 - x0) * f).toFixed(1)}" cy="${(y0 + (y1 - y0) * f).toFixed(1)}" r="9"/><text x="${(x0 + (x1 - x0) * f).toFixed(1)}" y="${(y0 + (y1 - y0) * f + 3.6).toFixed(1)}" text-anchor="middle">${r.k}</text><title>${r.k}. ${r.e.label}: ${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}, now ${P1(r.p)}</title></g>`; }).join("")}
       <defs><clipPath id="dmClip"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14"/></clipPath></defs>
       <circle class="dm-me" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15.5" style="stroke:${col}"/>
-      ${src ? `<image href="${src}" x="${(cx - 14).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="28" height="28" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="middle">${c.mono}</text>`}
+      ${src ? `<image href="${src}" x="${(cx - 14).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="28" height="28" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"${oth ? ' style="filter:grayscale(1)"' : ""}/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="middle">${c.mono}</text>`}
+      ${deadTag}
     </svg>
-    <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
+    <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${oth ? "stuck in a dead end · " + oth.short : me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
     <p class="note dm-how">Above 50%, a candidate is on the way out: the higher their chance, the closer to the exit. Below 50%, they've turned down a dead end: the lower their chance, the deeper in.</p>`;
   };
   // How the odds are built: 25% to start, then each input pushes or pulls in turn (biggest pushes first, then the pulls)
@@ -777,10 +788,12 @@ function renderDecisionMaze(sel, M){
     const st = stepsOf(c);
     if (!st.length) return `<p class="note">Nothing is moving them yet.</p>`;
     return `<ol class="dm-steps"><li class="dm-s0"><i>0</i><div><b>Start</b><span>The starting point for any name this early</span></div><em>${P1(MAZE.base * 100)}</em></li>${st.map(r => `<li class="${r.eff > 0 ? "up" : "dn"}"><i>${r.k}</i><div><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div><em><small>${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</small>${P1(r.p)}</em></li>`).join("")}</ol>
+      ${c.other ? `<ol class="dm-steps dm-dead"><li class="dn"><i>✕</i><div><b>${c.other.short}</b><span>Announced ${medDate(c.other.date)}. Every step above came before that.</span></div><em>100% No</em></li></ol>` : ""}
       <p class="note dm-foot">Each number matches a marker in the maze. The percentage is where the candidate stands after that step. The last step lands on today's model reading; the card shows the share of 11,111 simulations.</p>`;
   };
   const next = c => {
     if (c.status === "declared") return `<p><b>${dispName(c.name)} has declared.</b> They're through the maze.</p>`;
+    if (c.other) return `<p><b>${dispName(c.name)} is running for the ${c.other.race} instead.</b> No longer a candidate for president, so the path ends in a dead end.</p>`;
     if (isOut(c)) return `<p><b>${dispName(c.name)} is out.</b></p>`;
     const g = [...GATES, 100].find(v => v > c.odds + 0.05);
     if (g === 100) return `<p>Past every gate. The next step is a declaration.</p>`;
@@ -797,7 +810,7 @@ function renderDecisionMaze(sel, M){
       return `<div class="dm-mv"><span class="dm-d">${fd(n.date)}</span><span class="dm-t">${n.source_url ? `<a href="${n.source_url}" target="_blank" rel="noopener">${n.headline}</a>` : n.headline}</span>${mv != null && Math.abs(mv) >= 0.05 ? `<b class="${mv > 0 ? "up" : "dn"}">${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(1)}</b>` : "<b></b>"}</div>`; }).join("");
   };
   const draw = () => {
-    const list = [...M[party]].sort((a, b) => b.odds - a.odds);
+    const list = [...[...M[party]].sort((a, b) => b.odds - a.odds), ...M.other.filter(c => c.party === party)];
     if (!list.some(c => c.id === picked)) picked = list[0].id;
     const c = M.all.find(x => x.id === picked);
     host.innerHTML = `<div class="dm">
@@ -807,14 +820,14 @@ function renderDecisionMaze(sel, M){
       <div class="dm-main">
         <div class="dm-card">
           <div class="dm-head"><div><span class="lbl">${PARTY_ONE[c.party]} ${phasePillHTML(c)}</span><h3>${c.name}</h3><p class="note">${roleLine(c)}</p></div>
-            <div class="dm-odds"><b class="num">${P1(c.odds)}</b><span>chance they declare</span></div></div>
+            <div class="dm-odds">${oddsBig(c, "b", "chance they declare")}</div></div>
           ${mazeSVG(c)}
           <div class="dm-next">${next(c)}</div>
         </div>
         <div class="dm-side">
           <div class="dm-card"><p class="dm-intro">Each candidate has a maze of thoughts before announcing a run for president. How do they navigate and will they complete it?</p>${stepList(c)}</div>
           <div class="dm-card"><div class="lbl">Recent moves</div>${moves(c)}
-            <div class="cd-btns" style="margin-top:14px"><a class="btn-gold sm" href="${profileHref(c)}">View Profile</a><a class="btn-line sm" href="${marketHref(c)}">Viability Market</a></div></div>
+            <div class="cd-btns" style="margin-top:14px"><a class="btn-gold sm" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line sm")}</div></div>
         </div>
       </div>
     </div>`;

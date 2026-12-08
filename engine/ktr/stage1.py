@@ -199,7 +199,7 @@ class Stage1:
         st = self.status_on(name, d)
         if st == "declared":
             return 1.0
-        if st == "dropped":
+        if st in ("dropped", "other_office"):
             return 0.0
         if st == "ruled_out":
             return self.s1["ruledOut"]
@@ -265,7 +265,7 @@ class Stage1:
                 status = self.status_on(n, self.today)
                 launch = self.launch_on(n, c["pct"], self.today)
                 announce30 = None if status == "declared" else launch * self.announce_share(self.today, self.recent_intent(n, self.today))
-                phase = "candidate" if status == "declared" else "out" if status in ("ruled_out", "dropped") else "watching"
+                phase = "candidate" if status == "declared" else "out" if status in ("ruled_out", "dropped", "other_office") else "watching"
                 out["candidates"].append({
                     "name": n, "party": party, "pct": c["pct"], "status": status, "launch": launch,
                     "sim": simulate_declare(n, launch, self.s1["simulations"]), "phase": phase, "announce30": announce30,
