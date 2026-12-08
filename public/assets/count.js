@@ -743,12 +743,14 @@ function renderDecisionMaze(sel, M){
   const GATES = [10, 25, 50, 75];
   const mazeSVG = c => {
     const oth = c.other, col = oth ? "#8f8a80" : colorOf(c), out = c.status === "declared" ? 100 : oth ? 0 : c.odds, me = walk(out), [cx, cy] = me.pts.at(-1);
-    const tagW = oth ? 22 + (oth.maze.length + 11) * 6.4 : 0, tagX = Math.max(MX + 2, Math.min(W - MX - 2 - tagW, cx - tagW / 2)), tagY = cy + 22 + 24 > H ? cy - 46 : cy + 22;
-    const deadTag = oth ? `<g class="dm-deadtag"><rect x="${tagX.toFixed(1)}" y="${tagY.toFixed(1)}" width="${tagW.toFixed(1)}" height="22" rx="11"/><text x="${(tagX + tagW / 2).toFixed(1)}" y="${(tagY + 15).toFixed(1)}" text-anchor="middle">DEAD END · ${oth.maze}</text></g>` : "";
+    // The label at the end of the path: their race, or why they're out
+    const endTag = oth ? oth.maze : c.status === "ruled_out" ? "Not running" : c.status === "dropped" ? "Dropped out" : "";
+    const tagW = endTag ? 22 + endTag.length * 6.6 : 0, tagX = Math.max(MX + 2, Math.min(W - MX - 2 - tagW, cx - tagW / 2)), tagY = cy + 22 + 24 > H ? cy - 46 : cy + 22;
+    const deadTag = endTag ? `<g class="dm-deadtag"><rect x="${tagX.toFixed(1)}" y="${tagY.toFixed(1)}" width="${tagW.toFixed(1)}" height="22" rx="11"/><text x="${(tagX + tagW / 2).toFixed(1)}" y="${(tagY + 15).toFixed(1)}" text-anchor="middle">${endTag.toUpperCase()}</text></g>` : "";
     const h = c.launchHistory, ago = h[Math.max(0, h.length - 31)].v, then = walk(ago).pts.at(-1);
     const gates = GATES.map(g => { const [x, y] = ctr(MZ.path[Math.round(g / 100 * (MZ.path.length - 1))]); return `<g class="dm-gate"><circle cx="${x}" cy="${y}" r="3.5"/></g>`; }).join("");
     const src = photoSrc(c.id), ex = MX + (COLS - 0.5) * S, ey = MT + ROWS * S;
-    return `<svg class="dm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name}: ${oth ? "dead end, " + oth.short : P1(c.odds) + ", " + (me.dead ? "headed down a dead end" : "on the way out of the maze")}">
+    return `<svg class="dm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name}: ${endTag ? endTag : P1(c.odds) + ", " + (me.dead ? "headed down a dead end" : "on the way out of the maze")}">
       <path class="dm-walls" d="${WALLS}"/>
       ${gates}
       <text class="dm-se" x="${MX + S + 6}" y="${MT - 10}">START</text><path class="dm-in" d="M${MX + 0.5 * S},${MT - 20} v14 m-6,-6 l6,6 l6,-6"/>
@@ -762,7 +764,7 @@ function renderDecisionMaze(sel, M){
       ${src ? `<image href="${src}" x="${(cx - 14).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="28" height="28" clip-path="url(#dmClip)" preserveAspectRatio="xMidYMax slice"${oth ? ' style="filter:grayscale(1)"' : ""}/>` : `<text class="dm-mono" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="middle">${c.mono}</text>`}
       ${deadTag}
     </svg>
-    <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${oth ? "stuck in a dead end · " + oth.short : me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
+    <div class="dm-legend"><span><i class="dm-l-me" style="border-color:${col}"></i>${dispName(c.name)} today: <b>${endTag ? endTag : me.dead ? "headed down a dead end" : out >= 100 ? "out of the maze" : "on the way out"}</b></span>${Math.abs(ago - c.odds) >= 1 ? `<span><i class="dm-l-ago" style="border-color:${col}"></i>30 days ago</span>` : ""}<span><i class="dm-l-gate"></i>Gates at 10, 25, 50 and 75%</span></div>
     <p class="note dm-how">Above 50%, a candidate is on the way out: the higher their chance, the closer to the exit. Below 50%, they've turned down a dead end: the lower their chance, the deeper in.</p>`;
   };
   // How the odds are built: 25% to start, then each input pushes or pulls in turn (biggest pushes first, then the pulls)
@@ -788,12 +790,12 @@ function renderDecisionMaze(sel, M){
     const st = stepsOf(c);
     if (!st.length) return `<p class="note">Nothing is moving them yet.</p>`;
     return `<ol class="dm-steps"><li class="dm-s0"><i>0</i><div><b>Start</b><span>The starting point for any name this early</span></div><em>${P1(MAZE.base * 100)}</em></li>${st.map(r => `<li class="${r.eff > 0 ? "up" : "dn"}"><i>${r.k}</i><div><b>${r.e.label}</b><span>${r.e.kind === "intent" ? "Their own moves" : "Standing"}${r.n > 1 ? ` · ${r.n}` : ""}${r.notes[0] && r.n === 1 ? ` · ${r.notes[0]}` : ""}</span></div><em><small>${r.pts > 0 ? "+" : "−"}${Math.abs(r.pts).toFixed(2)}</small>${P1(r.p)}</em></li>`).join("")}</ol>
-      ${c.other ? `<ol class="dm-steps dm-dead"><li class="dn"><i>✕</i><div><b>${c.other.short}</b><span>Announced ${medDate(c.other.date)}. Every step above came before that.</span></div><em>100% No</em></li></ol>` : ""}
+      ${c.other ? `<ol class="dm-steps dm-dead"><li class="dn"><i>✕</i><div><b>${c.other.maze}</b><span>Announced ${medDate(c.other.date)}. Every step above came before that.</span></div><em>100% No</em></li></ol>` : ""}
       <p class="note dm-foot">Each number matches a marker in the maze. The percentage is where the candidate stands after that step. The last step lands on today's model reading; the card shows the share of 11,111 simulations.</p>`;
   };
   const next = c => {
     if (c.status === "declared") return `<p><b>${dispName(c.name)} has declared.</b> They're through the maze.</p>`;
-    if (c.other) return `<p><b>${dispName(c.name)} is running for the ${c.other.race} instead.</b> No longer a candidate for president, so the path ends in a dead end.</p>`;
+    if (c.other) return `<p><b>${dispName(c.name)} is running for the ${c.other.race} instead.</b> No longer a candidate for president.</p>`;
     if (isOut(c)) return `<p><b>${dispName(c.name)} is out.</b></p>`;
     const g = [...GATES, 100].find(v => v > c.odds + 0.05);
     if (g === 100) return `<p>Past every gate. The next step is a declaration.</p>`;

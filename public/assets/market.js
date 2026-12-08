@@ -94,7 +94,7 @@ const STATUS = {
 };
 // Left the presidential race to run for another office: out of the lineup, kept for the profile and the maze
 const OTHER_OFFICE = {
-  "Alexandria Ocasio-Cortez": { short: "Running for Senate", race: "U.S. Senate in New York", btn: "Senate 2028 · New York", date: "2026-12-08", maze: "RAN FOR SENATE", link: "trackers/retirements/#NY" }
+  "Alexandria Ocasio-Cortez": { short: "Running for Senate", race: "U.S. Senate in New York", btn: "Senate 2028 · New York", date: "2026-12-08", maze: "Announced Senate run", link: "trackers/retirements/#NY" }
 };
 const NEWS_HALF_LIFE = 10;
 
