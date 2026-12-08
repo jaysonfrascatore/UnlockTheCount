@@ -1,0 +1,87 @@
+{
+  "updated": "December 7, 2026",
+  "house120": { "sworn": "2027-01-03", "D": 258, "R": 173, "open": 4,
+    "note": "Democrats have won at least 258 seats and Republicans at least 173, with races in Minnesota and Tennessee and two Louisiana runoffs still open.",
+    "src": "https://www.inquirer.com/politics/midterms-house-democrats-historic-majority-20261122.html", "srcName": "The Philadelphia Inquirer (AP) reported" },
+  "senate120": { "D": 56, "R": 44, "convict": 67 },
+  "cases": {
+    "hegseth": {
+      "name": "Pete Hegseth", "title": "Secretary of Defense",
+      "q": "Will the House impeach Pete Hegseth?",
+      "c119": {
+        "resolution": "H.Res. 1655", "by": "Rep. Thomas Massie (R-KY)",
+        "votes": "hegseth-119", "voteDate": "2026-11-10", "roll": "https://clerk.house.gov/Votes/2026317",
+        "question": "On the motion to refer to the Judiciary Committee",
+        "cats": [
+          { "id": "advance", "label": "Voted to keep it on the floor", "short": "Kept it alive", "color": "#d90429", "help": "Voted no on sending the articles to committee" },
+          { "id": "refer",   "label": "Voted to send it to committee", "short": "Sent to committee", "color": "#008000", "help": "Voted yes on sending the articles to the Judiciary Committee, which shelved them" },
+          { "id": "nv",      "label": "Did not vote", "short": "Did not vote", "color": "var(--imp-nv)", "help": "Not recorded on the roll call" },
+          { "id": "new",     "label": "Sworn in after the vote", "short": "Not yet sworn in", "color": "var(--imp-new)", "help": "Joined the House after November 10" }
+        ],
+        "steps": [
+          { "label": "Articles filed", "date": "Nov 9, 2026", "state": "done", "note": "Massie filed eight articles as a privileged resolution." },
+          { "label": "House vote", "date": "Nov 10, 2026", "state": "done", "note": "A vote to refer the articles to committee instead of voting on them." },
+          { "label": "Referred to committee", "date": "Nov 10, 2026", "state": "stop", "note": "Sent to the Judiciary Committee 211–204, which shelves it for the 119th Congress." },
+          { "label": "Impeached by the House", "state": "off" },
+          { "label": "Senate trial", "state": "off" }
+        ],
+        "status": "Referred to committee, 211–204",
+        "odds": { "kind": "done", "text": "The articles were sent to committee on November 10, so no impeachment vote is expected before the 119th Congress ends on January 3, 2027." },
+        "record": [
+          { "date": "Nov 10, 2026", "text": "The House sent Massie's articles to the Judiciary Committee, 211–204. All 203 Democrats who voted and Massie voted to keep them on the floor.", "src": "https://clerk.house.gov/Votes/2026317", "srcName": "The House Clerk recorded" },
+          { "date": "Nov 9, 2026", "text": "Massie filed eight articles of impeachment as a privileged resolution.", "src": "https://www.washingtonpost.com/national-security/2026/11/09/hegseth-impeachment-effort-begins-house-focused-iran-war/", "srcName": "The Washington Post reported" }
+        ],
+        "history": [
+          { "date": "Nov 10, 2026", "what": "H.Res. 1655 (Massie): motion to refer to committee", "tally": "211–204", "detail": "210 Republicans and Kiley yes; 203 Democrats and Massie no; 18 not voting", "src": "https://clerk.house.gov/Votes/2026317" },
+          { "date": "Apr 2026", "what": "H.Res. 1177 (Ansari): six articles", "tally": "No vote", "detail": "Sent to committee without a floor vote" },
+          { "date": "Dec 9, 2025", "what": "H.Res. 935 (Thanedar): two articles", "tally": "No vote", "detail": "Sent to committee without a floor vote", "src": "https://www.congress.gov/bill/119th-congress/house-resolution/935/history" }
+        ]
+      },
+      "c120": {
+        "steps": [ { "label": "Articles filed", "state": "wait" }, { "label": "House vote", "state": "off" }, { "label": "Impeached by the House", "state": "off" }, { "label": "Senate trial", "state": "off" } ],
+        "status": "Opens when the 120th Congress is sworn in",
+        "lead": "No articles have been filed in the 120th Congress yet. Hakeem Jeffries, expected to be Speaker, said after the November vote: \"This is not the end of it. It's just the beginning.\"",
+        "leadSrc": "https://en.wikipedia.org/wiki/Efforts_to_impeach_Pete_Hegseth", "leadSrcName": "as summarized on Wikipedia"
+      }
+    },
+    "trump": {
+      "name": "Donald Trump", "title": "President",
+      "q": "Will the House impeach Donald Trump?",
+      "c119": {
+        "resolution": "Articles filed December 3, 2026", "by": "Rep. Al Green (D-TX)",
+        "votes": "trump-119", "voteDate": "2026-09-15", "roll": "https://clerk.house.gov/Votes/2026298",
+        "question": "Latest vote: the motion to table H.Res. 1486, September 15, 2026",
+        "cats": [
+          { "id": "advance", "label": "Voted to keep it alive", "short": "Kept it alive", "color": "#d90429", "help": "Voted no on tabling Green's last resolution" },
+          { "id": "present", "label": "Voted present", "short": "Present", "color": "#ffb703", "help": "Voted present, as Democratic leaders did" },
+          { "id": "table",   "label": "Voted to table it", "short": "Tabled it", "color": "#008000", "help": "Voted yes on tabling, which killed the resolution" },
+          { "id": "nv",      "label": "Did not vote", "short": "Did not vote", "color": "var(--imp-nv)", "help": "Not recorded on the roll call" },
+          { "id": "new",     "label": "Sworn in after the vote", "short": "Not yet sworn in", "color": "var(--imp-new)", "help": "Joined the House after September 15" }
+        ],
+        "steps": [
+          { "label": "Articles filed", "date": "Dec 3, 2026", "state": "done", "note": "Green filed articles over the Iran war as a privileged resolution." },
+          { "label": "House vote", "date": "Dec 9, 2026", "state": "now", "note": "Green expects the reading and a vote around 5:00 PM on Wednesday." },
+          { "label": "Impeached by the House", "state": "off" },
+          { "label": "Senate trial", "state": "off" }
+        ],
+        "status": "House vote expected Wednesday, December 9",
+        "odds": { "kind": "sim", "next": "December 9 vote" },
+        "record": [
+          { "date": "Dec 7, 2026", "text": "Green said the articles will be read on the floor Wednesday, December 9, with a vote around 5:00 PM.", "src": "https://algreen.house.gov/", "srcName": "Green's office announced" },
+          { "date": "Dec 3, 2026", "text": "Green filed new articles of impeachment over the Iran war, which forces a House vote within two legislative days.", "src": "https://freespeechforpeople.org/rep-al-green-introduces-new-articles-of-impeachment-charging-president-trump-with-waging-illegal-and-unconstitutional-war-in-iran/", "srcName": "Free Speech For People reported" },
+          { "date": "Sep 15, 2026", "text": "The House tabled Green's previous resolution 232–147. 147 Democrats voted to keep it alive, 46 voted present with their leaders, and 18 voted to table it.", "src": "https://clerk.house.gov/Votes/2026298", "srcName": "The House Clerk recorded" }
+        ],
+        "history": [
+          { "date": "Sep 15, 2026", "what": "H.Res. 1486: motion to table", "tally": "232–147, 47 present", "detail": "213 Republicans, 18 Democrats and Kiley to table; 147 Democrats against; 46 Democrats and Massie present", "src": "https://clerk.house.gov/Votes/2026298" },
+          { "date": "Dec 11, 2025", "what": "H.Res. 939: motion to table", "tally": "237–140, 47 present", "detail": "23 Democrats voted with Republicans to table; Democratic leaders voted present", "src": "https://www.axios.com/2025/12/11/trump-impeachment-vote-house-al-green-democrats" },
+          { "date": "Jun 24, 2025", "what": "H.Res. 537: motion to table", "tally": "344–79", "detail": "128 Democrats voted with Republicans to table; 79 voted to keep it alive", "src": "https://www.foxnews.com/politics/128-democrats-join-house-gop-block-progressives-bid-impeach-trump" }
+        ]
+      },
+      "c120": {
+        "steps": [ { "label": "Articles filed", "state": "wait" }, { "label": "House vote", "state": "off" }, { "label": "Impeached by the House", "state": "off" }, { "label": "Senate trial", "state": "off" } ],
+        "status": "Opens when the 120th Congress is sworn in",
+        "lead": "Green leaves Congress in January. Democratic leaders have voted present on his resolutions, saying impeachment needs a full investigation first."
+      }
+    }
+  }
+}

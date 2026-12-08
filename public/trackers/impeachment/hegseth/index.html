@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeachment: Pete Hegseth</title>
+<link rel="canonical" href="https://unlockthecount.com/trackers/impeachment/hegseth/">
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-impeachment.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-impeachment.jpg">
+<meta name="description" content="Where every House member stands on impeaching Defense Secretary Pete Hegseth, with the status of the articles and the odds in the 120th Congress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body data-case="hegseth">
+<header class="nav" data-nav data-root="../../../" data-active="trackers"></header>
+<main class="sv imp">
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Impeachment Tracker</a>
+    <div class="eyebrow">Impeachment Tracker · Pete Hegseth</div>
+    <h1>Will the House impeach Pete Hegseth?</h1>
+    <div class="imp-ctl"><label for="impCong">Congress</label><select id="impCong"><option value="119">119th Congress (2025–2027)</option><option value="120">120th Congress (2027–2029)</option></select><span class="imp-status" id="impStatus"></span></div>
+  </div>
+</section>
+<section class="sv-sec">
+  <div class="wrap wrap-wide">
+    <div id="impSteps"></div>
+    <div id="impOdds"></div>
+    <div class="sv-card imp-card">
+      <div class="sv-count" id="impCount"></div>
+      <div id="impBars"></div>
+      <div class="sv-key" id="impKey"></div>
+      <div class="imp-stage"><div id="impChamber"></div><aside class="sv-record imp-record" id="impRecord"></aside></div>
+      <p class="note sv-how">Each dot is a seat in the House, filled with how that member voted. The outline shows the party: blue for Democrats, red for Republicans. Tap or hover a dot for the member, and click a bar or key to see one group.</p>
+    </div>
+  </div>
+</section>
+<section class="sv-sec">
+  <div class="wrap wrap-wide">
+    <div class="imp-lhead"><h2 class="ev-h">Members</h2><input type="search" id="impSearch" placeholder="Search a name or state (TX)" aria-label="Search members"></div>
+    <div class="imp-lists" id="impLists"></div>
+    <h2 class="ev-h">Votes</h2>
+    <div id="impHist"></div>
+    <p class="note sv-src">Members and districts: <a href="https://github.com/unitedstates/congress-legislators" target="_blank" rel="noopener">congress-legislators</a>, as of December 2, 2026. Votes: the House Clerk's roll calls.</p>
+  </div>
+</section>
+</main>
+<script type="text/plain" id="imp-cases">
+{
+  "updated": "December 7, 2026",
+  "house120": { "sworn": "2027-01-03", "D": 258, "R": 173, "open": 4,
+    "note": "Democrats have won at least 258 seats and Republicans at least 173, with races in Minnesota and Tennessee and two Louisiana runoffs still open.",
+    "src": "https://www.inquirer.com/politics/midterms-house-democrats-historic-majority-20261122.html", "srcName": "The Philadelphia Inquirer (AP) reported" },
+  "senate120": { "D": 56, "R": 44, "convict": 67 },
+  "cases": {
+    "hegseth": {
+      "name": "Pete Hegseth", "title": "Secretary of Defense",
+      "q": "Will the House impeach Pete Hegseth?",
+      "c119": {
+        "resolution": "H.Res. 1655", "by": "Rep. Thomas Massie (R-KY)",
+        "votes": "hegseth-119", "voteDate": "2026-11-10", "roll": "https://clerk.house.gov/Votes/2026317",
+        "question": "On the motion to refer to the Judiciary Committee",
+        "cats": [
+          { "id": "advance", "label": "Voted to keep it on the floor", "short": "Kept it alive", "color": "#d90429", "help": "Voted no on sending the articles to committee" },
+          { "id": "refer",   "label": "Voted to send it to committee", "short": "Sent to committee", "color": "#008000", "help": "Voted yes on sending the articles to the Judiciary Committee, which shelved them" },
+          { "id": "nv",      "label": "Did not vote", "short": "Did not vote", "color": "var(--imp-nv)", "help": "Not recorded on the roll call" },
+          { "id": "new",     "label": "Sworn in after the vote", "short": "Not yet sworn in", "color": "var(--imp-new)", "help": "Joined the House after November 10" }
+        ],
+        "steps": [
+          { "label": "Articles filed", "date": "Nov 9, 2026", "state": "done", "note": "Massie filed eight articles as a privileged resolution." },
+          { "label": "House vote", "date": "Nov 10, 2026", "state": "done", "note": "A vote to refer the articles to committee instead of voting on them." },
+          { "label": "Referred to committee", "date": "Nov 10, 2026", "state": "stop", "note": "Sent to the Judiciary Committee 211–204, which shelves it for the 119th Congress." },
+          { "label": "Impeached by the House", "state": "off" },
+          { "label": "Senate trial", "state": "off" }
+        ],
+        "status": "Referred to committee, 211–204",
+        "odds": { "kind": "done", "text": "The articles were sent to committee on November 10, so no impeachment vote is expected before the 119th Congress ends on January 3, 2027." },
+        "record": [
+          { "date": "Nov 10, 2026", "text": "The House sent Massie's articles to the Judiciary Committee, 211–204. All 203 Democrats who voted and Massie voted to keep them on the floor.", "src": "https://clerk.house.gov/Votes/2026317", "srcName": "The House Clerk recorded" },
+          { "date": "Nov 9, 2026", "text": "Massie filed eight articles of impeachment as a privileged resolution.", "src": "https://www.washingtonpost.com/national-security/2026/11/09/hegseth-impeachment-effort-begins-house-focused-iran-war/", "srcName": "The Washington Post reported" }
+        ],
+        "history": [
+          { "date": "Nov 10, 2026", "what": "H.Res. 1655 (Massie): motion to refer to committee", "tally": "211–204", "detail": "210 Republicans and Kiley yes; 203 Democrats and Massie no; 18 not voting", "src": "https://clerk.house.gov/Votes/2026317" },
+          { "date": "Apr 2026", "what": "H.Res. 1177 (Ansari): six articles", "tally": "No vote", "detail": "Sent to committee without a floor vote" },
+          { "date": "Dec 9, 2025", "what": "H.Res. 935 (Thanedar): two articles", "tally": "No vote", "detail": "Sent to committee without a floor vote", "src": "https://www.congress.gov/bill/119th-congress/house-resolution/935/history" }
+        ]
+      },
+      "c120": {
+        "steps": [ { "label": "Articles filed", "state": "wait" }, { "label": "House vote", "state": "off" }, { "label": "Impeached by the House", "state": "off" }, { "label": "Senate trial", "state": "off" } ],
+        "status": "Opens when the 120th Congress is sworn in",
+        "lead": "No articles have been filed in the 120th Congress yet. Hakeem Jeffries, expected to be Speaker, said after the November vote: \"This is not the end of it. It's just the beginning.\"",
+        "leadSrc": "https://en.wikipedia.org/wiki/Efforts_to_impeach_Pete_Hegseth", "leadSrcName": "as summarized on Wikipedia"
+      }
+    },
+    "trump": {
+      "name": "Donald Trump", "title": "President",
+      "q": "Will the House impeach Donald Trump?",
+      "c119": {
+        "resolution": "Articles filed December 3, 2026", "by": "Rep. Al Green (D-TX)",
+        "votes": "trump-119", "voteDate": "2026-09-15", "roll": "https://clerk.house.gov/Votes/2026298",
+        "question": "Latest vote: the motion to table H.Res. 1486, September 15, 2026",
+        "cats": [
+          { "id": "advance", "label": "Voted to keep it alive", "short": "Kept it alive", "color": "#d90429", "help": "Voted no on tabling Green's last resolution" },
+          { "id": "present", "label": "Voted present", "short": "Present", "color": "#ffb703", "help": "Voted present, as Democratic leaders did" },
+          { "id": "table",   "label": "Voted to table it", "short": "Tabled it", "color": "#008000", "help": "Voted yes on tabling, which killed the resolution" },
+          { "id": "nv",      "label": "Did not vote", "short": "Did not vote", "color": "var(--imp-nv)", "help": "Not recorded on the roll call" },
+          { "id": "new",     "label": "Sworn in after the vote", "short": "Not yet sworn in", "color": "var(--imp-new)", "help": "Joined the House after September 15" }
+        ],
+        "steps": [
+          { "label": "Articles filed", "date": "Dec 3, 2026", "state": "done", "note": "Green filed articles over the Iran war as a privileged resolution." },
+          { "label": "House vote", "date": "Dec 9, 2026", "state": "now", "note": "Green expects the reading and a vote around 5:00 PM on Wednesday." },
+          { "label": "Impeached by the House", "state": "off" },
+          { "label": "Senate trial", "state": "off" }
+        ],
+        "status": "House vote expected Wednesday, December 9",
+        "odds": { "kind": "sim", "next": "December 9 vote" },
+        "record": [
+          { "date": "Dec 7, 2026", "text": "Green said the articles will be read on the floor Wednesday, December 9, with a vote around 5:00 PM.", "src": "https://algreen.house.gov/", "srcName": "Green's office announced" },
+          { "date": "Dec 3, 2026", "text": "Green filed new articles of impeachment over the Iran war, which forces a House vote within two legislative days.", "src": "https://freespeechforpeople.org/rep-al-green-introduces-new-articles-of-impeachment-charging-president-trump-with-waging-illegal-and-unconstitutional-war-in-iran/", "srcName": "Free Speech For People reported" },
+          { "date": "Sep 15, 2026", "text": "The House tabled Green's previous resolution 232–147. 147 Democrats voted to keep it alive, 46 voted present with their leaders, and 18 voted to table it.", "src": "https://clerk.house.gov/Votes/2026298", "srcName": "The House Clerk recorded" }
+        ],
+        "history": [
+          { "date": "Sep 15, 2026", "what": "H.Res. 1486: motion to table", "tally": "232–147, 47 present", "detail": "213 Republicans, 18 Democrats and Kiley to table; 147 Democrats against; 46 Democrats and Massie present", "src": "https://clerk.house.gov/Votes/2026298" },
+          { "date": "Dec 11, 2025", "what": "H.Res. 939: motion to table", "tally": "237–140, 47 present", "detail": "23 Democrats voted with Republicans to table; Democratic leaders voted present", "src": "https://www.axios.com/2025/12/11/trump-impeachment-vote-house-al-green-democrats" },
+          { "date": "Jun 24, 2025", "what": "H.Res. 537: motion to table", "tally": "344–79", "detail": "128 Democrats voted with Republicans to table; 79 voted to keep it alive", "src": "https://www.foxnews.com/politics/128-democrats-join-house-gop-block-progressives-bid-impeach-trump" }
+        ]
+      },
+      "c120": {
+        "steps": [ { "label": "Articles filed", "state": "wait" }, { "label": "House vote", "state": "off" }, { "label": "Impeached by the House", "state": "off" }, { "label": "Senate trial", "state": "off" } ],
+        "status": "Opens when the 120th Congress is sworn in",
+        "lead": "Green leaves Congress in January. Democratic leaders have voted present on his resolutions, saying impeachment needs a full investigation first."
+      }
+    }
+  }
+}
+</script>
+<script type="text/plain" id="imp-house">
+bioguide,name,party,state,district,sworn_in
+B001323,Nicholas J. Begich III,R,AK,0,2025-01-03
+M001212,Barry Moore,R,AL,1,2025-01-03
+F000481,Shomari Figures,D,AL,2,2025-01-03
+R000575,Mike Rogers,R,AL,3,2025-01-03
+A000055,Robert B. Aderholt,R,AL,4,2025-01-03
+S001220,Dale W. Strong,R,AL,5,2025-01-03
+P000609,Gary J. Palmer,R,AL,6,2025-01-03
+S001185,Terri A. Sewell,D,AL,7,2025-01-03
+C001087,"Eric A. ""Rick"" Crawford",R,AR,1,2025-01-03
+H001072,J. French Hill,R,AR,2,2025-01-03
+W000809,Steve Womack,R,AR,3,2025-01-03
+W000821,Bruce Westerman,R,AR,4,2025-01-03
+S001183,David Schweikert,R,AZ,1,2025-01-03
+C001132,Elijah Crane,R,AZ,2,2025-01-03
+A000381,Yassamin Ansari,D,AZ,3,2025-01-03
+S001211,Greg Stanton,D,AZ,4,2025-01-03
+B001302,Andy Biggs,R,AZ,5,2025-01-03
+C001133,Juan Ciscomani,R,AZ,6,2025-01-03
+G000606,Adelita S. Grijalva,D,AZ,7,2025-11-12
+H001098,Abraham J. Hamadeh,R,AZ,8,2025-01-03
+G000565,Paul A. Gosar,R,AZ,9,2025-01-03
+G000607,James Gallagher,R,CA,1,2026-06-10
+H001068,Jared Huffman,D,CA,2,2025-01-03
+K000401,Kevin Kiley,I,CA,3,2025-01-03
+T000460,Mike Thompson,D,CA,4,2025-01-03
+M001177,Tom McClintock,R,CA,5,2025-01-03
+B001287,Ami Bera,D,CA,6,2025-01-03
+M001163,Doris O. Matsui,D,CA,7,2025-01-03
+G000559,John Garamendi,D,CA,8,2025-01-03
+H001090,Josh Harder,D,CA,9,2025-01-03
+D000623,Mark DeSaulnier,D,CA,10,2025-01-03
+P000197,Nancy Pelosi,D,CA,11,2025-01-03
+S001231,Lateefah Simon,D,CA,12,2025-01-03
+G000605,Adam Gray,D,CA,13,2025-01-03
+W000832,Aisha Wahab,D,CA,14,2026-09-02
+M001225,Kevin Mullin,D,CA,15,2025-01-03
+L000607,Sam T. Liccardo,D,CA,16,2025-01-03
+K000389,Ro Khanna,D,CA,17,2025-01-03
+L000397,Zoe Lofgren,D,CA,18,2025-01-03
+P000613,Jimmy Panetta,D,CA,19,2025-01-03
+F000480,Vince Fong,R,CA,20,2025-01-03
+C001059,Jim Costa,D,CA,21,2025-01-03
+V000129,David G. Valadao,R,CA,22,2025-01-03
+O000019,Jay Obernolte,R,CA,23,2025-01-03
+C001112,Salud O. Carbajal,D,CA,24,2025-01-03
+R000599,Raul Ruiz,D,CA,25,2025-01-03
+B001285,Julia Brownley,D,CA,26,2025-01-03
+W000830,George Whitesides,D,CA,27,2025-01-03
+C001080,Judy Chu,D,CA,28,2025-01-03
+R000620,Luz M. Rivas,D,CA,29,2025-01-03
+F000483,Laura Friedman,D,CA,30,2025-01-03
+C001123,"Gilbert Ray Cisneros, Jr.",D,CA,31,2025-01-03
+S000344,Brad Sherman,D,CA,32,2025-01-03
+A000371,Pete Aguilar,D,CA,33,2025-01-03
+G000585,Jimmy Gomez,D,CA,34,2025-01-03
+T000474,Norma J. Torres,D,CA,35,2025-01-03
+L000582,Ted Lieu,D,CA,36,2025-01-03
+K000400,Sydney Kamlager-Dove,D,CA,37,2025-01-03
+S001156,Linda T. Sánchez,D,CA,38,2025-01-03
+T000472,Mark Takano,D,CA,39,2025-01-03
+K000397,Young Kim,R,CA,40,2025-01-03
+C000059,Ken Calvert,R,CA,41,2025-01-03
+G000598,Robert Garcia,D,CA,42,2025-01-03
+W000187,Maxine Waters,D,CA,43,2025-01-03
+B001300,Nanette Diaz Barragán,D,CA,44,2025-01-03
+T000491,Derek Tran,D,CA,45,2025-01-03
+C001110,J. Luis Correa,D,CA,46,2025-01-03
+M001241,Dave Min,D,CA,47,2025-01-03
+I000056,Darrell Issa,R,CA,48,2025-01-03
+L000593,Mike Levin,D,CA,49,2025-01-03
+P000608,Scott H. Peters,D,CA,50,2025-01-03
+J000305,Sara Jacobs,D,CA,51,2025-01-03
+V000130,Juan Vargas,D,CA,52,2025-01-03
+D000197,Diana DeGette,D,CO,1,2025-01-03
+N000191,Joe Neguse,D,CO,2,2025-01-03
+H001100,Jeff Hurd,R,CO,3,2025-01-03
+B000825,Lauren Boebert,R,CO,4,2025-01-03
+C001137,Jeff Crank,R,CO,5,2025-01-03
+C001121,Jason Crow,D,CO,6,2025-01-03
+P000620,Brittany Pettersen,D,CO,7,2025-01-03
+E000300,Gabe Evans,R,CO,8,2025-01-03
+L000557,John B. Larson,D,CT,1,2025-01-03
+C001069,Joe Courtney,D,CT,2,2025-01-03
+D000216,Rosa L. DeLauro,D,CT,3,2025-01-03
+H001047,James A. Himes,D,CT,4,2025-01-03
+H001081,Jahana Hayes,D,CT,5,2025-01-03
+M001238,Sarah McBride,D,DE,0,2025-01-03
+P000622,Jimmy Patronis,R,FL,1,2025-04-02
+D000628,Neal P. Dunn,R,FL,2,2025-01-03
+C001039,Kat Cammack,R,FL,3,2025-01-03
+B001314,Aaron Bean,R,FL,4,2025-01-03
+R000609,John H. Rutherford,R,FL,5,2025-01-03
+F000484,Randy Fine,R,FL,6,2025-04-02
+M001216,Cory Mills,R,FL,7,2025-01-03
+H001099,Mike Haridopolos,R,FL,8,2025-01-03
+S001200,Darren Soto,D,FL,9,2025-01-03
+F000476,Maxwell Frost,D,FL,10,2025-01-03
+W000806,Daniel Webster,R,FL,11,2025-01-03
+B001257,Gus M. Bilirakis,R,FL,12,2025-01-03
+L000596,Anna Paulina Luna,R,FL,13,2025-01-03
+C001066,Kathy Castor,D,FL,14,2025-01-03
+L000597,Laurel M. Lee,R,FL,15,2025-01-03
+B001260,Vern Buchanan,R,FL,16,2025-01-03
+S001214,W. Gregory Steube,R,FL,17,2025-01-03
+F000472,Scott Franklin,R,FL,18,2025-01-03
+D000032,Byron Donalds,R,FL,19,2025-01-03
+M001199,Brian J. Mast,R,FL,21,2025-01-03
+F000462,Lois Frankel,D,FL,22,2025-01-03
+M001217,Jared Moskowitz,D,FL,23,2025-01-03
+W000808,Frederica S. Wilson,D,FL,24,2025-01-03
+W000797,Debbie Wasserman Schultz,D,FL,25,2025-01-03
+D000600,Mario Diaz-Balart,R,FL,26,2025-01-03
+S000168,Maria Elvira Salazar,R,FL,27,2025-01-03
+G000593,Carlos A. Gimenez,R,FL,28,2025-01-03
+C001103,"Earl L. ""Buddy"" Carter",R,GA,1,2025-01-03
+B000490,"Sanford D. Bishop, Jr.",D,GA,2,2025-01-03
+J000311,Brian Jack,R,GA,3,2025-01-03
+J000288,"Henry C. ""Hank"" Johnson, Jr.",D,GA,4,2025-01-03
+W000788,Nikema Williams,D,GA,5,2025-01-03
+M001208,Lucy McBath,D,GA,6,2025-01-03
+M001218,Richard McCormick,R,GA,7,2025-01-03
+S001189,Austin Scott,R,GA,8,2025-01-03
+C001116,Andrew S. Clyde,R,GA,9,2025-01-03
+C001129,Mike Collins,R,GA,10,2025-01-03
+L000583,Barry Loudermilk,R,GA,11,2025-01-03
+A000372,Rick W. Allen,R,GA,12,2025-01-03
+B001328,Everton Blair Jr.,D,GA,13,2026-09-01
+F000485,Clay Fuller,R,GA,14,2026-04-14
+C001055,Ed Case,D,HI,1,2025-01-03
+T000487,Jill N. Tokuda,D,HI,2,2025-01-03
+M001215,Mariannette Miller-Meeks,R,IA,1,2025-01-03
+H001091,Ashley Hinson,R,IA,2,2025-01-03
+N000193,Zachary Nunn,R,IA,3,2025-01-03
+F000446,Randy Feenstra,R,IA,4,2025-01-03
+F000469,Russ Fulcher,R,ID,1,2025-01-03
+S001148,Michael K. Simpson,R,ID,2,2025-01-03
+J000309,Jonathan L. Jackson,D,IL,1,2025-01-03
+K000385,Robin L. Kelly,D,IL,2,2025-01-03
+R000617,Delia C. Ramirez,D,IL,3,2025-01-03
+G000586,"Jesús G. ""Chuy"" García",D,IL,4,2025-01-03
+Q000023,Mike Quigley,D,IL,5,2025-01-03
+C001117,Sean Casten,D,IL,6,2025-01-03
+D000096,Danny K. Davis,D,IL,7,2025-01-03
+K000391,Raja Krishnamoorthi,D,IL,8,2025-01-03
+S001145,Janice D. Schakowsky,D,IL,9,2025-01-03
+S001190,Bradley Scott Schneider,D,IL,10,2025-01-03
+F000454,Bill Foster,D,IL,11,2025-01-03
+B001295,Mike Bost,R,IL,12,2025-01-03
+B001315,Nikki Budzinski,D,IL,13,2025-01-03
+U000040,Lauren Underwood,D,IL,14,2025-01-03
+M001211,Mary E. Miller,R,IL,15,2025-01-03
+L000585,Darin LaHood,R,IL,16,2025-01-03
+S001225,Eric Sorensen,D,IL,17,2025-01-03
+M001214,Frank J. Mrvan,D,IN,1,2025-01-03
+Y000067,Rudy Yakym III,R,IN,2,2025-01-03
+S001188,Marlin A. Stutzman,R,IN,3,2025-01-03
+B001307,James R. Baird,R,IN,4,2025-01-03
+S000929,Victoria Spartz,R,IN,5,2025-01-03
+S001229,Jefferson Shreve,R,IN,6,2025-01-03
+C001072,André Carson,D,IN,7,2025-01-03
+M001233,Mark B. Messmer,R,IN,8,2025-01-03
+H001093,Erin Houchin,R,IN,9,2025-01-03
+M000871,Tracey Mann,R,KS,1,2025-01-03
+S001228,Derek Schmidt,R,KS,2,2025-01-03
+D000629,Sharice Davids,D,KS,3,2025-01-03
+E000298,Ron Estes,R,KS,4,2025-01-03
+C001108,James Comer,R,KY,1,2025-01-03
+G000558,Brett Guthrie,R,KY,2,2025-01-03
+M001220,Morgan McGarvey,D,KY,3,2025-01-03
+M001184,Thomas Massie,R,KY,4,2025-01-03
+R000395,Harold Rogers,R,KY,5,2025-01-03
+B001282,Andy Barr,R,KY,6,2025-01-03
+S001176,Steve Scalise,R,LA,1,2025-01-03
+C001125,Troy A. Carter,D,LA,2,2025-01-03
+H001077,Clay Higgins,R,LA,3,2025-01-03
+J000299,Mike Johnson,R,LA,4,2025-01-03
+L000595,Julia Letlow,R,LA,5,2025-01-03
+F000110,Cleo Fields,D,LA,6,2025-01-03
+N000015,Richard E. Neal,D,MA,1,2025-01-03
+M000312,James P. McGovern,D,MA,2,2025-01-03
+T000482,Lori Trahan,D,MA,3,2025-01-03
+A000148,Jake Auchincloss,D,MA,4,2025-01-03
+C001101,Katherine M. Clark,D,MA,5,2025-01-03
+M001196,Seth Moulton,D,MA,6,2025-01-03
+P000617,Ayanna Pressley,D,MA,7,2025-01-03
+L000562,Stephen F. Lynch,D,MA,8,2025-01-03
+K000375,William R. Keating,D,MA,9,2025-01-03
+H001052,Andy Harris,R,MD,1,2025-01-03
+O000176,"Johnny Olszewski, Jr.",D,MD,2,2025-01-03
+E000301,Sarah Elfreth,D,MD,3,2025-01-03
+I000058,Glenn Ivey,D,MD,4,2025-01-03
+H000874,Steny H. Hoyer,D,MD,5,2025-01-03
+M001232,April McClain Delaney,D,MD,6,2025-01-03
+M000687,Kweisi Mfume,D,MD,7,2025-01-03
+R000606,Jamie Raskin,D,MD,8,2025-01-03
+P000597,Chellie Pingree,D,ME,1,2025-01-03
+G000592,Jared F. Golden,D,ME,2,2025-01-03
+B001301,Jack Bergman,R,MI,1,2025-01-03
+M001194,John R. Moolenaar,R,MI,2,2025-01-03
+S001221,Hillary J. Scholten,D,MI,3,2025-01-03
+H001058,Bill Huizenga,R,MI,4,2025-01-03
+W000798,Tim Walberg,R,MI,5,2025-01-03
+D000624,Debbie Dingell,D,MI,6,2025-01-03
+B001321,Tom Barrett,R,MI,7,2025-01-03
+M001237,Kristen McDonald Rivet,D,MI,8,2025-01-03
+M001136,Lisa C. McClain,R,MI,9,2025-01-03
+J000307,John James,R,MI,10,2025-01-03
+S001215,Haley M. Stevens,D,MI,11,2025-01-03
+T000481,Rashida Tlaib,D,MI,12,2025-01-03
+T000488,Shri Thanedar,D,MI,13,2025-01-03
+F000475,Brad Finstad,R,MN,1,2025-01-03
+C001119,Angie Craig,D,MN,2,2025-01-03
+M001234,Kelly Morrison,D,MN,3,2025-01-03
+M001143,Betty McCollum,D,MN,4,2025-01-03
+O000173,Ilhan Omar,D,MN,5,2025-01-03
+E000294,Tom Emmer,R,MN,6,2025-01-03
+F000470,Michelle Fischbach,R,MN,7,2025-01-03
+S001212,Pete Stauber,R,MN,8,2025-01-03
+B001324,Wesley Bell,D,MO,1,2025-01-03
+W000812,Ann Wagner,R,MO,2,2025-01-03
+O000177,"Robert F. Onder, Jr.",R,MO,3,2025-01-03
+A000379,Mark Alford,R,MO,4,2025-01-03
+C001061,Emanuel Cleaver,D,MO,5,2025-01-03
+G000546,Sam Graves,R,MO,6,2025-01-03
+B001316,Eric Burlison,R,MO,7,2025-01-03
+S001195,Jason Smith,R,MO,8,2025-01-03
+K000388,Trent Kelly,R,MS,1,2025-01-03
+T000193,Bennie G. Thompson,D,MS,2,2025-01-03
+G000591,Michael Guest,R,MS,3,2025-01-03
+E000235,Mike Ezell,R,MS,4,2025-01-03
+Z000018,Ryan K. Zinke,R,MT,1,2025-01-03
+D000634,Troy Downing,R,MT,2,2025-01-03
+D000230,Donald G. Davis,D,NC,1,2025-01-03
+R000305,Deborah K. Ross,D,NC,2,2025-01-03
+M001210,Gregory F. Murphy,R,NC,3,2025-01-03
+F000477,Valerie P. Foushee,D,NC,4,2025-01-03
+F000450,Virginia Foxx,R,NC,5,2025-01-03
+M001240,Addison P. McDowell,R,NC,6,2025-01-03
+R000603,David Rouzer,R,NC,7,2025-01-03
+H001102,Mark Harris,R,NC,8,2025-01-03
+H001067,Richard Hudson,R,NC,9,2025-01-03
+H001101,Pat Harrigan,R,NC,10,2025-01-03
+E000246,Chuck Edwards,R,NC,11,2025-01-03
+A000370,Alma S. Adams,D,NC,12,2025-01-03
+K000405,Brad Knott,R,NC,13,2025-01-03
+M001236,Tim Moore,R,NC,14,2025-01-03
+F000482,Julie Fedorchak,R,ND,0,2025-01-03
+F000474,Mike Flood,R,NE,1,2025-01-03
+B001298,Don Bacon,R,NE,2,2025-01-03
+S001172,Adrian Smith,R,NE,3,2025-01-03
+P000614,Chris Pappas,D,NH,1,2025-01-03
+G000604,Maggie Goodlander,D,NH,2,2025-01-03
+N000188,Donald Norcross,D,NJ,1,2025-01-03
+V000133,Jefferson Van Drew,R,NJ,2,2025-01-03
+C001136,"Herbert C. Conaway, Jr.",D,NJ,3,2025-01-03
+S000522,Christopher H. Smith,R,NJ,4,2025-01-03
+G000583,Josh Gottheimer,D,NJ,5,2025-01-03
+P000034,"Frank Pallone, Jr.",D,NJ,6,2025-01-03
+K000398,"Thomas H. Kean, Jr.",R,NJ,7,2025-01-03
+M001226,Robert Menendez,D,NJ,8,2025-01-03
+P000621,Nellie Pou,D,NJ,9,2025-01-03
+M001229,LaMonica McIver,D,NJ,10,2025-01-03
+M001246,Analilia Mejia,D,NJ,11,2026-04-20
+W000822,Bonnie Watson Coleman,D,NJ,12,2025-01-03
+S001218,Melanie A. Stansbury,D,NM,1,2025-01-03
+V000136,Gabe Vasquez,D,NM,2,2025-01-03
+L000273,Teresa Leger Fernandez,D,NM,3,2025-01-03
+T000468,Dina Titus,D,NV,1,2025-01-03
+A000369,Mark E. Amodei,R,NV,2,2025-01-03
+L000590,Susie Lee,D,NV,3,2025-01-03
+H001066,Steven Horsford,D,NV,4,2025-01-03
+L000598,Nick LaLota,R,NY,1,2025-01-03
+G000597,Andrew R. Garbarino,R,NY,2,2025-01-03
+S001201,Thomas R. Suozzi,D,NY,3,2025-01-03
+G000602,Laura Gillen,D,NY,4,2025-01-03
+M001137,Gregory W. Meeks,D,NY,5,2025-01-03
+M001188,Grace Meng,D,NY,6,2025-01-03
+V000081,Nydia M. Velázquez,D,NY,7,2025-01-03
+J000294,Hakeem S. Jeffries,D,NY,8,2025-01-03
+C001067,Yvette D. Clarke,D,NY,9,2025-01-03
+G000599,Daniel S. Goldman,D,NY,10,2025-01-03
+M000317,Nicole Malliotakis,R,NY,11,2025-01-03
+N000002,Jerrold Nadler,D,NY,12,2025-01-03
+E000297,Adriano Espaillat,D,NY,13,2025-01-03
+O000172,Alexandria Ocasio-Cortez,D,NY,14,2025-01-03
+T000486,Ritchie Torres,D,NY,15,2025-01-03
+L000606,George Latimer,D,NY,16,2025-01-03
+L000599,Michael Lawler,R,NY,17,2025-01-03
+R000579,Patrick Ryan,D,NY,18,2025-01-03
+R000622,Josh Riley,D,NY,19,2025-01-03
+T000469,Paul Tonko,D,NY,20,2025-01-03
+S001196,Elise M. Stefanik,R,NY,21,2025-01-03
+M001231,John W. Mannion,D,NY,22,2025-01-03
+L000600,Nicholas A. Langworthy,R,NY,23,2025-01-03
+T000478,Claudia Tenney,R,NY,24,2025-01-03
+M001206,Joseph D. Morelle,D,NY,25,2025-01-03
+K000402,Timothy M. Kennedy,D,NY,26,2025-01-03
+L000601,Greg Landsman,D,OH,1,2025-01-03
+T000490,David J. Taylor,R,OH,2,2025-01-03
+B001281,Joyce Beatty,D,OH,3,2025-01-03
+J000289,Jim Jordan,R,OH,4,2025-01-03
+L000566,Robert E. Latta,R,OH,5,2025-01-03
+R000619,Michael A. Rulli,R,OH,6,2025-01-03
+M001222,Max L. Miller,R,OH,7,2025-01-03
+D000626,Warren Davidson,R,OH,8,2025-01-03
+K000009,Marcy Kaptur,D,OH,9,2025-01-03
+T000463,Michael R. Turner,R,OH,10,2025-01-03
+B001313,Shontel M. Brown,D,OH,11,2025-01-03
+B001306,Troy Balderson,R,OH,12,2025-01-03
+S001223,Emilia Strong Sykes,D,OH,13,2025-01-03
+J000295,David P. Joyce,R,OH,14,2025-01-03
+C001126,Mike Carey,R,OH,15,2025-01-03
+T000493,Mark Tedford,R,OK,1,2026-11-30
+B001317,Josh Brecheen,R,OK,2,2025-01-03
+L000491,Frank D. Lucas,R,OK,3,2025-01-03
+C001053,Tom Cole,R,OK,4,2025-01-03
+B000740,Stephanie I. Bice,R,OK,5,2025-01-03
+B001278,Suzanne Bonamici,D,OR,1,2025-01-03
+B000668,Cliff Bentz,R,OR,2,2025-01-03
+D000635,Maxine Dexter,D,OR,3,2025-01-03
+H001094,Val T. Hoyle,D,OR,4,2025-01-03
+B001326,Janelle S. Bynum,D,OR,5,2025-01-03
+S001226,Andrea Salinas,D,OR,6,2025-01-03
+F000466,Brian K. Fitzpatrick,R,PA,1,2025-01-03
+B001296,Brendan F. Boyle,D,PA,2,2025-01-03
+E000296,Dwight Evans,D,PA,3,2025-01-03
+D000631,Madeleine Dean,D,PA,4,2025-01-03
+S001205,Mary Gay Scanlon,D,PA,5,2025-01-03
+H001085,Chrissy Houlahan,D,PA,6,2025-01-03
+M001230,Ryan Mackenzie,R,PA,7,2025-01-03
+B001327,"Robert P. Bresnahan, Jr.",R,PA,8,2025-01-03
+M001204,Daniel Meuser,R,PA,9,2025-01-03
+P000605,Scott Perry,R,PA,10,2025-01-03
+S001199,Lloyd Smucker,R,PA,11,2025-01-03
+L000602,Summer L. Lee,D,PA,12,2025-01-03
+J000302,John Joyce,R,PA,13,2025-01-03
+R000610,Guy Reschenthaler,R,PA,14,2025-01-03
+T000467,Glenn Thompson,R,PA,15,2025-01-03
+K000376,Mike Kelly,R,PA,16,2025-01-03
+D000530,Christopher R. Deluzio,D,PA,17,2025-01-03
+A000380,Gabe Amo,D,RI,1,2025-01-03
+M001223,Seth Magaziner,D,RI,2,2025-01-03
+M000194,Nancy Mace,R,SC,1,2025-01-03
+W000795,Joe Wilson,R,SC,2,2025-01-03
+B001325,Sheri Biggs,R,SC,3,2025-01-03
+T000480,William R. Timmons IV,R,SC,4,2025-01-03
+N000190,Ralph Norman,R,SC,5,2025-01-03
+C000537,James E. Clyburn,D,SC,6,2025-01-03
+F000478,Russell Fry,R,SC,7,2025-01-03
+J000301,Dusty Johnson,R,SD,0,2025-01-03
+H001086,Diana Harshbarger,R,TN,1,2025-01-03
+B001309,Tim Burchett,R,TN,2,2025-01-03
+F000459,"Charles J. ""Chuck"" Fleischmann",R,TN,3,2025-01-03
+D000616,Scott DesJarlais,R,TN,4,2025-01-03
+O000175,Andrew Ogles,R,TN,5,2025-01-03
+R000612,John W. Rose,R,TN,6,2025-01-03
+V000139,Matt Van Epps,R,TN,7,2025-12-04
+K000392,David Kustoff,R,TN,8,2025-01-03
+C001068,Steve Cohen,D,TN,9,2025-01-03
+M001224,Nathaniel Moran,R,TX,1,2025-01-03
+C001120,Dan Crenshaw,R,TX,2,2025-01-03
+S001224,Keith Self,R,TX,3,2025-01-03
+F000246,Pat Fallon,R,TX,4,2025-01-03
+G000589,Lance Gooden,R,TX,5,2025-01-03
+E000071,Jake Ellzey,R,TX,6,2025-01-03
+F000468,Lizzie Fletcher,D,TX,7,2025-01-03
+L000603,Morgan Luttrell,R,TX,8,2025-01-03
+G000553,Al Green,D,TX,9,2025-01-03
+M001157,Michael T. McCaul,R,TX,10,2025-01-03
+P000048,August Pfluger,R,TX,11,2025-01-03
+G000601,Craig A. Goldman,R,TX,12,2025-01-03
+J000304,Ronny Jackson,R,TX,13,2025-01-03
+W000814,"Randy K. Weber, Sr.",R,TX,14,2025-01-03
+D000594,Monica De La Cruz,R,TX,15,2025-01-03
+E000299,Veronica Escobar,D,TX,16,2025-01-03
+S000250,Pete Sessions,R,TX,17,2025-01-03
+M001245,Christian D. Menefee,D,TX,18,2026-02-02
+A000375,Jodey C. Arrington,R,TX,19,2025-01-03
+C001091,Joaquin Castro,D,TX,20,2025-01-03
+R000614,Chip Roy,R,TX,21,2025-01-03
+N000026,Troy E. Nehls,R,TX,22,2025-01-03
+V000134,Beth Van Duyne,R,TX,24,2025-01-03
+W000816,Roger Williams,R,TX,25,2025-01-03
+G000603,Brandon Gill,R,TX,26,2025-01-03
+C001115,Michael Cloud,R,TX,27,2025-01-03
+C001063,Henry Cuellar,D,TX,28,2025-01-03
+G000587,Sylvia R. Garcia,D,TX,29,2025-01-03
+C001130,Jasmine Crockett,D,TX,30,2025-01-03
+C001051,John R. Carter,R,TX,31,2025-01-03
+J000310,Julie Johnson,D,TX,32,2025-01-03
+V000131,Marc A. Veasey,D,TX,33,2025-01-03
+G000581,Vicente Gonzalez,D,TX,34,2025-01-03
+C001131,Greg Casar,D,TX,35,2025-01-03
+B001291,Brian Babin,R,TX,36,2025-01-03
+D000399,Lloyd Doggett,D,TX,37,2025-01-03
+H001095,Wesley Hunt,R,TX,38,2025-01-03
+M001213,Blake D. Moore,R,UT,1,2025-01-03
+M001228,Celeste Maloy,R,UT,2,2025-01-03
+K000403,Mike Kennedy,R,UT,3,2025-01-03
+O000086,Burgess Owens,R,UT,4,2025-01-03
+W000804,Robert J. Wittman,R,VA,1,2025-01-03
+K000399,Jennifer A. Kiggans,R,VA,2,2025-01-03
+S000185,"Robert C. ""Bobby"" Scott",D,VA,3,2025-01-03
+M001227,Jennifer L. McClellan,D,VA,4,2025-01-03
+M001239,John J. McGuire III,R,VA,5,2025-01-03
+C001118,Ben Cline,R,VA,6,2025-01-03
+V000138,Eugene Simon Vindman,D,VA,7,2025-01-03
+B001292,"Donald S. Beyer, Jr.",D,VA,8,2025-01-03
+G000568,H. Morgan Griffith,R,VA,9,2025-01-03
+S001230,Suhas Subramanyam,D,VA,10,2025-01-03
+W000831,James R. Walkinshaw,D,VA,11,2025-09-10
+B001318,Becca Balint,D,VT,0,2025-01-03
+D000617,Suzan K. DelBene,D,WA,1,2025-01-03
+L000560,Rick Larsen,D,WA,2,2025-01-03
+G000600,Marie Gluesenkamp Perez,D,WA,3,2025-01-03
+N000189,Dan Newhouse,R,WA,4,2025-01-03
+B001322,Michael Baumgartner,R,WA,5,2025-01-03
+R000621,Emily Randall,D,WA,6,2025-01-03
+J000298,Pramila Jayapal,D,WA,7,2025-01-03
+S001216,Kim Schrier,D,WA,8,2025-01-03
+S000510,Adam Smith,D,WA,9,2025-01-03
+S001159,Marilyn Strickland,D,WA,10,2025-01-03
+S001213,Bryan Steil,R,WI,1,2025-01-03
+P000607,Mark Pocan,D,WI,2,2025-01-03
+V000135,Derrick Van Orden,R,WI,3,2025-01-03
+M001160,Gwen Moore,D,WI,4,2025-01-03
+F000471,Scott Fitzgerald,R,WI,5,2025-01-03
+G000576,Glenn Grothman,R,WI,6,2025-01-03
+T000165,Thomas P. Tiffany,R,WI,7,2025-01-03
+W000829,Tony Wied,R,WI,8,2025-01-03
+M001205,Carol D. Miller,R,WV,1,2025-01-03
+M001235,Riley M. Moore,R,WV,2,2025-01-03
+H001096,Harriet M. Hageman,R,WY,0,2025-01-03
+</script>
+<script type="text/plain" id="imp-votes-hegseth">
+bioguide,position
+B001323,refer
+M001212,refer
+F000481,advance
+R000575,refer
+A000055,refer
+S001220,refer
+P000609,refer
+S001185,advance
+C001087,refer
+H001072,refer
+W000809,refer
+W000821,refer
+S001183,refer
+C001132,refer
+A000381,advance
+S001211,advance
+B001302,refer
+C001133,refer
+G000606,advance
+H001098,refer
+G000565,refer
+G000607,refer
+H001068,advance
+K000401,refer
+T000460,advance
+M001177,refer
+B001287,advance
+M001163,advance
+G000559,advance
+H001090,advance
+D000623,advance
+P000197,nv
+S001231,advance
+G000605,advance
+W000832,advance
+M001225,advance
+L000607,advance
+K000389,advance
+L000397,advance
+P000613,advance
+F000480,refer
+C001059,advance
+V000129,refer
+O000019,refer
+C001112,advance
+R000599,advance
+B001285,nv
+W000830,advance
+C001080,advance
+R000620,advance
+F000483,advance
+C001123,advance
+S000344,advance
+A000371,advance
+G000585,advance
+T000474,advance
+L000582,advance
+K000400,advance
+S001156,advance
+T000472,advance
+K000397,refer
+C000059,refer
+G000598,advance
+W000187,advance
+B001300,advance
+T000491,advance
+C001110,nv
+M001241,advance
+I000056,refer
+L000593,advance
+P000608,advance
+J000305,advance
+V000130,advance
+D000197,advance
+N000191,advance
+H001100,refer
+B000825,refer
+C001137,refer
+C001121,advance
+P000620,nv
+E000300,refer
+L000557,advance
+C001069,advance
+D000216,advance
+H001047,advance
+H001081,advance
+M001238,advance
+P000622,refer
+D000628,nv
+C001039,refer
+B001314,refer
+R000609,refer
+F000484,refer
+M001216,refer
+H001099,refer
+S001200,advance
+F000476,advance
+W000806,refer
+B001257,refer
+L000596,refer
+C001066,advance
+L000597,refer
+B001260,refer
+S001214,refer
+F000472,refer
+D000032,refer
+M001199,refer
+F000462,advance
+M001217,advance
+W000808,nv
+W000797,advance
+D000600,refer
+S000168,refer
+G000593,refer
+C001103,refer
+B000490,advance
+J000311,refer
+J000288,advance
+W000788,advance
+M001208,advance
+M001218,refer
+S001189,refer
+C001116,refer
+C001129,refer
+L000583,refer
+A000372,refer
+B001328,advance
+F000485,refer
+C001055,advance
+T000487,advance
+M001215,refer
+H001091,refer
+N000193,refer
+F000446,refer
+F000469,refer
+S001148,refer
+J000309,nv
+K000385,advance
+R000617,advance
+G000586,advance
+Q000023,advance
+C001117,advance
+D000096,advance
+K000391,advance
+S001145,advance
+S001190,advance
+F000454,advance
+B001295,refer
+B001315,advance
+U000040,advance
+M001211,refer
+L000585,refer
+S001225,advance
+M001214,advance
+Y000067,nv
+S001188,refer
+B001307,refer
+S000929,refer
+S001229,refer
+C001072,advance
+M001233,refer
+H001093,refer
+M000871,refer
+S001228,refer
+D000629,advance
+E000298,refer
+C001108,refer
+G000558,refer
+M001220,advance
+M001184,advance
+R000395,refer
+B001282,refer
+S001176,refer
+C001125,advance
+H001077,refer
+J000299,refer
+L000595,nv
+F000110,advance
+N000015,advance
+M000312,advance
+T000482,advance
+A000148,advance
+C001101,advance
+M001196,advance
+P000617,advance
+L000562,advance
+K000375,advance
+H001052,refer
+O000176,advance
+E000301,advance
+I000058,advance
+H000874,advance
+M001232,advance
+M000687,advance
+R000606,advance
+P000597,advance
+G000592,advance
+B001301,refer
+M001194,refer
+S001221,advance
+H001058,refer
+W000798,refer
+D000624,advance
+B001321,refer
+M001237,advance
+M001136,refer
+J000307,refer
+S001215,nv
+T000481,advance
+T000488,advance
+F000475,refer
+C001119,advance
+M001234,advance
+M001143,advance
+O000173,advance
+E000294,refer
+F000470,refer
+S001212,refer
+B001324,advance
+W000812,refer
+O000177,refer
+A000379,refer
+C001061,advance
+G000546,refer
+B001316,refer
+S001195,refer
+K000388,refer
+T000193,advance
+G000591,refer
+E000235,refer
+Z000018,refer
+D000634,refer
+D000230,advance
+R000305,advance
+M001210,refer
+F000477,advance
+F000450,refer
+M001240,refer
+R000603,refer
+H001102,refer
+H001067,refer
+H001101,refer
+E000246,refer
+A000370,advance
+K000405,refer
+M001236,refer
+F000482,refer
+F000474,refer
+B001298,refer
+S001172,refer
+P000614,advance
+G000604,advance
+N000188,advance
+V000133,refer
+C001136,advance
+S000522,refer
+G000583,advance
+P000034,advance
+K000398,refer
+M001226,advance
+P000621,advance
+M001229,advance
+M001246,advance
+W000822,advance
+S001218,nv
+V000136,advance
+L000273,advance
+T000468,advance
+A000369,refer
+L000590,advance
+H001066,nv
+L000598,refer
+G000597,refer
+S001201,advance
+G000602,nv
+M001137,advance
+M001188,advance
+V000081,advance
+J000294,advance
+C001067,advance
+G000599,advance
+M000317,refer
+N000002,advance
+E000297,advance
+O000172,advance
+T000486,advance
+L000606,advance
+L000599,refer
+R000579,advance
+R000622,advance
+T000469,advance
+S001196,refer
+M001231,advance
+L000600,refer
+T000478,refer
+M001206,advance
+K000402,advance
+L000601,advance
+T000490,refer
+B001281,advance
+J000289,refer
+L000566,refer
+R000619,refer
+M001222,refer
+D000626,refer
+K000009,advance
+T000463,refer
+B001313,advance
+B001306,refer
+S001223,advance
+J000295,refer
+C001126,refer
+T000493,new
+B001317,refer
+L000491,refer
+C001053,refer
+B000740,refer
+B001278,advance
+B000668,refer
+D000635,advance
+H001094,advance
+B001326,advance
+S001226,advance
+F000466,refer
+B001296,advance
+E000296,advance
+D000631,advance
+S001205,advance
+H001085,advance
+M001230,refer
+B001327,refer
+M001204,refer
+P000605,refer
+S001199,refer
+L000602,advance
+J000302,refer
+R000610,refer
+T000467,refer
+K000376,refer
+D000530,advance
+A000380,advance
+M001223,advance
+M000194,refer
+W000795,refer
+B001325,refer
+T000480,refer
+N000190,refer
+C000537,advance
+F000478,nv
+J000301,refer
+H001086,refer
+B001309,refer
+F000459,refer
+D000616,refer
+O000175,refer
+R000612,refer
+V000139,refer
+K000392,refer
+C001068,advance
+M001224,refer
+C001120,refer
+S001224,refer
+F000246,refer
+G000589,refer
+E000071,refer
+F000468,advance
+L000603,refer
+G000553,advance
+M001157,refer
+P000048,refer
+G000601,refer
+J000304,refer
+W000814,refer
+D000594,nv
+E000299,advance
+S000250,refer
+M001245,advance
+A000375,refer
+C001091,advance
+R000614,refer
+N000026,refer
+V000134,refer
+W000816,refer
+G000603,refer
+C001115,refer
+C001063,advance
+G000587,advance
+C001130,advance
+C001051,refer
+J000310,advance
+V000131,advance
+G000581,advance
+C001131,advance
+B001291,refer
+D000399,advance
+H001095,refer
+M001213,refer
+M001228,refer
+K000403,refer
+O000086,refer
+W000804,refer
+K000399,refer
+S000185,advance
+M001227,advance
+M001239,refer
+C001118,refer
+V000138,advance
+B001292,advance
+G000568,refer
+S001230,advance
+W000831,advance
+B001318,advance
+D000617,advance
+L000560,advance
+G000600,advance
+N000189,refer
+B001322,refer
+R000621,advance
+J000298,advance
+S001216,advance
+S000510,advance
+S001159,nv
+S001213,refer
+P000607,advance
+V000135,nv
+M001160,advance
+F000471,refer
+G000576,refer
+T000165,nv
+W000829,refer
+M001205,refer
+M001235,refer
+H001096,refer
+</script>
+<footer data-footer data-root="../../../"></footer>
+<script>window.PAGE_ROOT = "../../../"; window.DATA_ROOT = "../../../data/";</script>
+<script src="../../../assets/nav.js"></script>
+<script src="../../../assets/impeach.js"></script>
+</body>
+</html>

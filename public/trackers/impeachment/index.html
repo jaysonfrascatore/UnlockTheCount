@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impeachment Tracker</title>
+<link rel="canonical" href="https://unlockthecount.com/trackers/impeachment/">
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-impeachment.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-impeachment.jpg">
+<meta name="description" content="There's bipartisan effort to impeach Secretary of Defense Pete Hegseth on unauthorized military actions. Could others, potentially including President Trump, follow soon after?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../../" data-active="trackers"></header>
+<main class="sv imp">
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Trackers</a>
+    <div class="eyebrow">Impeachment Tracker · An Unlock The Count tracker</div>
+    <h1>Impeachment Tracker</h1>
+    <p class="lead">There's bipartisan effort to impeach Secretary of Defense Pete Hegseth on unauthorized military actions. Could others, potentially including President Trump, follow soon after?</p>
+  </div>
+</section>
+<section class="sv-sec">
+  <div class="wrap">
+    <div class="imp-hub">
+      <a class="imp-hcard" href="hegseth/"><span class="eyebrow">Secretary of Defense</span><h2>Pete Hegseth</h2><p>Massie's eight articles were sent to committee 211–204 on November 10. Where every House member stands, and what comes next in the 120th Congress.</p><span class="imp-hstat stop">Referred to committee</span><span class="go">Open the tracker →</span></a>
+      <a class="imp-hcard" href="trump/"><span class="eyebrow">President</span><h2>Donald Trump</h2><p>Al Green's articles over the Iran war come to a House vote on Wednesday, December 9. How every member voted last time, and the odds this time.</p><span class="imp-hstat now">House vote expected Dec 9</span><span class="go">Open the tracker →</span></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer data-footer data-root="../../"></footer>
+<script>window.PAGE_ROOT = "../../"; window.DATA_ROOT = "../../data/";</script>
+<script src="../../assets/nav.js"></script>
+
+</body>
+</html>
