@@ -258,9 +258,19 @@ class Stage1:
                     named.append({"name": n, "pct": 0, "rounded": False})
             names = [c["name"] for c in named]
             pct_of = {c["name"]: c["pct"] for c in named}
+            # A name that enters the polls after the first poll is tracked from the day it enters, not backfilled
+            race_polls = [p for p in self.polls if race in p["races"]]
+            race_start = min((p["end"] for p in race_polls), default="")
+            first_seen = {}
+            for p in race_polls:
+                for x in p["races"][race]:
+                    if x["name"] not in first_seen or p["end"] < first_seen[x["name"]]:
+                        first_seen[x["name"]] = p["end"]
+            unpolled = self.s1.get("unpolled", {}).get(party, [])
+            track_from = lambda n: "" if (n in unpolled or n not in first_seen or first_seen[n] <= race_start) else first_seen[n]
             for c in named:
                 n = c["name"]
-                launch_hist = [[d, self.launch_on(n, c["pct"], d) * 100] for d in self.lw_days]
+                launch_hist = [[d, self.launch_on(n, c["pct"], d) * 100] for d in self.lw_days if d >= track_from(n)]
                 maze = self.maze_on(n, c["pct"], self.today)
                 status = self.status_on(n, self.today)
                 launch = self.launch_on(n, c["pct"], self.today)

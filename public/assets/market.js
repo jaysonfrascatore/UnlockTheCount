@@ -336,6 +336,11 @@ async function loadMarket(){
     const avg = averageAsOf(polls, race, asOf);
     const named = avg.list.filter(isNamed);
     (UNPOLLED[cfg.party] || []).forEach(n => { if (!named.some(c => c.name === n)) named.push({ name: n, pct: 0, rounded: false }); });
+    // A name that enters the polls after the first poll is tracked from the day it enters, not backfilled
+    // (someone who was running for another office in 2026 wasn't in the presidential speculation before that)
+    const raceStart = polls.filter(p => p.races[race]).reduce((m, p) => !m || p.end < m ? p.end : m, "");
+    const firstSeen = {}; polls.forEach(p => (p.races[race] || []).forEach(x => { if (!firstSeen[x.name] || p.end < firstSeen[x.name]) firstSeen[x.name] = p.end; }));
+    const trackFrom = n => (UNPOLLED[cfg.party] || []).includes(n) || !firstSeen[n] || firstSeen[n] <= raceStart ? "" : firstSeen[n];
     const total = named.reduce((t, c) => t + c.pct, 0) || 1;
     const names = named.map(c => c.name);
     // Poll share by day
@@ -398,7 +403,8 @@ async function loadMarket(){
     const list = named.map(c => {
       const logged = LOG[c.name] || {};
       const useLog = !window.IGNORE_LAUNCH_LOG;
-      const launchHistory = M.lwDays.map(d => { const lg = useLog && d < today && logged[d] != null;
+      const from = trackFrom(c.name);
+      const launchHistory = M.lwDays.filter(d => d >= from).map(d => { const lg = useLog && d < today && logged[d] != null;
         return { d, v: lg ? logged[d] : launchOn(c.name, c.pct, d) * 100, logged: lg, rebuilt: d < (M.days[0] || today) }; });
       const maze = mazeOn(c.name, c.pct, today);
       const wordsRow = maze.rows.find(r => r.id === "statement");
