@@ -1,0 +1,88 @@
+const fs=require('fs'), path=require('path');
+// Writes the generated thumbnail pages (Matchups cards) into out/. build.js renders them.
+const ROOT=path.join(__dirname,'../../'), OUT=path.join(__dirname,'out/');
+global.window={}; require(ROOT+'public/assets/us-map.js'); require(ROOT+'public/assets/retirements.js');
+const M=window.US_MAP, RT=window.RT, PUB=ROOT+'public/';
+// Candidate colors come straight from the site (assets/nav.js), so a thumbnail always matches the map
+const COLORS=Object.fromEntries([...fs.readFileSync(PUB+'assets/nav.js','utf8').matchAll(/"([A-Z][A-Za-z.'\- ]+)": "(#[0-9a-fA-F]{6})"/g)].map(m=>[m[1],m[2]]));
+const col=n=>{ if(!COLORS[n]) throw new Error('No site color for '+n); return COLORS[n]; };
+const uri=f=>{const e=path.extname(f).slice(1);return `data:image/${e==='jpg'?'jpeg':e};base64,`+fs.readFileSync(f).toString('base64');};
+const SIMS=path.join(__dirname,'sims.json'), sims=fs.existsSync(SIMS)?JSON.parse(fs.readFileSync(SIMS)):null;
+const EV={AL:9,AK:3,AZ:11,AR:6,CA:54,CO:10,CT:7,DE:3,DC:3,FL:30,GA:16,HI:4,ID:4,IL:19,IN:11,IA:6,KS:6,KY:8,LA:8,ME:2,MD:10,MA:11,MI:15,MN:10,MS:6,MO:10,MT:4,NE:2,NV:6,NH:4,NJ:14,NM:5,NY:28,NC:16,ND:3,OH:17,OK:7,OR:8,PA:19,RI:4,SC:9,SD:3,TN:11,TX:40,UT:6,VT:3,VA:13,WA:12,WV:4,WI:10,WY:3};
+const DEM='#2b5fb4', REP='#b32b2b', NONE='#2a2722', STROKE='#0b0a08';
+const states=Object.keys(M.paths).filter(s=>s.length===2);
+function map(fill,{vb=[0,0,M.width,M.height],labels=false,sw=1.2,lab=st=>st}={}){
+  let g=states.map(st=>`<path d="${M.paths[st]}" fill="${fill(st)||NONE}" stroke="${STROKE}" stroke-width="${sw}" stroke-linejoin="round"/>`).join('');
+  if(labels){const fs_=vb[2]/62;g+=states.filter(st=>labels===true||labels.includes(st)).map(st=>{const c=M.centers[st];if(!c)return'';return `<text x="${c[0]}" y="${c[1]}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="${fs_}" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="${fs_*0.12}">${lab(st)}</text>`;}).join('');}
+  return `<svg viewBox="${vb.join(' ')}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">${g}</svg>`;
+}
+const head=`<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0b0a08;font-family:Manrope}
+.bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#2a2214 0%,#120f0a 55%,#0b0a08 100%)}
+.fr{position:absolute;inset:26px;border:1px solid rgba(201,162,74,.35);border-radius:18px}
+.card{position:absolute;width:430px;background:linear-gradient(180deg,#1c1812,#120f0b);border:1px solid rgba(201,162,74,.45);border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.65);padding:18px 18px 16px;color:#efe6d3}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card .t{font:700 12px Manrope;letter-spacing:.2em;text-transform:uppercase;color:#c9a24a}
+.card .ex{font:700 10px Manrope;letter-spacing:.16em;text-transform:uppercase;color:#9b927f;border:1px solid #4a4130;border-radius:999px;padding:3px 8px}
+.card .mp{height:236px}
+.who{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}.who span{display:inline-flex;align-items:center;gap:7px;font:700 13px Manrope;color:#efe6d3}
+.who img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--c);background:#2b3f8c}
+.big{font:600 40px 'Cormorant Garamond';line-height:1}
+</style></head><body><div class="bg"></div><div class="fr"></div>`;
+const end='</body></html>';
+const fan=(a,b,c)=>`<div class="card" style="left:62px;top:132px;transform:rotate(-7deg) scale(.86);transform-origin:50% 100%">${a}</div><div class="card" style="left:708px;top:132px;transform:rotate(7deg) scale(.86);transform-origin:50% 100%">${c}</div><div class="card" style="left:385px;top:70px;z-index:3;box-shadow:0 40px 80px rgba(0,0,0,.8)">${b}</div>`;
+
+// ---------- Primary Map: example primaries ----------
+// The example primaries: one letter per candidate. To replace someone, change the name here; the color follows.
+const EX={H:'Kamala Harris',N:'Gavin Newsom',B:'Pete Buttigieg',V:'JD Vance',R:'Marco Rubio'};
+const C=Object.fromEntries(Object.entries(EX).map(([k,n])=>[k,col(n)]));
+const fs_=fs, photo=n=>{ const base=n.replace(/ Jr\.$/,'_Jr').split(' ').pop(); const f=['webp','png','jpg'].map(e=>PUB+'photos/'+base+'.'+e).find(f=>fs_.existsSync(f)); if(!f) throw new Error('No photo for '+n); return uri(f); };
+const ph=n=>photo(n);
+const lastName=n=>n.replace(/ Jr\.$/,' Jr.').split(' ').slice(n.endsWith('Jr.')?-2:-1).join(' ');
+const who=keys=>keys.map(k=>`<span style="--c:${C[k]}"><img src="${photo(EX[k])}">${lastName(EX[k])}</span>`).join('');
+const dem={NH:'B',SC:'H',NV:'H',MI:'N',CA:'H',TX:'H',NC:'H',VA:'H',MA:'N',MN:'B',CO:'N',TN:'H',AL:'H',AR:'H',OK:'H',UT:'B',VT:'N',ME:'B'};
+const rep={NH:'R',SC:'V',NV:'V',MI:'V',CA:'V',TX:'R',NC:'V',VA:'R',MA:'R',MN:'V',CO:'R',TN:'V',AL:'V',AR:'V',OK:'V',UT:'R',VT:'R',ME:'R'};
+const dCard=`<div class="hd"><span class="t">Democratic Primary</span><span class="ex">Example</span></div><div class="mp">${map(st=>dem[st]&&C[dem[st]])}</div>
+<div class="who">${who(['H','N','B'])}</div>`;
+const rCard=`<div class="hd"><span class="t">Republican Primary</span><span class="ex">Example</span></div><div class="mp">${map(st=>rep[st]&&C[rep[st]])}</div>
+<div class="who">${who(['V','R'])}</div>`;
+const bar=(xs)=>`<div style="display:flex;height:16px;border-radius:5px;overflow:hidden;margin:6px 0 14px">${xs.map(([c,w])=>`<i style="background:${c};width:${w}%"></i>`).join('')}</div>`;
+const delCard=`<div class="hd"><span class="t">Delegates</span><span class="ex">Example</span></div>
+<div style="font:700 12px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#9b927f;margin-top:8px">Democrats · through Super Tuesday</div>${bar([[C.H,46],[C.N,24],[C.B,20],['#4a4130',10]])}
+<div style="font:700 12px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#9b927f">Republicans · through Super Tuesday</div>${bar([[C.V,58],[C.R,34],['#4a4130',8]])}
+<div class="who" style="margin-top:4px">${who(['H','V','R'])}</div>
+<div style="height:96px"></div>`;
+fs.writeFileSync(OUT+'mu-primary.html',head+fan(rCard,dCard,delCard)+end);
+
+// ---------- Forecast: three of the 11,111 simulations ----------
+const simCard=(s,label)=>{const d=s.d,r=538-d;const res=d>=270?`<span style="color:#6f9be8">D ${d}</span> <span style="color:#9b927f">·</span> <span style="color:#e07a7a">R ${r}</span>`:d===269?`<span style="color:#c9a24a">269–269</span>`:`<span style="color:#e07a7a">R ${r}</span> <span style="color:#9b927f">·</span> <span style="color:#6f9be8">D ${d}</span>`;
+ return `<div class="hd"><span class="t">Simulation ${s.k.toLocaleString()} of ${sims.n.toLocaleString()}</span></div><div class="mp">${map(st=>s.w[st]==='D'?DEM:s.w[st]==='R'?REP:null)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span class="big">${res}</span><span class="ex">${label}</span></div>`;};
+if(sims) fs.writeFileSync(OUT+'mu-forecast.html',head+fan(simCard(sims.rwin,'Republican wins'),simCard(sims.dwin,'Democrat wins'),simCard(sims.tie,'Tie'))+end);
+
+// ---------- Hypothetical Matchups: the matchup cards fanned ----------
+const im=n=>`<img src="${uri(OUT+'matchup-'+n+'.jpg')}" style="width:100%;display:block;border-radius:10px">`;
+const ic='style="padding:10px;width:500px"';
+const imw=im;
+fs.writeFileSync(OUT+'mu-hypothetical.html',head+`<div class="card" ${ic.slice(0,-1)};left:80px;top:150px;transform:rotate(-8deg) scale(.88);opacity:.92">${imw('buttigieg-vs-vance')}</div><div class="card" ${ic.slice(0,-1)};left:620px;top:150px;transform:rotate(8deg) scale(.88);opacity:.92">${im('harris-vs-vance')}</div><div class="card" ${ic.slice(0,-1)};left:350px;top:95px;z-index:3">${im('newsom-vs-vance')}</div>`+end);
+
+// ---------- Build Your Map: part of a map someone built ----------
+const R2024D=['CA','OR','WA','NM','CO','MN','IL','VA','MD','DE','NJ','NY','CT','RI','MA','VT','NH','ME','HI','DC'];
+const custom={PA:'toss',WI:'toss',NV:'toss',MI:'leanD',GA:'leanR',AZ:'leanR',NC:'leanR',MN:'likelyD',NH:'likelyD',VA:'likelyD',OH:'likelyR',IA:'likelyR',TX:'likelyR',FL:'likelyR'};
+const RC={safeD:'#2b5fb4',likelyD:'#5a8ae0',leanD:'#a3bdea',toss:'#c9a24a',leanR:'#e8a39d',likelyR:'#d05a52',safeR:'#a32727'};
+const rat=st=>custom[st]||(R2024D.includes(st)?'safeD':'safeR');
+const bb=sts=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;sts.forEach(st=>{for(const m of M.paths[st].matchAll(/(-?\d+\.?\d*)[ ,](-?\d+\.?\d*)/g)){const x=+m[1],y=+m[2];x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}});return [x0,y0,x1,y1];};
+const ar=1148/508, w=720, h=w/ar, cx=655, cy=245;
+const vb=[cx-w/2,cy-h/2,w,h];
+const lbl=['MN','WI','MI','IA','IL','IN','OH','PA','NY','KY','TN','NC','GA','SC','VA','WV','MO','AL','MS','AR','FL'];
+const chips=Object.entries({safeD:'Safe D',likelyD:'Likely D',leanD:'Lean D',toss:'Toss-up',leanR:'Lean R',likelyR:'Likely R',safeR:'Safe R'}).map(([k,v])=>`<span style="display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid ${k==='toss'?'#c9a24a':'#4a4130'};font:700 13px Manrope;color:#efe6d3;background:${k==='toss'?'rgba(201,162,74,.18)':'rgba(11,10,8,.7)'}"><i style="width:11px;height:11px;border-radius:50%;background:${RC[k]}"></i>${v}</span>`).join('');
+fs.writeFileSync(OUT+'mu-build.html',head+`<div style="position:absolute;left:26px;right:26px;top:26px;bottom:26px;border-radius:18px;overflow:hidden"><div style="position:absolute;left:0;right:0;top:70px;bottom:0">${map(st=>RC[rat(st)],{vb,labels:lbl,sw:1.4,lab:st=>st})}</div>
+<div style="position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;gap:8px">${chips}</div></div>`+end);
+
+// ---------- Senate 2028: the 34 seats up ----------
+const up=Object.keys(RT.SENATE_2028);
+const dots=[...Array(100)].map((_,i)=>i<40?'#2b5fb4':i<74?'#c9a24a':'#a32727');
+const dotRow=dots.map(c=>`<i style="width:8px;height:18px;border-radius:2px;background:${c}"></i>`).join('');
+fs.writeFileSync(OUT+'mu-senate.html',head+`<div style="position:absolute;left:150px;right:150px;top:52px;height:440px">${map(st=>up.includes(st)?'#c9a24a':'#2a2722',{sw:1.4})}</div>
+<div style="position:absolute;left:0;right:0;bottom:62px;display:flex;flex-direction:column;align-items:center;gap:10px"><div style="display:flex;gap:2px">${dotRow}</div>
+<div style="display:flex;gap:26px;font:700 13px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#cfc6b2"><span><b style="color:#6f9be8">40</b> Democrats not up</span><span><b style="color:#c9a24a">34</b> seats up in 2028</span><span><b style="color:#e07a7a">26</b> Republicans not up</span></div></div>`+end);
+console.log('ok', up.length);

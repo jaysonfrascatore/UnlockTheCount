@@ -160,3 +160,7 @@ Run `python tools/sync_fallback.py` after editing so the offline copy matches.
 Every poll is its own file in `public/data/polling/`, named like `2026-11-16_Emerson.csv`.
 The folder's README lists the columns. `public/data/polls.csv` is built from that folder, so don't edit it by hand.
 Upload a new poll file to the folder on GitHub and the Polls workflow checks it, rebuilds polls.csv and deploys.
+
+## Candidate exits
+
+When a presidential candidate drops out, rules out a run or runs for another office, follow [docs/CANDIDATE_EXIT.md](docs/CANDIDATE_EXIT.md). `tools/candidate_audit.py` lists everywhere they appear, and `tools/thumbs/` rebuilds every thumbnail from source.

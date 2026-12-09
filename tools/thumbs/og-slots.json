@@ -1,0 +1,8 @@
+[
+ {"who": "Kamala Harris", "party": "D", "x": 804.5, "y": 140.5, "r": 76},
+ {"who": "JD Vance", "party": "R", "x": 1004.5, "y": 180.5, "r": 76},
+ {"who": "Pete Buttigieg", "party": "D", "x": 864.5, "y": 310.5, "r": 76},
+ {"who": "Marco Rubio", "party": "R", "x": 1054.5, "y": 350.5, "r": 76},
+ {"who": "Gavin Newsom", "party": "D", "x": 814.5, "y": 470.5, "r": 76},
+ {"who": "Ron DeSantis", "party": "R", "x": 1014.5, "y": 510.5, "r": 76}
+]

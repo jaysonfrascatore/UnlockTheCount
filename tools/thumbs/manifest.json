@@ -1,0 +1,124 @@
+{
+ "_about": "Every picture or fixed lineup on the site that shows presidential candidates by name, and how to change it. tools/candidate_audit.py reads this file.",
+ "images": [
+  {
+   "file": "public/og.png",
+   "what": "Main share image (every page's link preview)",
+   "people": "tools/thumbs/og-slots.json",
+   "change": "python3 tools/thumbs/og_swap.py \"Old Name\" \"New Name\""
+  },
+  {
+   "file": "public/thumbs/mu-hypothetical.jpg",
+   "what": "Matchups: Hypothetical Matchups card",
+   "people": [
+    "Gavin Newsom",
+    "JD Vance",
+    "Pete Buttigieg",
+    "Kamala Harris"
+   ],
+   "change": "edit the three matchup names on the mu-hypothetical line of tools/thumbs/gen.js (each needs a templates/matchup-*.html), then build.js"
+  },
+  {
+   "file": "public/thumbs/mu-primary.jpg",
+   "what": "Matchups: Primary Map card (example states and example delegate bars)",
+   "people": [
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Pete Buttigieg",
+    "JD Vance",
+    "Marco Rubio"
+   ],
+   "change": "change the name in EX in tools/thumbs/gen.js (color follows from nav.js), then build.js"
+  },
+  {
+   "file": "public/thumbs/primary-democrats.jpg",
+   "what": "Share image for the Democratic primary link",
+   "people": [
+    "Ro Khanna",
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Pete Buttigieg",
+    "Rahm Emanuel",
+    "Jon Ossoff"
+   ],
+   "change": "swap the {{file:public/photos/...}} placeholder and name in tools/thumbs/templates/primary-democrats.html, then build.js"
+  },
+  {
+   "file": "public/thumbs/primary-republicans.jpg",
+   "what": "Share image for the Republican primary link",
+   "people": [
+    "Josh Hawley",
+    "Marco Rubio",
+    "JD Vance",
+    "Ron DeSantis",
+    "Ted Cruz",
+    "Donald Trump Jr."
+   ],
+   "change": "templates/primary-republicans.html, then build.js"
+  },
+  {
+   "file": "public/thumbs/matchup-harris-vs-vance.jpg",
+   "what": "Matchup page card",
+   "people": [
+    "Kamala Harris",
+    "JD Vance"
+   ],
+   "change": "keep (matchup pages stay after launch); templates/matchup-*.html if the card text changes"
+  },
+  {
+   "file": "public/thumbs/matchup-harris-vs-rubio.jpg",
+   "what": "Matchup page card",
+   "people": [
+    "Kamala Harris",
+    "Marco Rubio"
+   ],
+   "change": "keep"
+  },
+  {
+   "file": "public/thumbs/matchup-newsom-vs-vance.jpg",
+   "what": "Matchup page card",
+   "people": [
+    "Gavin Newsom",
+    "JD Vance"
+   ],
+   "change": "keep"
+  },
+  {
+   "file": "public/thumbs/matchup-newsom-vs-rubio.jpg",
+   "what": "Matchup page card",
+   "people": [
+    "Gavin Newsom",
+    "Marco Rubio"
+   ],
+   "change": "keep"
+  },
+  {
+   "file": "public/thumbs/tracker-potential-presidency-hall.jpg",
+   "what": "Trackers: Potential Presidency Hall card",
+   "people": [
+    "Alexandria Ocasio-Cortez"
+   ],
+   "change": "people who left belong here by design; no change needed"
+  },
+  {
+   "file": "public/index.html",
+   "what": "Home page hero card fan (code, line with const hero =)",
+   "people": [
+    "Kamala Harris",
+    "Pete Buttigieg",
+    "Gavin Newsom"
+   ],
+   "change": "replace the name in the const hero = [...] list"
+  }
+ ],
+ "no_presidential_candidates": [
+  "mu-forecast.jpg",
+  "mu-build.jpg",
+  "mu-senate.jpg",
+  "mu-evpc.jpg",
+  "fvt-2026.jpg",
+  "tracker-filibuster.jpg",
+  "tracker-impeachment.jpg",
+  "tracker-retirements.jpg"
+ ]
+}
