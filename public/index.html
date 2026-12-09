@@ -4663,7 +4663,11 @@ date,candidate,party,type,status,signal,state,headline,source,source_url,source2
   let seen = false;
   try { seen = sessionStorage.getItem("ktr-intro-seen") === "1"; sessionStorage.setItem("ktr-intro-seen", "1"); } catch (e) {}
   const show = !seen;
-  if (!show || reduce || /[?&]intro=off/.test(location.search)) { intro.remove(); document.body.classList.remove("intro-on"); return; }
+  // Skipped inside another site's window (AdSense's ad preview, link previews) and for Google's ad crawlers,
+  // so they see the page itself right away. Visitors still get it.
+  let machine = /Mediapartners-Google|AdsBot-Google|Googlebot|Google-Display-Ads-Bot|Google-InspectionTool|Storebot-Google/i.test(navigator.userAgent || "");
+  try { machine = machine || (window.top !== window && !window.top.location.href); } catch (e) { machine = true; }
+  if (!show || reduce || machine || /[?&]intro=off/.test(location.search)) { intro.remove(); document.body.classList.remove("intro-on"); return; }
   // "simple" (the default): the logo and name rise, hold, then fade into the site on their own.
   // The other two stay available to preview: ?intro=b (key and vault) or ?intro=c (keypad).
   const INTRO_STYLE = "simple";

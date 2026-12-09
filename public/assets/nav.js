@@ -1,3 +1,10 @@
+/* Inside another site's window (AdSense's ad preview, a link preview) or opened by one of Google's ad and search
+   crawlers: the site skips its intro and privacy notice so the page itself shows at once. Visitors aren't affected. */
+window.UTC_MACHINE_VIEW = (() => {
+  let framedElsewhere = false;
+  try { framedElsewhere = window.top !== window && !window.top.location.href; } catch (e) { framedElsewhere = true; }
+  return framedElsewhere || /Mediapartners-Google|AdsBot-Google|Googlebot|Google-Display-Ads-Bot|Google-InspectionTool|Storebot-Google/i.test(navigator.userAgent || "");
+})();
 /* =========================================================
    UNLOCK THE COUNT: shared top bar, page header and footer
    (luxury edition). Change the name, tabs, Ko-fi link or the
@@ -229,7 +236,7 @@ window.setTheme = function (t, quiet) {
   const googleCMP = () => !!(window.googlefc || document.querySelector('script[src*="fundingchoicesmessages"], script[src*="adsbygoogle"]'));
   window.UTC_EU = inEurope;
   (() => {
-    let seen = !!window.UTC_CONSENTED;
+    let seen = !!window.UTC_CONSENTED || window.UTC_MACHINE_VIEW;
     try { seen = seen || localStorage.getItem("utc-consent") === "1" || (inEurope && localStorage.getItem("utc-consent-eu")); } catch (e) {}
     if (seen || (inEurope && googleCMP())) return;
     const box = document.createElement("div");
