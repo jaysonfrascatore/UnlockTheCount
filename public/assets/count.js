@@ -383,6 +383,13 @@ function movesFor(c, M){
 // How Presidential Probability is worked out for one person: each input, what was filled in, and the math to the final number
 const sgn2 = v => (v > 1e-9 ? "+" : v < -1e-9 ? "−" : "") + Math.abs(v).toFixed(2);
 function weightsHTML(c){
+  if (!c) {   // the Candidates page: just the weights, lightest to heaviest
+    const list = MAZE.elements.map((e, i) => ({ ...e, i })).sort((a, b) => a.w - b.w || a.i - b.i);
+    return `<section class="wts" aria-label="Weights"><div class="eyebrow">Weights</div>
+    <p class="wts-how">Each input is read from −1 to +1 and multiplied by its weight. In order, from lightest to heaviest:</p>
+    <ol class="wts-list">${list.map(e => `<li><span>${e.label}</span><b>${e.w.toFixed(2)}</b></li>`).join("")}</ol>
+    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.50 = <b>+1.50</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>. Each profile shows the full math for that person.</p></section>`;
+  }
   const rows = inputRows(c), m = c.maze, P = x => (x * 100).toFixed(1) + "%";
   const shareText = s => s.wiped ? "wiped by a later statement" : !s.r ? "no comment, counts 0" : s.share === 1 ? "counts in full" : s.share ? `counts ${s.share === 0.5 ? "half" : s.share === 0.25 ? "a quarter" : "× " + s.share}` : "not counted";
   const rowHTML = r => {

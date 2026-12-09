@@ -1601,14 +1601,14 @@ svg.yn-trend{touch-action:pan-y}
 .pw-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pw-grp th{padding-top:16px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
 .pw-ck{width:22px;text-align:center;font-weight:800;color:var(--ink-3)}
-.pw-tbl tr.on .pw-ck{color:#2a9d4b}
+.pw-tbl tr.on .pw-ck{color:var(--up)}
 .pw-tbl tr.off td{color:var(--ink-3)}
 .pw-tbl tr.off td b{color:var(--ink-2);font-weight:600}
 .pw-fill{margin-top:2px;color:var(--ink);font-size:13px}
 .pw-rule{margin-top:2px;color:var(--ink-3);font-size:12px;line-height:1.4}
 .pw-said{margin:6px 0 0;padding-left:16px;font-size:12px;color:var(--ink-2);line-height:1.45}
 .pw-w{color:var(--gold)}
-.pw-pts.up{color:#2a9d4b;font-weight:700}.pw-pts.down{color:#d90429;font-weight:700}
+.pw-pts.up{color:var(--up);font-weight:700}.pw-pts.down{color:var(--down);font-weight:700}
 .pw-sub td{border-bottom:2px solid var(--line);font-weight:700;color:var(--ink)}
 .pw-math{margin-top:18px}
 .pw-math ol{list-style:none;margin:10px 0 0;padding:0;max-width:720px}
