@@ -380,13 +380,44 @@ function movesFor(c, M){
     return { ...m, n: i + 1, label: top ? top.e.label : "Polling", what };
   });
 }
-// How Presidential Probability is weighed: every input, lightest to heaviest
-function weightsHTML(){
-  const list = MAZE.elements.map((e, i) => ({ ...e, i })).sort((a, b) => a.w - b.w || a.i - b.i);
-  return `<section class="wts" aria-label="Weights"><div class="eyebrow">Weights</div>
-    <p class="wts-how">Each input is read from −1 to +1 and multiplied by its weight. In order, from lightest to heaviest:</p>
-    <ol class="wts-list">${list.map(e => `<li><span>${e.label}</span><b>${e.w.toFixed(2)}</b></li>`).join("")}</ol>
-    <p class="wts-eg"><b>Example:</b> a trip to New Hampshire is 1 × 1.50 = <b>+1.50</b>. Saying “I'm considering it” is 0.50 × 2.00 = <b>+1.00</b>.</p></section>`;
+// How Presidential Probability is worked out for one person: each input, what was filled in, and the math to the final number
+const sgn2 = v => (v > 1e-9 ? "+" : v < -1e-9 ? "−" : "") + Math.abs(v).toFixed(2);
+function weightsHTML(c){
+  const rows = inputRows(c), m = c.maze, P = x => (x * 100).toFixed(1) + "%";
+  const shareText = s => s.wiped ? "wiped by a later statement" : !s.r ? "no comment, counts 0" : s.share === 1 ? "counts in full" : s.share ? `counts ${s.share === 0.5 ? "half" : s.share === 0.25 ? "a quarter" : "× " + s.share}` : "not counted";
+  const rowHTML = r => {
+    const pts = r.e.w * r.reading;
+    const words = r.e.id === "statement" && c.statements.length ? `<ul class="pw-said">${c.statements.map(s => `<li>${fd(s.date)} · ${s.label} (${signedR(s.r || 0)}) · ${shareText(s)}${s.url ? ` · <a href="${s.url}" target="_blank" rel="noopener">${s.source}</a>` : ""}</li>`).join("")}</ul>` : "";
+    return `<tr class="${r.has ? "on" : "off"}"><td class="pw-ck" aria-label="${r.has ? "Counted" : "Not counted"}">${r.has ? "✓" : "—"}</td>
+      <td><b>${r.e.label}</b>${r.note ? `<div class="pw-fill">${r.note}</div>` : ""}<div class="pw-rule">${r.e.how}</div>${words}</td>
+      <td class="n">${r.e.id === "travel" ? r.reading : signedR(r.reading)}</td><td class="n pw-w">× ${r.e.w.toFixed(2)}</td>
+      <td class="n pw-pts ${pts > 1e-9 ? "up" : pts < -1e-9 ? "down" : "zero"}">${sgn2(pts)}</td></tr>`;
+  };
+  const block = (kind, title, total, scale) => {
+    const list = rows.filter(r => r.e.kind === kind).sort((x, y) => x.e.w - y.e.w || x.e.label.localeCompare(y.e.label));
+    return `<tbody><tr class="pw-grp"><th colspan="5">${title}</th></tr>${list.map(rowHTML).join("")}
+      <tr class="pw-sub"><td></td><td>${title} points</td><td></td><td></td><td class="n"><b>${sgn2(total)}</b></td></tr></tbody>`;
+  };
+  const x0 = logit(MAZE.base), xi = MAZE.intentScale * m.intent, xs = MAZE.strengthScale * m.strength, p = logistic(m.x);
+  const override = c.status === "declared" ? `${c.name} declared a candidacy, so the chance is set to <b>100%</b>. The inputs below no longer change it.`
+    : c.status === "ruled_out" ? `${c.name} ruled out a run, so the chance is set to <b>${P(MAZE.ruledOut)}</b> until a reversal. The inputs below no longer change it.`
+    : c.status === "dropped" || c.status === "other_office" ? `${c.name} is out of the presidential race, so the chance is set to <b>0%</b>. The inputs below no longer change it.` : "";
+  return `<section class="wts pw" aria-label="Weights"><div class="eyebrow">Weights</div>
+    <p class="wts-how">Each input gets a reading from −1 to +1 (trips and ads count 1 per state). The reading times the weight gives the points. A ✓ marks the inputs that count for ${c.name} today; a dash means nothing was filled in, so it adds 0.</p>
+    ${override ? `<p class="pw-override">${override}</p>` : ""}
+    <div class="tbl-wrap"><table class="pw-tbl"><thead><tr><th></th><th>Input</th><th class="n">Reading</th><th class="n">Weight</th><th class="n">Points</th></tr></thead>
+      ${block("intent", "Intent", m.intent)}${block("strength", "Strength", m.strength)}</table></div>
+    <div class="pw-math"><div class="eyebrow">Math</div>
+      <ol>
+        <li><span>Starting point: 25% of names this early end up running. As log-odds:</span><b>${sgn2(x0)}</b></li>
+        <li><span>Intent counts 0.50 per point: 0.50 × ${sgn2(m.intent)} =</span><b>${sgn2(xi)}</b></li>
+        <li><span>Strength counts 0.20 per point: 0.20 × ${sgn2(m.strength)} =</span><b>${sgn2(xs)}</b></li>
+        <li><span>Total log-odds: ${sgn2(x0)} ${xi < 0 ? "−" : "+"} ${Math.abs(xi).toFixed(2)} ${xs < 0 ? "−" : "+"} ${Math.abs(xs).toFixed(2)} =</span><b>${sgn2(m.x)}</b></li>
+        <li><span>Converted back to a chance, 1 ÷ (1 + e<sup>${m.x < 0 ? "" : "−"}${Math.abs(m.x).toFixed(2)}</sup>) =</span><b>${P(p)}</b></li>
+        <li><span>${NUM(c.sim.runs)} simulations draw a random number from 0 to 1; a run is a yes when it lands under ${override ? P(c.launch) : P(p)}. ${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} runs were yes:</span><b>${(c.sim.odds * 100).toFixed(1)}%</b></li>
+      </ol>
+      <p class="wts-eg">Intent is the direct evidence of getting ready to run (trips, ads, money, statements), so it counts 2.5 times as much per point as strength (could ${pronoun(c) === "she" ? "she" : "he"} win). These are the site's stated weights. They are not observed base rates.</p></div>
+  </section>`;
 }
 
 function profileHTML(c, M){
@@ -406,7 +437,7 @@ function profileHTML(c, M){
         <div class="pf-sub">${c.other ? `Announced a run for the ${c.other.race} on ${medDate(c.other.date)}` : `${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations · Updated ${medDate(M.today)}`}</div>
         ${mktBtn(c, "btn-line sm")}</div>
     </section>
-    ${weightsHTML()}
+    ${weightsHTML(c)}
     <div class="pf-cols">
       <div class="pf-main">
         <section class="panel"><div class="pf-row"><div class="eyebrow">Trend</div>${changeHTML(c)}</div>
@@ -420,12 +451,6 @@ function profileHTML(c, M){
           <div class="sq-key"><span><b class="up">Yes</b> · <b>${NUM(c.sim.yes)}</b> runs ${pronoun(c)} declares</span><span><b class="down">No</b> · <b>${NUM(c.sim.no)}</b> runs ${pronoun(c)} doesn't</span></div></section>
       </div>
       <aside class="pf-side">
-        <section class="panel"><div class="eyebrow">Inputs</div>
-          <p class="note">Each input, its weight and ${theirs(c)} reading, listed one by one and never totaled into a score.</p>
-          <div class="tbl-wrap"><table class="tbl-in"><thead><tr><th>Input</th><th class="n">Weight</th><th class="n">Reading</th></tr></thead><tbody>
-          ${rows.map(r => `<tr><td><b>${r.e.label}</b>${r.note ? `<div class="sub">${r.note}</div>` : ""}</td><td class="n w">${r.e.w.toFixed(2)}${r.each ? " each" : ""}</td><td class="n ${r.has ? "" : "zero"}">${r.e.id === "travel" ? r.reading : signedR(r.reading)}</td></tr>`).join("")}
-          </tbody></table></div>
-          <p class="stated">These odds reflect the site's stated weights. They are not observed base rates.</p></section>
         <section class="panel"><div class="eyebrow">Sources</div><ul class="pf-src">
           ${news.slice(0, 8).map(n => `<li>${fd(n.date)}: <a href="${n.source_url}" target="_blank" rel="noopener">${n.source}</a>${n.source2_url ? ` and <a href="${n.source2_url}" target="_blank" rel="noopener">${n.source2}</a>` : ""} · ${n.headline}</li>`).join("")}
           <li>Primary average: ${c.polls.length} national poll${c.polls.length === 1 ? "" : "s"}, graded by pollster</li>
