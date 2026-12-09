@@ -6,7 +6,7 @@ of date, and it's done fast. The trigger phrases and what each one means:
 | He says | Status in `public/data/news.csv` | On the site |
 |---|---|---|
 | "X dropped out" / "X ended their campaign" | `dropped` | Leaves the lineup, enters the Potential Presidency Hall with a gray ✕ "Ended campaign" |
-| "X isn't running" / "X ruled it out" | `ruled_out` | Card goes black and white at the ruled-out weight, enters the hall with a gray ✕ "Did not run" |
+| "X isn't running" / "X ruled it out" | `ruled_out` | Leaves the lineup, enters the hall with a gray ✕ "Did not run" (the model keeps the ruled-out weight in case they change their mind) |
 | "X is running for Senate" (or another office) | `other_office` | Leaves the lineup, 100% No, enters the hall with a pink ✓ "Running for Senate" (AOC, Dec 8, 2026) |
 
 ## 1. Confirm and look
@@ -18,7 +18,7 @@ of date, and it's done fast. The trigger phrases and what each one means:
 
 1. Add a row to `public/data/news.csv` with the status, the announcement date, a headline, and both sources.
 2. `other_office` only: add them to `OTHER_OFFICE` in `public/assets/market.js` (label, race, button text, date, maze label like "Announced Senate run", link to their race).
-3. `dropped` only (first time it happens): `market.js` takes `other_office` out of the lineup (`M[party]`) into `M.other`; give `dropped` the same treatment, with their final Viability Market frozen on the exit date instead of a link to another race.
+3. All three statuses leave the lineup automatically (`market.js` moves them from `M[party]` to `M.other`). `dropped` only, the first time it happens: freeze their final Viability Market on the exit date on their card.
 4. Write their plaque in `HALL_PLAQUES` in `public/assets/hall.js`: what was expected, what happened, the date, in the site's voice. Sources go in as linked attribution phrases ("CBS News reported").
 
 ## 3. Model

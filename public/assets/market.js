@@ -445,8 +445,11 @@ async function loadMarket(){
     }).sort((a, b) => b.launch - a.launch || a.name.localeCompare(b.name));
     // Anyone running for another office leaves the lineup but stays findable (profile, maze)
     list.forEach(c => { if (c.status === "other_office") c.other = OTHER_OFFICE[c.name] || { short: "Running for another office", race: "", maze: "OTHER OFFICE" }; });
-    M.other = [...(M.other || []), ...list.filter(c => c.other)];
-    M[cfg.party] = list.filter(c => !c.other);
+    // Out of the race (running for another office, not running, or dropped out): off the lineup, into the
+    // Potential Presidency Hall. Their profile, maze path and history stay.
+    const gone = c => c.status === "other_office" || c.status === "ruled_out" || c.status === "dropped";
+    M.other = [...(M.other || []), ...list.filter(gone)];
+    M[cfg.party] = list.filter(c => !gone(c));
     M[cfg.party].forEach((c, i) => c.rank = i + 1);
   }
   M.other = M.other || [];
