@@ -233,7 +233,9 @@ window.setTheme = function (t, quiet) {
   // takes over for them and this one steps aside, so nobody sees two banners.
   const EU_TZ = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Arctic\/Longyearbyen)/;
   let inEurope = false; try { inEurope = EU_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch (e) {}
-  const googleCMP = () => !!(window.googlefc || document.querySelector('script[src*="fundingchoicesmessages"], script[src*="adsbygoogle"]'));
+  // Only Google's own consent message counts (it loads from fundingchoicesmessages once it's published in AdSense);
+  // the ad code alone isn't a consent message, so until then the site's own notice still shows in Europe.
+  const googleCMP = () => !!(window.googlefc || document.querySelector('script[src*="fundingchoicesmessages"]'));
   window.UTC_EU = inEurope;
   (() => {
     let seen = !!window.UTC_CONSENTED || window.UTC_MACHINE_VIEW;

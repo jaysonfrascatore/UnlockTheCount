@@ -24,6 +24,7 @@ photo_js = "window.INLINE_PHOTOS = {" + ",".join(f'"{k}":"{v}"' for k, v in phot
 
 for src, dst in PAGES.items():
     html = (pub / src).read_text(encoding="utf-8")
+    html = re.sub(r'<script async src="https://pagead2\.googlesyndication\.com[^>]*></script>\n?', "", html)   # no ads in the offline file
     css = (pub / "assets/site.css").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="(?:\.\./)?assets/site\.css">', lambda m: "<style>\n" + css + "\n</style>", html)
     def inline(m):
@@ -62,6 +63,7 @@ window.addEventListener("message", e => {
 pages = {}
 for src, view, _ in ALL:
     html = (pub / src).read_text(encoding="utf-8")
+    html = re.sub(r'<script async src="https://pagead2\.googlesyndication\.com[^>]*></script>\n?', "", html)   # no ads in the offline file
     css = (pub / "assets/site.css").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="(?:\.\./)*assets/site\.css">', lambda m: "<style>\n" + css + "\n</style>", html)
     html = html.replace('<script src="', BRIDGE + '<script src="', 1)
