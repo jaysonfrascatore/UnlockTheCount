@@ -346,7 +346,8 @@ const OFFICE_NAME = { 1: "Vice President", 0.85: "Cabinet", 0.75: "Senator", 0.7
 const STATE_NAME = { GA: "Georgia", NY: "New York", MI: "Michigan", CA: "California", AZ: "Arizona", KY: "Kentucky", PA: "Pennsylvania", IL: "Illinois", NJ: "New Jersey",
   FL: "Florida", OH: "Ohio", DC: "Washington, D.C.", TX: "Texas", VA: "Virginia", MO: "Missouri", IA: "Iowa", NH: "New Hampshire", SC: "South Carolina", NV: "Nevada" };
 const LAST_TEXT = { 1: "Won by 10 or more", 0.5: "Won by less than 10", "-0.5": "Lost by less than 10", "-1": "Lost by 10 or more" };
-const MID_TEXT = { 1: "Won their own race", 0.5: "Campaigned for the party", "-1": "Lost their race" };
+// What their 2026 midterm reading means, in words: campaigning names the party they campaigned for
+const midText = (v, party) => ({ 1: "Won their own race", 0.5: `Campaigned for ${party === "R" ? "Republicans" : "Democrats"} in 2026`, "-1": "Lost their race" })[v] || "";
 const signedR = v => !v ? "0" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 ? String(+Math.abs(v).toFixed(2)) : Math.abs(v));
 
 function inputRows(c){
@@ -354,7 +355,7 @@ function inputRows(c){
   const st = MAZE.standing[c.name] || {}, home = MAZE.home[c.name];
   const note = (e, b) => {
     if (e.id === "statement") { const w = c.statements.filter(s => s.r && !s.wiped && s.share).at(-1) || c.statements.at(-1); return w ? w.text : ""; }
-    if (e.id === "midterms") return b ? MID_TEXT[b.reading] || "" : "";
+    if (e.id === "midterms") return b ? midText(b.reading, c.party) : "";
     if (e.id === "homeState") return home ? STATE_NAME[home] || home : "";
     if (e.id === "govCurrent") return b ? OFFICE_NAME[b.reading] || "" : c.meta.role.match(/Commentator|Businessman|Activist/) ? "Never elected" : "None";
     if (e.id === "govFormer") return b ? OFFICE_NAME[b.reading] || "" : "";
@@ -374,7 +375,7 @@ function movesFor(c, M){
   return timelineFor(c, M).filter(m => m.d > from && Math.abs(m.after - m.before) >= 0.5).slice(0, 8).reverse().map((m, i) => {
     const top = [...m.why].sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
     const what = m.items.length ? m.items.map(n => n.headline).join(" · ")
-      : m.stand.length ? m.stand.map(k => k === "midterms" ? MID_TEXT[MAZE.standing[c.name][k]] || "The midterms counted" : MAZE_BY_ID[k].label + " counted").join(" · ")
+      : m.stand.length ? m.stand.map(k => k === "midterms" ? midText(MAZE.standing[c.name][k], c.party) || "The midterms counted" : MAZE_BY_ID[k].label + " counted").join(" · ")
       : m.poll ? "The first 2028 primary polls" : "";
     return { ...m, n: i + 1, label: top ? top.e.label : "Polling", what };
   });
@@ -539,7 +540,7 @@ function marketHTML(c, M){
   const rd = {
     name: FORECAST.text.name[r.name] || "", polling: c.polls.length ? pct(c.pct, c.rounded) : "Not polled", rank: OFFICE_NAME[r.rank] || (c.meta.role.match(/Commentator|Businessman/) ? "Never elected" : "None"),
     coalition: FORECAST.text.coalition[r.coalition] || "", nomination: FORECAST.text.nomination[r.nomination] || "",
-    last: r._le == null ? "Never on a ballot" : st.lastElection != null ? LAST_TEXT[st.lastElection] : "2026: " + (MID_TEXT[st.midterms] || "").toLowerCase()
+    last: r._le == null ? "Never on a ballot" : st.lastElection != null ? LAST_TEXT[st.lastElection] : (st.midterms === 0.5 ? midText(0.5, c.party) : "2026: " + midText(st.midterms, c.party).toLowerCase())
   };
   const s2 = c.stage2, open = isOpen(c), she = pronoun(c), She = she[0].toUpperCase() + she.slice(1);
   const His = theirs(c)[0].toUpperCase() + theirs(c).slice(1), him = she === "she" ? "her" : "him";
