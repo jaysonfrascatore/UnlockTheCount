@@ -5,8 +5,8 @@ of date, and it's done fast. The trigger phrases and what each one means:
 
 | He says | Status in `public/data/news.csv` | On the site |
 |---|---|---|
-| "X dropped out" / "X ended their campaign" | `dropped` | Leaves the lineup, enters the Potential Presidency Hall with a gray ✕ "Ended campaign" |
-| "X isn't running" / "X ruled it out" | `ruled_out` | Leaves the lineup, enters the hall with a gray ✕ "Did not run" (the model keeps the ruled-out weight in case they change their mind) |
+| "X dropped out" / "X ended their campaign" | `dropped` | Leaves the lineup, enters the Potential Presidency Hall with a red ✕ "Ended campaign" |
+| "X isn't running" / "X ruled it out" | `ruled_out` | Leaves the lineup, enters the hall with a red ✕ "Did not run" (the model keeps the ruled-out weight in case they change their mind) |
 | "X is running for Senate" (or another office) | `other_office` | Leaves the lineup, 100% No, enters the hall with a pink ✓ "Running for Senate" (AOC, Dec 8, 2026) |
 
 ## 1. Confirm and look

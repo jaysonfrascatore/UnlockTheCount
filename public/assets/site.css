@@ -2805,6 +2805,8 @@ html[data-theme="light"] .dm-deadtag text{fill:#2b2823}
 .pp-check i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 13px/1 var(--sans);font-style:normal;color:#fff;background:#8f8a80}
 .pp-check.pink{color:#c2185b}.pp-check.pink i{background:#ff70a6;color:#3a0a1d}
 html.dark .pp-check.pink{color:#ff70a6}
+.pp-check.red{color:#b0021f}.pp-check.red i{background:#d90429;color:#fff}
+html.dark .pp-check.red{color:#ff6b6b}
 
 /* Home: Potential Presidency Hall feature */
 .hx-hall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center;padding:34px;border:1px solid var(--line-2);border-radius:26px;background:linear-gradient(135deg,var(--panel-2),var(--bg-2))}

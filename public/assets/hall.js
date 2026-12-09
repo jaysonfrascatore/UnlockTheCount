@@ -5,10 +5,10 @@ const HALL_PLAQUES = {
   "Alexandria Ocasio-Cortez": { text: "Alexandria Ocasio-Cortez was widely expected to run for higher office in 2028. After New York Sen. Chuck Schumer announced his retirement, AOC decided to run for Senate instead of President of the United States. She declared on December 8, 2026.",
     src: [["CBS News reported", "https://www.cbsnews.com/news/alexandria-ocasio-cortez-aoc-senate-race-chuck-schumer/"], ["The Associated Press also reported", "https://www.washingtontimes.com/news/2026/dec/8/rep-alexandria-ocasio-cortez-announces-2028-campaign-replace-sen/"]] }
 };
-// The check beside each entry: pink for a run for another office, gray for the rest
+// The mark beside each entry: a pink check for a run for another office, a red X for dropping out or not running
 const hallStatus = c => c.other ? { cls: "pink", mark: "✓", text: c.other.short, date: c.other.date }
-  : c.status === "dropped" ? { cls: "gray", mark: "✕", text: "Ended campaign" }
-  : { cls: "gray", mark: "✕", text: "Did not run" };
+  : c.status === "dropped" ? { cls: "red", mark: "✕", text: "Ended campaign" }
+  : { cls: "red", mark: "✕", text: "Did not run" };
 const hallEntries = M => M.all.filter(c => isOut(c)).sort((a, b) => String((b.other || {}).date || "").localeCompare(String((a.other || {}).date || "")) || a.name.localeCompare(b.name));
 function hallHTML(M){
   const list = hallEntries(M);
