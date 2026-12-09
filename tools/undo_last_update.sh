@@ -10,8 +10,6 @@ c="${1:-$(git log --format=%H --grep='^Daily news check' -1)}"
 [ -n "$c" ] || { echo "No daily news check commit found."; exit 1; }
 echo "Undoing: $(git log --format='%h %s' -1 "$c")"
 git revert --no-edit "$c"
-python3 tools/build_standalone.py | tail -1
-git add -A standalone 2>/dev/null || true
-git commit -q --amend --no-edit
 git push -q origin main
+python3 tools/build_standalone.py | tail -1   # the standalone file is local only; send it after
 echo "Undone and pushed: $(git log --format='%h %s' -1)"
