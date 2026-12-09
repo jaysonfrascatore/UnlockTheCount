@@ -252,22 +252,24 @@ class Stage1:
             as_of = latest_for(self.polls, race)
             if not as_of:
                 continue
-            named = [c for c in average_as_of(self.polls, race, as_of, self.grades, self.cfg)["list"] if is_named(c["name"])]
-            for n in self.s1.get("unpolled", {}).get(party, []):
+            # A name joins the field once minPolls polls of this race have named it; unpolled names join at 0% regardless
+            min_polls = self.s1.get("minPolls", 3)
+            unpolled = self.s1.get("unpolled", {}).get(party, [])
+            race_polls = sorted((p for p in self.polls if race in p["races"]), key=lambda p: p["end"])
+            race_start = race_polls[0]["end"] if race_polls else ""
+            seen_on = {}
+            for p in race_polls:
+                for x in p["races"][race]:
+                    seen_on.setdefault(x["name"], []).append(p["end"])
+            named = [c for c in average_as_of(self.polls, race, as_of, self.grades, self.cfg)["list"]
+                     if is_named(c["name"]) and (c["name"] in unpolled or len(seen_on.get(c["name"], [])) >= min_polls)]
+            for n in unpolled:
                 if not any(c["name"] == n for c in named):
                     named.append({"name": n, "pct": 0, "rounded": False})
             names = [c["name"] for c in named]
             pct_of = {c["name"]: c["pct"] for c in named}
-            # A name that enters the polls after the first poll is tracked from the day it enters, not backfilled
-            race_polls = [p for p in self.polls if race in p["races"]]
-            race_start = min((p["end"] for p in race_polls), default="")
-            first_seen = {}
-            for p in race_polls:
-                for x in p["races"][race]:
-                    if x["name"] not in first_seen or p["end"] < first_seen[x["name"]]:
-                        first_seen[x["name"]] = p["end"]
-            unpolled = self.s1.get("unpolled", {}).get(party, [])
-            track_from = lambda n: "" if (n in unpolled or n not in first_seen or first_seen[n] <= race_start) else first_seen[n]
+            # A name that enters the polls after the first poll is tracked from the day it joins the field (its third poll)
+            track_from = lambda n: "" if (n in unpolled or n not in seen_on or seen_on[n][0] <= race_start) else seen_on[n][min_polls - 1]
             for c in named:
                 n = c["name"]
                 launch_hist = [[d, self.launch_on(n, c["pct"], d) * 100] for d in self.lw_days if d >= track_from(n)]

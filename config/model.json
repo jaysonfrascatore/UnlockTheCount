@@ -401,6 +401,7 @@
     },
     "contenderAt": 0.649,
     "simulations": 11111,
+    "minPolls": 3,
     "unpolled": {
       "D": [
         "Rahm Emanuel",

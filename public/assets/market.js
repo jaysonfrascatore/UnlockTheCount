@@ -304,6 +304,8 @@ const isNamed = c => !/^undecided|^other|^someone/i.test(c.name);
 
 // Tracked before any poll names them: they join their party's field at 0% until one does
 const UNPOLLED = { D: ["Rahm Emanuel", "Ro Khanna"], R: ["Rick Scott", "Josh Hawley"] };
+// Polls that must name someone before they join the field
+const MIN_POLLS = 3;
 
 /* ---------- Build the market from the poll and news files ---------- */
 async function loadMarket(){
@@ -334,13 +336,16 @@ async function loadMarket(){
     const asOf = latestFor(polls, race); if (!asOf) continue;
     M.asOf = !M.asOf || asOf > M.asOf ? asOf : M.asOf;
     const avg = averageAsOf(polls, race, asOf);
-    const named = avg.list.filter(isNamed);
-    (UNPOLLED[cfg.party] || []).forEach(n => { if (!named.some(c => c.name === n)) named.push({ name: n, pct: 0, rounded: false }); });
-    // A name that enters the polls after the first poll is tracked from the day it enters, not backfilled
-    // (someone who was running for another office in 2026 wasn't in the presidential speculation before that)
+    // A name joins the field once MIN_POLLS polls of this race have named it (one or two mentions don't make a candidate);
+    // the tracked-before-polling names join at 0% regardless
+    const seenOn = {}; polls.filter(p => p.races[race]).sort((a, b) => a.end.localeCompare(b.end))
+      .forEach(p => p.races[race].forEach(x => (seenOn[x.name] = seenOn[x.name] || []).push(p.end)));
+    const unpolled = UNPOLLED[cfg.party] || [];
+    const named = avg.list.filter(isNamed).filter(c => unpolled.includes(c.name) || (seenOn[c.name] || []).length >= MIN_POLLS);
+    unpolled.forEach(n => { if (!named.some(c => c.name === n)) named.push({ name: n, pct: 0, rounded: false }); });
+    // A name that enters the polls after the first poll is tracked from the day it joins the field (its third poll), not backfilled
     const raceStart = polls.filter(p => p.races[race]).reduce((m, p) => !m || p.end < m ? p.end : m, "");
-    const firstSeen = {}; polls.forEach(p => (p.races[race] || []).forEach(x => { if (!firstSeen[x.name] || p.end < firstSeen[x.name]) firstSeen[x.name] = p.end; }));
-    const trackFrom = n => (UNPOLLED[cfg.party] || []).includes(n) || !firstSeen[n] || firstSeen[n] <= raceStart ? "" : firstSeen[n];
+    const trackFrom = n => unpolled.includes(n) || !seenOn[n] || seenOn[n][0] <= raceStart ? "" : seenOn[n][MIN_POLLS - 1];
     const total = named.reduce((t, c) => t + c.pct, 0) || 1;
     const names = named.map(c => c.name);
     // Poll share by day
