@@ -164,3 +164,9 @@ Upload a new poll file to the folder on GitHub and the Polls workflow checks it,
 ## Candidate exits
 
 When a presidential candidate drops out, rules out a run or runs for another office, follow [docs/CANDIDATE_EXIT.md](docs/CANDIDATE_EXIT.md). `tools/candidate_audit.py` lists everywhere they appear, and `tools/thumbs/` rebuilds every thumbnail from source.
+
+## Daily news check
+
+A scheduled task runs every day at 12:07 PM Eastern. It adds fact-based candidate news that meets the two-source rule to `public/data/news.csv`, reruns the model and pushes a commit titled "Daily news check (date)". Status changes (declared, ruled out, dropped out, another office) are reported for confirmation, not applied.
+
+To undo the latest check: `bash tools/undo_last_update.sh` (or pass a commit). It reverts with a new commit, so nothing is lost. Only run it after Jayson answers "are you sure?" with a yes.
