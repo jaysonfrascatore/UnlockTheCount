@@ -73,7 +73,7 @@
     "base": 0.25,
     "intentScale": 0.5,
     "strengthScale": 0.2,
-    "ruledOut": 0.03,
+    "ruledOut": 0.0,
     "announce": {
       "_about": "Chance they announce in the next 30 days = chance they run x the share of announcements that land in the next 30 days (from this calendar of usual timing in open-seat cycles), sped up by intent signals from the last 30 days: share = 1 - (1 - base)^exp(boost x recent intent points).",
       "window": 30,

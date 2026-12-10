@@ -1,7 +1,7 @@
 /* =========================================================
    UNLOCK THE COUNT: HOME FEATURE TILES
-   Primary Map: a slideshow of example maps on the real primary
-   calendar (early states and Super Tuesday), labeled as examples.
+   Primary Map: random maps on the real primary calendar (early
+   states and Super Tuesday), fading from one to the next.
    Current Outlook: the general election forecast's own day-by-day
    trend, drawn as it happened, over a map whose in-play states
    (lean and tossup in the forecast) flip back and forth.
@@ -13,49 +13,42 @@
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const visible = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !document.hidden; };
 
-  // Example maps. States outside a party's calendar are dropped automatically.
-  const SLIDES = [
-    { p: "D", text: "Harris sweeps the South", win: { "Kamala Harris": ["SC", "NV", "NC", "VA", "AL", "TN", "AR", "TX", "OK", "GA"] } },
-    { p: "D", text: "Buttigieg takes New Hampshire and the North", win: { "Pete Buttigieg": ["NH", "MI", "MN", "VT", "ME", "MA", "CO", "UT", "VA", "NM"] } },
-    { p: "D", text: "Newsom wins California and the West", pulse: "CA", win: { "Gavin Newsom": ["CA", "NV", "NM", "CO", "UT", "TX", "OK", "AR"] } },
-    { p: "D", text: "A three-way split", win: { "Kamala Harris": ["SC", "NC", "AL", "TN", "AR", "VA"], "Pete Buttigieg": ["NH", "MI", "MN", "MA", "VT", "ME"], "Gavin Newsom": ["CA", "NV", "NM", "CO", "UT", "TX", "OK"] } },
-    { p: "R", text: "Vance takes the Midwest and the West", win: { "JD Vance": ["IA", "NH", "MN", "CO", "UT", "CA", "OK", "TX", "MI", "ME", "VT", "MA"] } },
-    { p: "R", text: "Rubio takes the South", win: { "Marco Rubio": ["SC", "NC", "AL", "TN", "AR", "VA", "TX", "OK", "NV"] } },
-    { p: "R", text: "Vance and Rubio split the map", win: { "JD Vance": ["IA", "NH", "MN", "CO", "UT", "CA", "MI", "ME", "VT", "MA"], "Marco Rubio": ["SC", "NV", "NC", "AL", "TN", "AR", "TX", "OK", "VA"] } }
-  ];
   const PARTY = { D: "Democratic Primary", R: "Republican Primary" };
 
+  // Random maps on the real primary calendar (early states and Super Tuesday). Nothing here is a forecast:
+  // each map is drawn at random, sometimes one candidate everywhere, sometimes a split, sometimes states left uncalled.
   function primaryTile(M){
     const host = document.getElementById("ftPrimary"); if (!host || !window.US_MAP || !window.PRIMARY_RULES) return;
-    const cal = p => { const cp = PRIMARY_RULES.parties[p]; return new Set([...cp.calendar.map(x => x.state), ...Object.keys(cp.superTuesday.states)]); };
+    const cal = p => { const cp = PRIMARY_RULES.parties[p]; return [...cp.calendar.map(x => x.state), ...Object.keys(cp.superTuesday.states)]; };
     const CAL = { D: cal("D"), R: cal("R") };
-    const byName = n => M.all.find(c => c.name === n);
-    const ph = n => { const c = byName(n), src = c && photoSrc(c.id); return src ? `<img src="${src}" alt="">` : `<b>${n.split(" ").map(w => w[0]).join("")}</b>`; };
+    // the colors in play: the top names in each party's lineup by chance of the nomination
+    const top = p => { const P = M.primary && M.primary.parties && M.primary.parties[p], inNow = new Set(M[p].map(c => c.name));
+      const list = P ? P.candidates.filter(c => inNow.has(c.name)).sort((a, b) => b.pNominee - a.pNominee).map(c => c.name) : M[p].map(c => c.name);
+      return list.slice(0, p === "D" ? 4 : 3); };
+    const NAMES = { D: top("D"), R: top("R") };
     host.innerHTML = `<svg viewBox="${VB}">${Object.entries(US_MAP.paths).map(([ab, d]) => `<path data-st="${ab}" d="${d}"/>`).join("")}</svg>
-      <div class="ft-cap"><span class="ft-party"></span><div class="ft-who"></div><span class="ft-text"></span><em>Example map</em></div>
-      <div class="ft-dots">${SLIDES.map((_, i) => `<i data-i="${i}"></i>`).join("")}</div>`;
-    const paths = [...host.querySelectorAll("path")], cap = host.querySelector(".ft-cap");
-    let i = 0;
-    const show = k => {
-      const sl = SLIDES[k], on = CAL[sl.p], fill = {};
-      Object.entries(sl.win).forEach(([n, sts]) => sts.forEach(st => { if (on.has(st)) fill[st] = candColor(n); }));
-      paths.forEach(pa => { const st = pa.dataset.st;
-        pa.style.fill = fill[st] || (on.has(st) ? "" : "");
-        pa.classList.toggle("cal", on.has(st) && !fill[st]); pa.classList.toggle("won", !!fill[st]); pa.classList.toggle("pulse", sl.pulse === st); });
-      cap.classList.remove("in"); void cap.offsetWidth;
-      cap.querySelector(".ft-party").textContent = PARTY[sl.p];
-      cap.querySelector(".ft-party").className = "ft-party " + sl.p;
-      cap.querySelector(".ft-who").innerHTML = Object.keys(sl.win).map(n => `<span style="--c:${candColor(n)}">${ph(n)}</span>`).join("");
-      cap.querySelector(".ft-text").textContent = sl.text;
-      cap.classList.add("in");
-      host.querySelectorAll(".ft-dots i").forEach((d, j) => d.classList.toggle("on", j === k));
+      <div class="ft-cap in"><span class="ft-party"></span></div>`;
+    const paths = Object.fromEntries([...host.querySelectorAll("path")].map(pa => [pa.dataset.st, pa])), pill = host.querySelector(".ft-party");
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+    const draw = (party, instant) => {
+      const states = CAL[party], names = NAMES[party], r = Math.random();
+      const pool = r < 0.25 ? [pick(names)] : r < 0.6 ? shuffle(names).slice(0, 2) : shuffle(names).slice(0, Math.min(3, names.length));
+      const blank = r < 0.25 ? 0 : Math.random() * 0.3;      // a share of states left uncalled
+      pill.textContent = PARTY[party]; pill.className = "ft-party " + party;
+      Object.entries(paths).forEach(([st, pa]) => {
+        const inCal = states.includes(st), col = inCal && Math.random() >= blank ? candColor(pick(pool)) : "";
+        const go = () => { pa.style.fill = col; pa.classList.toggle("cal", inCal && !col); pa.classList.toggle("won", !!col); };
+        if (instant) go(); else setTimeout(go, Math.random() * 900);
+      });
     };
-    show(0);
+    let party = "D", n = 0;
+    draw(party, true);
     if (calm()) return;
     let hold = false;
     host.closest("a").addEventListener("pointerenter", () => hold = true);
     host.closest("a").addEventListener("pointerleave", () => hold = false);
-    setInterval(() => { if (hold || !visible(host)) return; i = (i + 1) % SLIDES.length; show(i); }, 3400);
+    setInterval(() => { if (hold || !visible(host)) return; n++; if (n % 3 === 0) party = party === "D" ? "R" : "D"; draw(party); }, 2600);
   }
 
   function outlookTile(M){

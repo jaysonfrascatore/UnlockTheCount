@@ -6,7 +6,7 @@ of date, and it's done fast. The trigger phrases and what each one means:
 | He says | Status in `public/data/news.csv` | On the site |
 |---|---|---|
 | "X dropped out" / "X ended their campaign" | `dropped` | Leaves the lineup, enters the Potential Presidency Hall with a red ✕ "Ended campaign" |
-| "X isn't running" / "X ruled it out" | `ruled_out` | Leaves the lineup, enters the hall with a red ✕ "Did not run" (the model keeps the ruled-out weight in case they change their mind) |
+| "X isn't running" / "X ruled it out" | `ruled_out` | Leaves the lineup, enters the hall with a red ✕ "Did not run", 100% No (a reversal is a new status row) |
 | "X is running for Senate" (or another office) | `other_office` | Leaves the lineup, 100% No, enters the hall with a pink ✓ "Running for Senate" (AOC, Dec 8, 2026) |
 
 ## 1. Confirm and look
@@ -24,7 +24,7 @@ of date, and it's done fast. The trigger phrases and what each one means:
 ## 3. Model
 
 1. `cd engine && python3 -m ktr run --env live`, then `python3 tools/sync_fallback.py` and `python3 -m unittest discover -s tests`.
-   Their chance to run goes to 0 (`other_office`, `dropped`) or the ruled-out weight; the primary simulations pass their support on.
+   Their chance to run goes to 0 for all three statuses; the primary simulations pass their support on.
 2. Polls stay. Their past polls and poll averages are a record.
 3. If they were a front-runner (Harris, Vance, Rubio): check everything that names a leader. That means the home page Current Outlook, the Delegate Tracker,
    the Viability Market leader text, the Electoral Vote Tracker and forecast matchups, Window Pane and methodology examples. Search the audit's TEXT list for

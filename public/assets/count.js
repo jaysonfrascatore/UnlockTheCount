@@ -39,7 +39,12 @@ function changeHTML(c){
 // Someone running for another office: their race in place of the Viability Market, and 100% No in place of the odds
 const otherHref = c => (window.PAGE_ROOT || "../") + c.other.link;
 const mktBtn = (c, cls) => c.other ? `<a class="${cls}" href="${otherHref(c)}">${c.other.btn || "Their race"}</a>` : `<a class="${cls}" href="${marketHref(c)}">Viability Market</a>`;
-const oddsBig = (c, tag, sub) => c.other ? `<${tag} class="num">100% No</${tag}>${sub ? `<span>No longer a candidate for president</span>` : ""}` : `<${tag} class="num">${P1(c.odds)}</${tag}>${sub ? `<span>${sub}</span>` : ""}`;
+// Out of the race (another office, ruled out, dropped out): 100% No, with what happened and when
+const outInfo = c => c.other ? { sub: "No longer a candidate for president", line: `Announced a run for the ${c.other.race} on ${medDate(c.other.date)}`, note: "No Viability Market opens for a candidate in another race." }
+  : c.status === "ruled_out" ? { sub: "Not running for president", line: c.statusDate ? `Ruled out a 2028 run on ${medDate(c.statusDate)}` : "Ruled out a 2028 run", note: "No Viability Market opens for someone not running." }
+  : c.status === "dropped" ? { sub: "No longer a candidate for president", line: c.statusDate ? `Ended their campaign on ${medDate(c.statusDate)}` : "Ended their campaign", note: "The Viability Market closed when the campaign ended." }
+  : null;
+const oddsBig = (c, tag, sub) => outInfo(c) ? `<${tag} class="num">100% No</${tag}>${sub ? `<span>${outInfo(c).sub}</span>` : ""}` : `<${tag} class="num">${P1(c.odds)}</${tag}>${sub ? `<span>${sub}</span>` : ""}`;
 function phasePillHTML(c){
   if (c.other) return `<span class="pill-ph out other">${c.other.short}</span>`;
   const ph = phaseOf(c);
@@ -97,22 +102,22 @@ function barHTML(c, v = c.odds){
 function probCard(c, M){
   const t = trendOf(c);
   return `<article class="cd" data-id="${c.id}" aria-label="${c.name}">
-    <div class="cd-top"><span class="lbl">${c.rank && !c.other ? `No. ${c.rank} · ` : ""}${PARTY_ONE[c.party]}</span>${phasePillHTML(c)}</div>
+    <div class="cd-top"><span class="lbl">${c.rank && !outInfo(c) ? `No. ${c.rank} · ` : ""}${PARTY_ONE[c.party]}</span>${phasePillHTML(c)}</div>
     ${photoHTML(c, "cd-ph")}
     <h3 class="cd-name">${c.name}</h3>
     <p class="cd-role">${roleLine(c)}</p>
     <div class="cd-prob">
       <div class="cd-row"><span class="lbl">Presidential Probability</span>${changeHTML(c)}</div>
-      ${c.other ? `<div class="cd-sub">No longer a candidate for president</div>
+      ${outInfo(c) ? `<div class="cd-sub">${outInfo(c).sub}</div>
       <div class="cd-num"><b class="num">100% No</b></div>
-      <div class="cd-sims">Announced a run for the ${c.other.race} on ${medDate(c.other.date)}</div>` : `<div class="cd-sub">Declares a 2028 Presidential Campaign</div>
+      <div class="cd-sims">${outInfo(c).line}</div>` : `<div class="cd-sub">Declares a 2028 Presidential Campaign</div>
       <div class="cd-num"><i class="cd-dot" style="background:${colorOf(c)}"></i><b class="num">${P1(c.odds)}</b></div>
       <div class="cd-sims">${NUM(c.sim.yes)} of ${NUM(c.sim.runs)} simulations</div>`}
     </div>
     <div class="cd-trend"><span class="lbl">Presidential Probability over time</span>${yesNoSVG(c)}<div class="cd-axis"><span>${fd(t[0].d)}</span><span>Today</span></div>${ynKeyHTML(c)}</div>
     <div class="cd-meta"><div><div class="lbl">Primary average</div><b>${pct(c.pct, c.rounded)}</b></div><div><div class="lbl">Last updated</div><b>${medDate(M.today)}</b></div></div>
     <div class="cd-btns"><a class="btn-gold" href="${profileHref(c)}">View Profile</a>${mktBtn(c, "btn-line")}</div>
-    <p class="cd-note">${c.other ? "No Viability Market opens for a candidate in another race." : isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
+    <p class="cd-note">${outInfo(c) ? outInfo(c).note : isOpen(c) ? "The Viability Market is open." : "A candidate's Viability Market opens if they become a presidential candidate."}</p>
   </article>`;
 }
 
@@ -407,7 +412,7 @@ function weightsHTML(c){
   };
   const x0 = logit(MAZE.base), xi = MAZE.intentScale * m.intent, xs = MAZE.strengthScale * m.strength, p = logistic(m.x);
   const override = c.status === "declared" ? `${c.name} declared a candidacy, so the chance is set to <b>100%</b>. The inputs below no longer change it.`
-    : c.status === "ruled_out" ? `${c.name} ruled out a run, so the chance is set to <b>${P(MAZE.ruledOut)}</b> until a reversal. The inputs below no longer change it.`
+    : c.status === "ruled_out" ? `${c.name} ruled out a run, so the chance is set to <b>0%</b>. The inputs below no longer change it. A reversal would bring them back.`
     : c.status === "dropped" || c.status === "other_office" ? `${c.name} is out of the presidential race, so the chance is set to <b>0%</b>. The inputs below no longer change it.` : "";
   return `<section class="wts pw" aria-label="Weights"><div class="eyebrow">Weights</div>
     <p class="wts-how">Each input gets a reading from −1 to +1 (trips and ads count 1 per state). The reading times the weight gives the points. A ✓ marks the inputs that count for ${c.name} today; a dash means nothing was filled in, so it adds 0.</p>

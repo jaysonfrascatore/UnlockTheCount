@@ -118,7 +118,7 @@ const MAZE = {
   base: 0.25,               // before any evidence: about 1 in 4 names this early ends up running
   intentScale: 0.50,        // log-odds per intent point
   strengthScale: 0.20,      // log-odds per strength point
-  ruledOut: 0.03,
+  ruledOut: 0.0,
   keyStates: ["IA", "NH", "SC", "NV", "OH", "TX", "MI", "PA"],
   // ring: 1 = center (smallest) … 7 = the last ring before the exit (biggest)
   elements: [
