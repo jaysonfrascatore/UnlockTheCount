@@ -17,7 +17,7 @@ of date, and it's done fast. The trigger phrases and what each one means:
 ## 2. Data
 
 1. Add a row to `public/data/news.csv` with the status, the announcement date, a headline, and both sources.
-2. `other_office` only: add them to `OTHER_OFFICE` in `public/assets/market.js` (label, race, button text, date, maze label like "Announced Senate run", link to their race).
+2. `other_office` only: add them to `OTHER_OFFICE` in `public/assets/market.js` (label, race, button text, date, link to their race).
 3. All three statuses leave the lineup automatically (`market.js` moves them from `M[party]` to `M.other`). `dropped` only, the first time it happens: freeze their final Viability Market on the exit date on their card.
 4. Write their plaque in `HALL_PLAQUES` in `public/assets/hall.js`: what was expected, what happened, the date, in the site's voice. Sources go in as linked attribution phrases ("CBS News reported").
 
@@ -47,7 +47,7 @@ For each line under IMAGES in the audit:
 
 - After launch, head-to-head matchup pages stay up, along with their polls. AOC's were removed only because the site wasn't public yet.
 - Their profile page stays, with the status shown on it.
-- Their Decision Maze path stays, ending at a labeled stop ("Announced Senate run", "Not running", "Dropped out").
+- The Dropout Chain drops them by itself on the next model run (their nomination chance goes to 0, so they leave the pool). If they are in the Dropout Chain share image (`tools/thumbs/templates/tool-dropout-chain.html`), swap them there like any other share image.
 
 ## 6. Finish
 

@@ -49,7 +49,7 @@ Workers & Pages > unlockthecount > Deployments and roll back to an earlier one.
 
 The model runs in two stages, each a chain:
 
-    Part 1, Presidential Probability:  news or a quote -> Decision Maze -> chance they declare -> 11,111 seeded simulations
+    Part 1, Presidential Probability:  news or a quote -> stated weights -> chance they declare -> 11,111 seeded simulations
     Part 2, Viability Market:          declaration -> early states and Super Tuesday -> nomination
 
 Part 1 also runs live in the browser (assets/market.js builds the numbers, assets/count.js draws the pages),

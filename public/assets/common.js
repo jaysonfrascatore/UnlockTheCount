@@ -32,7 +32,7 @@ const TOOLS = [
   { key: "Candidates", name: "Endorsement Tracker", page: "candidates/#endorsements", desc: "Every governor, senator and House endorsement, logged.", status: "soon" },
   { key: "Candidates", name: "Dropout Wall",        page: "candidates/#dropouts",  desc: "Every campaign that ended, and when.", status: "beta" },
   { key: "Candidates",     name: "Presidential Probability", page: "candidates/",      desc: "The chance each person declares a candidacy, simulated 11,111 times.", status: "beta" },
-  { key: "Tools",          name: "Decision Maze",       page: "tools/#maze",           desc: "Measures the chance to enter, with every weight.", status: "beta" },
+  { key: "Tools",          name: "Dropout Chain",       page: "tools/#chain",          desc: "Take candidates out of a primary and follow their voters.", status: "beta" },
   { key: "Tools",          name: "Primary Path",        page: "tools/#path",           desc: "Measures early state odds: a big map of the early states through Super Tuesday, with your own predictions.", status: "beta" },
   { key: "Trackers", name: "Whip Counts",        page: "legislation/",          desc: "Every big bill: all 535 members, where they stand and the chance it passes.", status: "beta" },
   { key: "Dates",           name: "Debates",             page: "dates/#debates",        desc: "Qualifying thresholds, stages and who made the cut.", status: "soon" },

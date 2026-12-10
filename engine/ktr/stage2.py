@@ -230,6 +230,10 @@ def simulate_party(cfg, party, stage1, today, sims=None, seed=None, force_out=()
         } for i, n in enumerate(names)],
         "states": states,
         "expectedField": round(float(runs.sum(1).mean()), 2),
+        # The transfer table behind votersGo, so a page can split a dropout's voters among any set still in the race
+        # exactly the way the simulation does: mix x (lane row, renormalized) + (1 - mix) x (size, renormalized)
+        "transfers": {"names": names, "mix": mix, "size": [round(float(v), 5) for v in base_s],
+                      "lane": [[round(float(v), 5) for v in row] for row in W]},
     }
 
 
@@ -250,5 +254,20 @@ def run_stage2(cfg, stage1, today=None, sims=None, scenarios=True):
                     "pNominee": {x["name"]: x["pNominee"] for x in alt["candidates"]},
                     "states": {st["state"]: st["pWin"] for st in alt["states"]},
                 }
+            # Dropout Chain: rerun without every set of up to chain.depth candidates, same seed and size as the main run,
+            # so an empty chain matches the cards and any change comes only from who was pulled
+            ch = s2.get("chain", {})
+            if ch.get("depth"):
+                from itertools import combinations
+                pool = [c["name"] for c in base["candidates"] if c["pNominee"] > 0]
+                names = [c["name"] for c in base["candidates"]]
+                sets = {}
+                for k in range(1, ch["depth"] + 1):
+                    for combo in combinations(range(len(pool)), k):
+                        gone = tuple(pool[i] for i in combo)
+                        alt = simulate_party(cfg, party, stage1, today, sims=sims, force_out=gone)
+                        by = {x["name"]: x["pNominee"] for x in alt["candidates"]}
+                        sets[",".join(str(i) for i in combo)] = [by[n] for n in pool]
+                base["chain"] = {"pool": pool, "depth": ch["depth"], "simulations": base["simulations"], "sets": sets}
         out["parties"][party] = base
     return out

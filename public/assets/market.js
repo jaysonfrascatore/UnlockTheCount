@@ -1,7 +1,7 @@
 /* =========================================================
    UNLOCK THE COUNT: PRESIDENTIAL PROBABILITY (the data side)
    Builds every candidate from the poll and news files: their
-   primary average, the Decision Maze readings, the chance they
+   primary average, the weighted readings, the chance they
    declare a candidacy (Presidential Probability), its daily
    history and the 11,111-run Monte Carlo behind the number.
    Nothing here is totaled into a score. The cards and pages
@@ -94,12 +94,12 @@ const STATUS = {
 };
 // Left the presidential race to run for another office: out of the lineup, kept for the profile and the maze
 const OTHER_OFFICE = {
-  "Alexandria Ocasio-Cortez": { short: "Running for Senate", race: "U.S. Senate in New York", btn: "Senate 2028 · New York", date: "2026-12-08", maze: "Announced Senate run", link: "trackers/retirements/#NY" }
+  "Alexandria Ocasio-Cortez": { short: "Running for Senate", race: "U.S. Senate in New York", btn: "Senate 2028 · New York", date: "2026-12-08", link: "trackers/retirements/#NY" }
 };
 const NEWS_HALF_LIFE = 10;
 
 /* =========================================================
-   LAUNCH WATCH: THE DECISION MAZE
+   LAUNCH WATCH: THE WEIGHTS
    Will they declare a candidacy? Every element sits on a ring of the maze,
    from the center (small, local signals) to the exit (big, national ones).
    The farther out the ring, the more it weighs.
@@ -501,7 +501,7 @@ function sourcesHTML(c){
     <div><h4>Polls</h4><ul>${c.polls.map(p => `<li><b>${p.pollster}</b> ${gradeBadge(p.pollster)} · ${range(p.start, p.end)} · ${pct(p.pct, p.rounded)}${p.sources.length ? " · " + p.sources.map((u, i) => `<a href="${u}" target="_blank" rel="noopener">${p.sources.length > 1 ? "Source " + (i + 1) : "Source"}</a>`).join(", ") : ""}</li>`).join("") || "<li>No polls yet</li>"}</ul></div>
     <div><h4>News and statements</h4><ul>${news.map(n => `<li><b>${fd(n.date)}</b> · <a href="${n.source_url}" target="_blank" rel="noopener">${n.source}</a>: ${n.headline}</li>`).join("") || "<li>Nothing on file yet</li>"}</ul></div>
     <div><h4>Method</h4><ul>
-      <li>Weights: <a href="${tools}#maze">the Decision Maze in Tools</a></li>
+      <li>Weights: <a href="${pageLink(window.PAGE_ROOT || "../", "methodology/")}#weights">the methodology</a></li>
       <li>Pollster grades: each grade and who gave it are listed in data/pollsters.csv (A 1.00, B 0.85, C 0.65, D 0.25)</li>
       <li>Data files: data/polls.csv, data/news.csv, data/launch-log.csv (append-only)</li>
     </ul></div></div>`;

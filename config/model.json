@@ -433,6 +433,7 @@
     "_about": "Stage 2: once they're in, can they win? Every simulation draws who runs (declared candidates always run, everyone else runs at their Launch Watch chance), then plays out the early states in date order and Super Tuesday, with dropouts and their voters moving to the candidates closest to them.",
     "simulations": 11111,
     "scenarioSimulations": 3333,
+    "chain": { "depth": 3, "_about": "Dropout Chain: the engine reruns the primary without every set of up to this many candidates." },
     "seed": 2028,
     "strengthScale": 0.12,
     "_factors": "Each factor has a weight and a reading from -1 to +1 for each candidate. Points = weight x reading, and every point lifts a candidate's vote share by about 12%. Factors with no data yet read 0 until the first numbers are in.",

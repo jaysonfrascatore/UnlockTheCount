@@ -109,6 +109,19 @@
     "Gavin Newsom"
    ],
    "change": "replace the name in the const hero = [...] list"
+  },
+  {
+   "file": "public/thumbs/tool-dropout-chain.jpg",
+   "what": "Tools: Dropout Chain share image (template tools/thumbs/templates/tool-dropout-chain.html)",
+   "people": [
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Cory Booker",
+    "Jon Ossoff",
+    "JB Pritzker",
+    "Pete Buttigieg"
+   ],
+   "change": "keep"
   }
  ],
  "no_presidential_candidates": [
