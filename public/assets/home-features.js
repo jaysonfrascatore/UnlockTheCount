@@ -49,13 +49,21 @@
     setInterval(() => { if (!visible(host)) return; n++; if (n % 3 === 0) party = party === "D" ? "R" : "D"; draw(party); }, 2600);
   }
 
-  // Random races, not the forecast: each loop draws a new path to a new finish (sometimes close, sometimes lopsided),
-  // with the map behind it leaning the same way and its closest states flipping
+  // Random races, not the forecast: each loop draws a new path to a new finish (sometimes close, sometimes lopsided).
+  // The map follows the same finish with one national swing, so it always agrees with the numbers:
+  // safe states never change color, and only the swing states (plus Ohio, Alaska and, in a landslide, Florida) flip.
+  // Starting leans are the 2024 presidential margins, D minus R, in points.
+  const LEAN = { AL:-30.5, AK:-13.1, AZ:-5.5, AR:-30.6, CA:20.1, CO:11, CT:14.5, DE:14.7, DC:83, FL:-13.1, GA:-2.2, HI:23.1, ID:-36.5, IL:10.9,
+    IN:-19, IA:-13.2, KS:-16.1, KY:-30.5, LA:-22, ME:6.9, MD:28.5, MA:25.2, MI:-1.4, MN:4.2, MS:-22.9, MO:-18.4, MT:-20, NE:-20.5, NV:-3.1,
+    NH:2.8, NJ:5.9, NM:6, NY:12.6, NC:-3.2, ND:-36.5, OH:-11.2, OK:-34.3, OR:14.3, PA:-1.7, RI:13.8, SC:-18, SD:-29.2, TN:-29.7, TX:-13.7,
+    UT:-21.6, VT:31.5, VA:5.8, WA:18.2, WV:-41.9, WI:-0.9, WY:-45.8 };
+  // The states allowed to flip, with the margin used for them here (Ohio and Alaska set closer for 2028; Florida only flips in a landslide)
+  const SWING = { PA:-1.7, MI:-1.4, WI:-0.9, NC:-3.2, GA:-2.2, NV:-3.1, AZ:-5.5, NH:2.8, MN:4.2, OH:-6.5, AK:-7, FL:-8.5 };
   function outlookTile(){
     const host = document.getElementById("ftOutlook"); if (!host || !window.US_MAP) return;
     const W = 600, H = 300, L = 20, R = 20, Tp = 64, B = 84, iw = W - L - R, ih = H - Tp - B, N = 44;
     const x = k => L + k / (N - 1) * iw, y = v => Tp + ih - (v - 0.04) / 0.92 * ih;
-    const STATES = Object.keys(US_MAP.paths), lean0 = Object.fromEntries(STATES.map(st => [st, Math.random() * 2 - 1]));
+    const STATES = Object.keys(US_MAP.paths);
     host.innerHTML = `<svg class="co-map" viewBox="${VB}">${STATES.map(ab => `<path data-st="${ab}" d="${US_MAP.paths[ab]}"/>`).join("")}</svg>
       <svg class="co-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <line x1="${L}" x2="${W - R}" y1="${y(0.5)}" y2="${y(0.5)}" class="co-mid"/>
@@ -64,7 +72,6 @@
       <div class="co-head">Current Outlook</div>
       <div class="co-end"><span class="d"><i></i>Democratic nominee <b></b></span><span class="r"><i></i>Republican nominee <b></b></span></div>`;
     const [ld, lr] = host.querySelectorAll(".co-l"), end = host.querySelector(".co-end"), paths = [...host.querySelectorAll(".co-map path")];
-    let lean = {};
     const race = () => {
       // where it ends: close races about 40% of the time, anything from 10 to 90 otherwise (whole percents)
       const fin = Math.round((Math.random() < 0.4 ? 0.44 + Math.random() * 0.12 : 0.1 + Math.random() * 0.8) * 100) / 100;
@@ -77,11 +84,13 @@
       ld.setAttribute("d", d); lr.setAttribute("d", r);
       end.querySelector(".d b").textContent = Math.round(fin * 100) + "%";
       end.querySelector(".r b").textContent = 100 - Math.round(fin * 100) + "%";
-      // the map leans toward the winner by about as much as the race does
-      const tilt = (fin - 0.5) * 2.2;
-      lean = Object.fromEntries(STATES.map(st => [st, lean0[st] + tilt + (Math.random() - 0.5) * 0.3]));
-      paths.forEach(pa => { const v = lean[pa.dataset.st];
-        pa.setAttribute("class", (v > 0 ? "d" : "r") + (Math.abs(v) < 0.25 ? " play" : "")); });
+      // one national swing from the finish. 1.8 points puts the tipping point (Wisconsin, Michigan, Pennsylvania: 270 votes)
+      // right at even when the race is 50–50; the chance turns into points on a forecast-like curve (90% is about 6 points)
+      const swing = 1.8 + 2.65 * Math.log(fin / (1 - fin));
+      paths.forEach(pa => { const st = pa.dataset.st;
+        if (!(st in SWING)) { pa.setAttribute("class", (LEAN[st] ?? 0) > 0 ? "d" : "r"); return; }
+        const m = SWING[st] + swing + (Math.random() - 0.5) * 2;
+        pa.setAttribute("class", (m > 0 ? "d" : "r") + (Math.abs(m) < 2 ? " play" : "")); });
     };
     const draw = () => {
       race(); end.classList.remove("in");
@@ -92,7 +101,7 @@
     if (calm()) { race(); end.classList.add("in"); return; }
     draw();
     setInterval(() => { if (visible(host)) draw(); }, 9000);
-    // the closest states flip back and forth behind the lines
+    // the closest swing states (within 2 points) flip back and forth behind the lines
     setInterval(() => { if (!visible(host)) return;
       const flip = paths.filter(pa => pa.classList.contains("play")); if (!flip.length) return;
       const pa = flip[Math.floor(Math.random() * flip.length)], d = pa.classList.contains("d");
