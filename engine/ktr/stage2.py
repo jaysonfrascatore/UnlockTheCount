@@ -259,7 +259,8 @@ def run_stage2(cfg, stage1, today=None, sims=None, scenarios=True):
             ch = s2.get("chain", {})
             if ch.get("depth"):
                 from itertools import combinations
-                pool = [c["name"] for c in base["candidates"] if c["pNominee"] > 0]
+                out_now = {c["name"] for c in stage1["candidates"] if c["status"] in ("dropped", "other_office", "ruled_out")}
+                pool = [c["name"] for c in base["candidates"] if c["pNominee"] > 0 and c["name"] not in out_now]   # the lineup, as on the site
                 names = [c["name"] for c in base["candidates"]]
                 sets = {}
                 for k in range(1, ch["depth"] + 1):

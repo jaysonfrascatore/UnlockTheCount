@@ -449,7 +449,9 @@ async function loadMarket(){
       };
     }).sort((a, b) => b.launch - a.launch || a.name.localeCompare(b.name));
     // Anyone running for another office leaves the lineup but stays findable (profile, maze)
-    list.forEach(c => { if (c.status === "other_office") c.other = OTHER_OFFICE[c.name] || { short: "Running for another office", race: "", maze: "OTHER OFFICE" }; });
+    list.forEach(c => { if (c.status === "other_office") c.other = OTHER_OFFICE[c.name] || { short: "Running for another office", race: "" }; });
+    // The date of the news row that set their current status (the Hall shows it)
+    list.forEach(c => { const r = news.filter(n => n.candidate === c.name && n.status === c.status).at(-1); c.statusDate = r ? r.date : null; });
     // Out of the race (running for another office, not running, or dropped out): off the lineup, into the
     // Potential Presidency Hall. Their profile, maze path and history stay.
     const gone = c => c.status === "other_office" || c.status === "ruled_out" || c.status === "dropped";
