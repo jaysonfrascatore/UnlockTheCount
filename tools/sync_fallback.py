@@ -40,3 +40,7 @@ for page in sorted(root.glob("*/index.html")) + sorted(root.glob("trackers/*/ind
     if changed:
         page.write_text(html, encoding="utf-8")
         print("synced", page.relative_to(root))
+
+# "Last updated" dates on Trackers, Dates and Florida (skips itself in a shallow CI clone)
+import subprocess, sys
+subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "stamp_updated.py")], check=False)

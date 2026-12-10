@@ -5452,9 +5452,21 @@ const MU_TOOLS = {
   primary:      { title: "Primary Map", eyebrow: "Primaries · 2028", thumb: "mu-primary", card: "Both parties' primaries, from the early states through Super Tuesday, with delegates and nomination odds.", lead: "Both parties' primaries, from the early states through Super Tuesday. Use the forecast or make your own predictions." },
   senate:       { title: "Senate 2028", eyebrow: "Path to the majority", thumb: "mu-senate", card: "The 34 seats up in 2028. Call any race and watch the seat count and chances update.", lead: "The 34 seats up in 2028, from the same forecast as the presidential map. Click a state to call it for a party, and the seat count and chances update. Click again to switch, and a third time to go back to the forecast." }
 };
+// "Last updated" follows the open view: the newest poll it uses, by the day it came out (its release date if it has one)
+const MU_UPD = {};
+function muUpdated(mode){
+  if (!POLLS.length || !window.setUpdated) return;
+  const out = p => p.released && p.released > p.end ? p.released : p.end;
+  const newest = test => POLLS.filter(p => Object.keys(p.races).some(test)).map(out).sort().at(-1) || "";
+  const gen = newest(k => k.startsWith("general:")), sen = [newest(k => k.startsWith("senate:")), (window.RT || {}).updated || ""].sort().at(-1);
+  const pri = [newest(k => /_primary$/.test(k)), MU_UPD.status || ""].sort().at(-1);
+  const by = { forecast: gen, evpc: gen, hypothetical: gen, build: gen, senate: sen, primary: pri, all: [gen, sen, pri].sort().at(-1) };
+  setUpdated(by[mode] || by.all);
+}
 function setMode(mode){
   if (mode === "general") mode = "forecast";
   if (!MODES.includes(mode)) mode = "all";
+  window._muMode = mode; muUpdated(mode);
   $$(".mode").forEach(s => s.classList.toggle("hidden", s.id !== mode));
   const t = MU_TOOLS[mode];
   $("#muTitle").textContent = t ? t.title : "Matchups";
@@ -5465,7 +5477,9 @@ function setMode(mode){
   if (mode === "evpc" && F) renderEVPC();
   // The Primary Map is the same tool as Primary Path in Tools
   if (mode === "senate" && !window._smOn && F) { window._smOn = true; renderSenateMap(); }
-  if (mode === "primary" && !window._ptOn) { window._ptOn = true; loadMarket().then(M => { window.MARKET = M; renderPrimaryTool("#primaryTool", M); }); }
+  if (mode === "primary" && !window._ptOn) { window._ptOn = true; loadMarket().then(M => { window.MARKET = M; renderPrimaryTool("#primaryTool", M);
+    // a candidate entering or leaving changes the primary map too
+    MU_UPD.status = M.news.filter(n => n.status).map(n => n.date).sort().at(-1) || ""; if (window._muMode === "primary") muUpdated("primary"); }); }
 }
 window.addEventListener("hashchange", () => setMode(location.hash.slice(1)));
 // Links between tools (#evpc, #all…) switch tools without the browser jumping down to the section
@@ -5492,6 +5506,7 @@ Promise.all([loadCSV(DATA_URL, "polls-fallback"), loadCSV(GRADES_URL, "pollsters
 
   F = runForecast(POLLS);
   renderForecast();
+  muUpdated(window._muMode || "all");
   if (location.hash === "#evpc") renderEVPC();
   if (location.hash === "#senate" && !window._smOn) { window._smOn = true; renderSenateMap(); }
   $("#hmGrid").innerHTML = MATCHUP_PAGES.map(m => {

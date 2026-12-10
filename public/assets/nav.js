@@ -7,8 +7,10 @@ window.UTC_MACHINE_VIEW = (() => {
 })();
 /* =========================================================
    UNLOCK THE COUNT: shared top bar, page header and footer
-   (luxury edition). Change the name, tabs, Ko-fi link or the
-   "Last updated" line here once and every page updates.
+   (luxury edition). Change the name, tabs or Ko-fi link here once
+   and every page updates. "Last updated" is per page: a page's own
+   data-updated="YYYY-MM-DD" (tools/stamp_updated.py), or set live
+   with window.setUpdated("YYYY-MM-DD"); with neither, no line shows.
 
    On each page:
      <header class="nav" data-nav data-root="../" data-active="candidates"></header>
@@ -24,7 +26,6 @@ window.SITE = {
   brandHTML: "Unlock The Count",
   domain: "UnlockTheCount.com",
   descriptor: "Follow the 2028 Presidential Election with every possibility along the way.",
-  updated: "Last updated on November 20th, 2026",
   kofi: "https://ko-fi.com/jaysonfras",
   creator: "Jayson Frascatore",
   sources: "UnlockTheCount.com",
@@ -211,10 +212,15 @@ window.setTheme = function (t, quiet) {
   });
 
   /* ---------- Site name above the title, "Last updated" below ---------- */
+  function updatedText(iso){
+    const d = new Date(iso + "T12:00:00Z"), n = d.getUTCDate(), th = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
+    return `Last updated on ${d.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })} ${n}${th}, ${d.getUTCFullYear()}`;
+  }
+  window.setUpdated = iso => document.querySelectorAll("p.updated").forEach(p => { if (!iso) { p.hidden = true; return; } p.textContent = updatedText(iso); p.hidden = false; });
   document.querySelectorAll("[data-head]").forEach(el => {
     el.insertAdjacentHTML("afterbegin", `<a class="site-name" href="${page(root, "")}">${S.name}</a>`);
     if (el.hasAttribute("data-noupd")) return;   // reference pages (Methodology, In the News, Privacy Policy) carry no date
-    const upd = `<p class="updated">${S.updated}</p>`, before = el.querySelector(".jump, .mode-tabs, .ctas, .seg");
+    const iso = el.dataset.updated, upd = `<p class="updated"${iso ? "" : " hidden"}>${iso ? updatedText(iso) : ""}</p>`, before = el.querySelector(".jump, .mode-tabs, .ctas, .seg");
     before ? before.insertAdjacentHTML("beforebegin", upd) : el.insertAdjacentHTML("beforeend", upd);
   });
 

@@ -163,8 +163,8 @@
     <div class="hx-prods">
       <a class="hx-prod" data-page="candidates/" data-reveal><span class="tag">Candidate Watch</span><h3>Presidential Probability</h3><div class="hx-viz"><div class="hx-mini" id="vizProb"></div></div><p>The chance each person declares, with every input, weight and source behind it.</p><span class="go">See the odds →</span></a>
       <a class="hx-prod" data-page="candidates/#market" data-reveal style="--rd:.1s"><span class="tag">Candidate Watch</span><h3>Viability Market</h3><div class="hx-viz"><div class="hx-ladder"><span>Clear frontrunner</span><span class="on">Potential frontrunner</span><span>Top tier</span></div></div><p>Unlocking the path to the nomination. Forecast polling before they declare, then odds through the conventions.</p><span class="go">Open the market →</span></a>
-      <a class="hx-prod" data-page="tools/#path" data-reveal style="--rd:.2s"><span class="tag">Tools</span><h3>Primary Path</h3><div class="hx-viz" id="vizMap"></div><p>Call the early states and Super Tuesday, state by state or county by county, and watch the nomination odds move.</p><span class="go">Build a map →</span></a>
-      <a class="hx-prod" data-page="tools/#chain" data-reveal><span class="tag">Tools</span><h3>Dropout Chain</h3><div class="hx-viz hx-dc" id="vizChain" aria-hidden="true"></div><p>Take candidates out of a primary and watch their voters stream to the field that's left, with the nomination odds rerun.</p><span class="go">Start a chain →</span></a>
+      <a class="hx-prod" data-page="tools/#chain" data-reveal style="--rd:.2s"><span class="tag">Tools</span><h3>Dropout Chain</h3><div class="hx-viz hx-dc" id="vizChain" aria-hidden="true"></div><p>Take candidates out of a primary and watch their voters stream to the field that's left, with the nomination odds rerun.</p><span class="go">Start a chain →</span></a>
+      <a class="hx-prod" data-page="florida/" data-reveal><span class="tag">Florida</span><h3>Florida Vote Tracker</h3><div class="hx-viz" id="vizFL" aria-hidden="true"></div><p>Live county turnout based on voter registration, returning for the 2028 elections in Florida.</p><span class="go">Open Florida →</span></a>
       <a class="hx-prod" data-page="unlock/" data-reveal style="--rd:.1s"><span class="tag">Unlock The Data</span><h3>Polling and Races</h3><div class="hx-viz"><div class="hx-mini"><div><i style="width:64%;background:#3f6ac2"></i></div><div><i style="width:59%;background:#c2524d"></i></div></div></div><p>Primary polling weighted by pollster grade, plus hypothetical matchups, countdowns, and more.</p><span class="go">Unlock The Data →</span></a>
       <a class="hx-prod" data-page="trackers/" data-reveal style="--rd:.2s"><span class="tag">Trackers</span><h3>Track The Count</h3><div class="hx-viz"><svg viewBox="0 0 300 96" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M92 24v50M108 24v50M124 24v50M140 24v50"/><path d="M172 24v50M188 24v50M204 24v50M220 24v50"/></g><g stroke="#c9a24a" stroke-width="5" stroke-linecap="round"><path d="M82 66l68-36"/><path d="M162 66l68-36"/></g></svg></div><p>Track major events, legislation, potential impeachments, resignation calls, or even expulsions if necessary.</p><span class="go">See the trackers →</span></a>
     </div>
@@ -4787,6 +4787,19 @@ loadMarket().then(M => {
     h.innerHTML = list.map(c => { const st = hallStatus(c); return `<div class="hh-e">${photoHTML(c, "hh-ph")}<div><b>${c.name}</b><div class="pp-check ${st.cls}"><i>${st.mark}</i>${st.text}${st.date ? ` · ${medDate(st.date)}` : ""}</div></div></div>`; }).join("") || `<p class="note">The first names enter the hall as their 2028 decisions come in.</p>`; }
   // Small live previews on the tool cards
   $("#vizProb").innerHTML = top.map(c => `<div><i style="width:${c.odds.toFixed(1)}%;background:#008000"></i><i style="width:${(100 - c.odds).toFixed(1)}%;background:#d90429"></i></div>`).join("");
+  // Florida Vote Tracker: the state's outline, with turnout dots that come and go
+  { const el = $("#vizFL");
+    if (el && window.US_MAP && US_MAP.paths.FL) {
+      el.innerHTML = `<svg class="fl-viz"><path d="${US_MAP.paths.FL}"/><g class="fl-dots"></g></svg>`;
+      const svg = el.querySelector("svg"), b = svg.querySelector("path").getBBox(), pad = 6;
+      svg.setAttribute("viewBox", `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
+      // dots on a grid, kept only where they fall inside the state
+      const shape = svg.querySelector("path"), pts = [], step = b.width / 11;
+      for (let y = b.y + step / 2; y < b.y + b.height; y += step) for (let x = b.x + step / 2; x < b.x + b.width; x += step)
+        if (shape.isPointInFill && shape.isPointInFill(new DOMPoint(x, y))) pts.push([x, y]);
+      svg.querySelector(".fl-dots").innerHTML = pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(step / 3.2).toFixed(1)}" style="animation-delay:${((i * 0.61) % 3.2).toFixed(2)}s"/>`).join("");
+    }
+  }
   // Dropout Chain: the Democratic favorite taken out, with streams as thick as the share of their voters (from the engine)
   { const P = M.primary && M.primary.parties && M.primary.parties.D, el = $("#vizChain");
     if (P && el) {
@@ -4800,10 +4813,7 @@ loadMarket().then(M => {
       el.innerHTML = `<div class="dcv"><svg viewBox="0 0 ${W} ${Hh}">${paths}</svg>${go.map(([n], i) => ph(byN(n), 22, ys[i], 24, "dcv-in")).join("")}${ph(byN(out.name), 268, yc, 38, "dcv-out")}</div>`;
     }
   }
-  if (window.US_MAP) {
-    const early = new Set([...PRIMARY_RULES.parties.D.calendar, ...PRIMARY_RULES.parties.R.calendar].map(x => x.state));
-    $("#vizMap").innerHTML = `<svg viewBox="0 40 975 560" aria-hidden="true">${Object.entries(US_MAP.paths).map(([ab, d]) => `<path d="${d}" fill="${early.has(ab) ? "#c9a24a" : "currentColor"}" fill-opacity="${early.has(ab) ? 1 : .12}" stroke="none"/>`).join("")}</svg>`;
-  }
+
   PDP.route();
 });
 </script>

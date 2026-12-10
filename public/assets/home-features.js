@@ -45,10 +45,8 @@
     let party = "D", n = 0;
     draw(party, true);
     if (calm()) return;
-    let hold = false;
-    host.closest("a").addEventListener("pointerenter", () => hold = true);
-    host.closest("a").addEventListener("pointerleave", () => hold = false);
-    setInterval(() => { if (hold || !visible(host)) return; n++; if (n % 3 === 0) party = party === "D" ? "R" : "D"; draw(party); }, 2600);
+    // Keeps cycling while the tile is on screen (no hover pause: scrolling past it never fires a pointer leave, which froze it)
+    setInterval(() => { if (!visible(host)) return; n++; if (n % 3 === 0) party = party === "D" ? "R" : "D"; draw(party); }, 2600);
   }
 
   function outlookTile(M){
