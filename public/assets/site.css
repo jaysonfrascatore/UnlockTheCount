@@ -2886,3 +2886,8 @@ html.dark .pp-check.red{color:#ff6b6b}
   .dch-o{gap:6px;padding:0 5px}.dch-o .dch-nm b{font-size:12px}.dch-o .dch-nm>span{font-size:10px;line-height:1.25}
   .dch-bar{justify-content:center}
 }
+
+/* Home: Primary Map and polling */
+.hx-more{text-align:center;margin:22px 0 0}
+.hx-polls{max-width:1100px;margin:0 auto}
+.hx-polls .pseg{margin:0 auto 18px;display:flex;width:max-content;max-width:100%}
