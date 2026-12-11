@@ -2943,3 +2943,20 @@ html.dark .pp-check.red{color:#ff6b6b}
 @keyframes flDot{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1)}}
 .fl-dots circle{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:reduce){.fl-dots circle{animation:none;opacity:.7}}
+
+/* Read the tea leaves: steaming cup on the hero button, and the Presidential Tea Leaves cup */
+.btn-tea{padding-left:20px}
+.tea-ic{width:24px;height:24px;overflow:visible;flex:none;margin-top:-3px}
+.tea-ic .tea-body{fill:var(--on-accent)}
+.tea-ic .tea-line{fill:none;stroke:var(--on-accent);stroke-width:1.8;stroke-linecap:round}
+.tea-ic .tea-steam path{fill:none;stroke:var(--on-accent);stroke-width:1.6;stroke-linecap:round;opacity:0}
+.btn-tea:hover .tea-steam path,.btn-tea:focus-visible .tea-steam path{animation:teaSteam 1.6s ease-in-out infinite}
+.btn-tea:hover .tea-steam path:nth-child(2),.btn-tea:focus-visible .tea-steam path:nth-child(2){animation-delay:.4s}
+.btn-tea:hover .tea-steam path:nth-child(3),.btn-tea:focus-visible .tea-steam path:nth-child(3){animation-delay:.8s}
+@keyframes teaSteam{0%{opacity:0;transform:translateY(3px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.btn-tea .tea-steam path{animation:none!important;opacity:.6}}
+.hx-viz.hx-tea{height:170px;justify-content:center}
+.hx-tea svg{width:auto;height:100%}
+.tea-lab{font:700 17px var(--sans);letter-spacing:.06em;text-transform:uppercase;fill:#f3eee3;opacity:0;transition:opacity .8s}
+.tea-lab.tea-pct{font:600 34px var(--serif);letter-spacing:0;fill:#f1dc9c}
+.tea-lab.on{opacity:1}

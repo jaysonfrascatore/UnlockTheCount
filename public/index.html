@@ -106,7 +106,7 @@
       <span class="eyebrow">2028 · Unlocking every possibility</span>
       <h1>Unlock The Count</h1>
       <p class="sub">Keep track of the live probability on who runs for president in 2028. Who declares and can they become a viable contender for the nomination? Unlock the possibilities of election cycles like never before.</p>
-      <div class="ctas"><a class="btn-gold" data-page="candidates/">See the odds</a><a class="btn-line" data-page="tools/#path">Build a primary map</a></div>
+      <div class="ctas"><a class="btn-gold btn-tea" data-page="candidates/"><svg class="tea-ic" viewBox="0 0 26 26" aria-hidden="true"><g class="tea-steam"><path d="M9 8c-1.5-1.6 1.5-2.6 0-4.4"/><path d="M13 8c-1.5-1.6 1.5-2.6 0-4.4"/><path d="M17 8c-1.5-1.6 1.5-2.6 0-4.4"/></g><path class="tea-body" d="M5 11h16v3.5a8 8 0 0 1-16 0z"/><path class="tea-line" d="M21 12.5h1.4a2.6 2.6 0 0 1 0 5.2H20"/><path class="tea-line" d="M4 23.5h18"/></svg>Read the tea leaves</a><a class="btn-line" data-page="tools/#path">Build a primary map</a></div>
       <div class="hx-trust"><span id="hxUpd">Updated daily</span></div>
     </div>
     <div class="hx-fan" id="hxFan" aria-label="Candidate cards"></div>
@@ -161,7 +161,7 @@
     <div class="hx-head" data-reveal><span class="eyebrow">Tools</span><h2>The Toolkit</h2>
       <p>From the first hint of a run to the last delegate, on one model.</p></div>
     <div class="hx-prods">
-      <a class="hx-prod" data-page="candidates/" data-reveal><span class="tag">Candidate Watch</span><h3>Presidential Probability</h3><div class="hx-viz"><div class="hx-mini" id="vizProb"></div></div><p>The chance each person declares, with every input, weight and source behind it.</p><span class="go">See the odds →</span></a>
+      <a class="hx-prod" data-page="candidates/" data-reveal><span class="tag">Candidate Watch</span><h3>Presidential Tea Leaves</h3><div class="hx-viz hx-tea" id="vizProb" aria-hidden="true"></div><p>Read the tea leaves on the 2028 field and the probability of a run for president. Look deep inside the leaves to see who's next.</p><span class="go">Read the tea leaves →</span></a>
       <a class="hx-prod" data-page="candidates/#market" data-reveal style="--rd:.1s"><span class="tag">Candidate Watch</span><h3>Viability Market</h3><div class="hx-viz"><div class="hx-ladder"><span>Clear frontrunner</span><span class="on">Potential frontrunner</span><span>Top tier</span></div></div><p>Unlocking the path to the nomination. Forecast polling before they declare, then odds through the conventions.</p><span class="go">Open the market →</span></a>
       <a class="hx-prod" data-page="tools/#chain" data-reveal style="--rd:.2s"><span class="tag">Tools</span><h3>Dropout Chain</h3><div class="hx-viz hx-dc" id="vizChain" aria-hidden="true"></div><p>Take candidates out of a primary and watch their voters stream to the field that's left, with the nomination odds rerun.</p><span class="go">Start a chain →</span></a>
       <a class="hx-prod" data-page="florida/" data-reveal><span class="tag">Florida</span><h3>Florida Vote Tracker</h3><div class="hx-viz" id="vizFL" aria-hidden="true"></div><p>Live county turnout based on voter registration, returning for the 2028 elections in Florida.</p><span class="go">Open Florida →</span></a>
@@ -4808,7 +4808,7 @@ loadMarket().then(M => {
   { const h = document.getElementById("hxHall"), list = hallEntries(M).slice(0, 4);
     h.innerHTML = list.map(c => { const st = hallStatus(c); return `<div class="hh-e">${photoHTML(c, "hh-ph")}<div><b>${c.name}</b><div class="pp-check ${st.cls}"><i>${st.mark}</i>${st.text}${st.date ? ` · ${medDate(st.date)}` : ""}</div></div></div>`; }).join("") || `<p class="note">The first names enter the hall as their 2028 decisions come in.</p>`; }
   // Small live previews on the tool cards
-  $("#vizProb").innerHTML = top.map(c => `<div><i style="width:${c.odds.toFixed(1)}%;background:#008000"></i><i style="width:${(100 - c.odds).toFixed(1)}%;background:#d90429"></i></div>`).join("");
+  if (window.renderTeaCup) renderTeaCup(document.getElementById("vizProb"), top);
   // Florida Vote Tracker: the state's outline, with turnout dots that come and go
   { const el = $("#vizFL");
     if (el && window.US_MAP && US_MAP.paths.FL) {

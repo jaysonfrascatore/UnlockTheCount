@@ -12,6 +12,7 @@
   const VB = "0 40 975 560";
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const visible = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !document.hidden; };
+  const NS = "http://www.w3.org/2000/svg";
 
   const PARTY = { D: "Democratic Primary", R: "Republican Primary" };
 
@@ -109,6 +110,65 @@
       const pa = flip[Math.floor(Math.random() * flip.length)], d = pa.classList.contains("d");
       pa.classList.toggle("d", !d); pa.classList.toggle("r", d); pa.classList.add("blink"); setTimeout(() => pa.classList.remove("blink"), 700); }, 650);
   }
+
+  // Presidential Tea Leaves: leaves swirl in a cup, then settle into clusters sized by the chance to run
+  window.renderTeaCup = function (host, top){
+    if (!host || !top.length) return;
+    const S = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+    host.innerHTML = "";
+    const s = S("svg", { viewBox: "40 40 360 320", class: "tea-cup" }, host);
+    const d = S("defs", {}, s);
+    const tea = S("radialGradient", { id: "teaLiq", cx: "45%", cy: "40%", r: "65%" }, d);
+    [["0", "#8a5a22"], [".7", "#5a3712"], ["1", "#3a230b"]].forEach(([o, c]) => S("stop", { offset: o, "stop-color": c }, tea));
+    const rim = S("linearGradient", { id: "teaRim", x1: "0", y1: "0", x2: "1", y2: "1" }, d);
+    [["0", "var(--gold-hi)"], [".45", "var(--gold)"], ["1", "var(--gold-lo)"]].forEach(([o, c]) => S("stop", { offset: o, style: `stop-color:${c}` }, rim));
+    S("path", { d: "M330 170 q58 0 58 40 t-58 40", fill: "none", stroke: "url(#teaRim)", "stroke-width": 16, "stroke-linecap": "round" }, s);
+    S("circle", { cx: 200, cy: 200, r: 150, fill: "url(#teaRim)" }, s);
+    S("circle", { cx: 200, cy: 200, r: 138, fill: "#f3eee3" }, s);
+    S("circle", { cx: 200, cy: 200, r: 130, fill: "url(#teaLiq)" }, s);
+    const swirl = S("circle", { cx: 200, cy: 200, r: 95, fill: "none", stroke: "rgba(241,220,156,.14)", "stroke-width": 1.5, "stroke-dasharray": "40 30" }, s);
+    const g = S("g", {}, s);
+    const spots = [[134, 182], [266, 182], [200, 240]];
+    const leaves = [];
+    top.slice(0, 3).forEach((c, ci) => {
+      const n = Math.max(3, Math.round(c.odds / 5));
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, rr = 4 + Math.sqrt(Math.random()) * 22;
+        leaves.push({ ci, tx: spots[ci][0] + Math.cos(a) * rr, ty: spots[ci][1] + Math.sin(a) * rr * .8, rot: Math.random() * 180,
+          ang: Math.random() * 6.283, rad: 30 + Math.random() * 90, sp: .6 + Math.random() * .8,
+          e: S("ellipse", { rx: 5.5, ry: 2.4, fill: ["#2a1806", "#3b2408", "#1d1004"][i % 3] }, g) });
+      }
+    });
+    for (let i = 0; i < 8; i++) leaves.push({ ci: -1, ang: Math.random() * 6.283, rad: 40 + Math.random() * 80, sp: .4 + Math.random() * .5, rot: Math.random() * 180,
+      e: S("ellipse", { rx: 4.5, ry: 2, fill: "#2a1806", opacity: .7 }, g) });
+    const labs = top.slice(0, 3).map((c, ci) => {
+      const [x, y] = spots[ci], low = ci === 2;
+      const pc = S("text", { x, y: low ? y + 72 : y - 44, "text-anchor": "middle", class: "tea-lab tea-pct" }, s);
+      const nm = S("text", { x, y: low ? y + 42 : y - 26, "text-anchor": "middle", class: "tea-lab" }, s);
+      pc.textContent = Math.round(c.odds) + "%"; nm.textContent = c.name.split(" ").at(-1);
+      return [pc, nm];
+    });
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const CYCLE = 9000; let t0 = performance.now(), last = t0;
+    function frame(now){
+      requestAnimationFrame(frame);
+      if (!visible(host)) { t0 += now - last; last = now; return; }
+      last = now;
+      const t = still ? .8 : ((now - t0) % CYCLE) / CYCLE, sw = still ? 0 : now / 1000;
+      const settle = t < .3 ? 0 : t < .62 ? ease((t - .3) / .32) : t < .92 ? 1 : 1 - ease((t - .92) / .08);
+      swirl.setAttribute("transform", `rotate(${(sw * 40) % 360} 200 200)`); swirl.setAttribute("opacity", 1 - settle);
+      for (const L of leaves) {
+        const a = L.ang + sw * L.sp * (1 - settle * .9);
+        let x = 200 + Math.cos(a) * L.rad, y = 200 + Math.sin(a) * L.rad;
+        if (L.ci >= 0) { x += (L.tx - x) * settle; y += (L.ty - y) * settle; }
+        L.e.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(L.rot + (1 - settle) * sw * 120).toFixed(0)})`);
+      }
+      const on = t > .64 && t < .92;
+      labs.forEach(([a, b]) => { a.classList.toggle("on", on); b.classList.toggle("on", on); });
+    }
+    requestAnimationFrame(frame);
+  };
 
   window.renderHomeFeatures = function (M){
     primaryTile(M);
