@@ -350,7 +350,7 @@ function renderDeclared(sel, M){
 const OFFICE_NAME = { 1: "Vice President", 0.85: "Cabinet", 0.75: "Senator", 0.7: "Governor", 0.45: "House", 0.3: "Mayor" };
 const STATE_NAME = { GA: "Georgia", NY: "New York", MI: "Michigan", CA: "California", AZ: "Arizona", KY: "Kentucky", PA: "Pennsylvania", IL: "Illinois", NJ: "New Jersey",
   FL: "Florida", OH: "Ohio", DC: "Washington, D.C.", TX: "Texas", VA: "Virginia", MO: "Missouri", IA: "Iowa", NH: "New Hampshire", SC: "South Carolina", NV: "Nevada" };
-const LAST_TEXT = { 1: "Won by 10 or more", 0.5: "Won by less than 10", "-0.5": "Lost by less than 10", "-1": "Lost by 10 or more" };
+const LAST_TEXT = { 0: "Before 2022, too old to count", 1: "Won by 10 or more", 0.5: "Won by less than 10", "-0.5": "Lost by less than 10", "-1": "Lost by 10 or more" };
 // What their 2026 midterm reading means, in words: campaigning names the party they campaigned for
 const midText = (v, party) => ({ 1: "Won their own race", 0.5: `Campaigned for ${party === "R" ? "Republicans" : "Democrats"} in 2026`, "-1": "Lost their race" })[v] || "";
 const signedR = v => !v ? "0" : (v > 0 ? "+" : "−") + (Math.abs(v) % 1 ? String(+Math.abs(v).toFixed(2)) : Math.abs(v));
@@ -362,7 +362,7 @@ function inputRows(c){
     if (e.id === "statement") { const w = c.statements.filter(s => s.r && !s.wiped && s.share).at(-1) || c.statements.at(-1); return w ? w.text : ""; }
     if (e.id === "midterms") return b ? midText(b.reading, c.party) : "";
     if (e.id === "homeState") return home ? STATE_NAME[home] || home : "";
-    if (e.id === "govCurrent") return b ? OFFICE_NAME[b.reading] || "" : c.meta.role.match(/Commentator|Businessman|Activist/) ? "Never elected" : "None";
+    if (e.id === "govCurrent") return b ? (OFFICE_NAME[b.reading] || "") + ({ "term limited": ", left at the term limit", resigned: ", resigned" }[b.rows[0].note] || "") : c.meta.role.match(/Commentator|Businessman|Activist/) ? "Never elected" : "None";
     if (e.id === "govFormer") return b ? OFFICE_NAME[b.reading] || "" : "";
     if (e.id === "polling") return `${pct(c.pct, c.rounded)} primary average`;
     if (e.id === "travel") return b ? b.rows.map(r => STATE_NAME[(c.news.find(n => n.date === r.date && n.signal === "travel") || {}).state] || "").filter(Boolean).join(", ") : "";

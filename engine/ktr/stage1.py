@@ -158,10 +158,17 @@ class Stage1:
 
         if self.days and d >= self.days[0]:
             add("polling", max(-1, min(1, (pct_now - 10) / 10)), "%.1f%% primary average" % pct_now)
-        for i, r in s1["standing"].get(name, {}).items():
+        standing = s1["standing"].get(name, {})
+        # Left office by term limit or by resigning: the job keeps counting as their current office
+        resigned = any(n["candidate"] == name and n.get("signal") == "resigned" and n["date"] <= d for n in self.news)
+        carries = (name in s1.get("officeCarries", {}) or resigned) and "govCurrent" not in standing
+        for i, r in standing.items():
             frm = s1["standingFrom"].get(i)
             if not frm or d >= frm:
-                add(i, r)
+                if i == "govFormer" and carries:
+                    add("govCurrent", r, "resigned" if resigned else "term limited")
+                else:
+                    add(i, r)
         said = [{"date": n["date"], "kind": n["signal"], "text": n["headline"], "source": n.get("source", ""), "url": n.get("source_url", "")}
                 for n in self.news if n["candidate"] == name and n["date"] <= d and n.get("signal") in self.scale]
         if extra:
@@ -171,16 +178,19 @@ class Stage1:
             rows.append({"id": "statement", "reading": reading, "pts": el["statement"]["w"] * reading, "kind": "intent",
                          "note": "%d statement%s on the record" % (len(said), "" if len(said) == 1 else "s"), "words": words})
         seen = set()
-        draft = None   # outside encouragement: only the strongest effort counts
+        best = {}   # draft, staff, organization: only the strongest item counts
+        once = s1.get("strongestOnly", ["draft"])
         for n in self.news:
             if n["candidate"] != name or not n.get("signal") or n["date"] > d:
                 continue
             m = s1["signals"].get(n["signal"])
             if not m:
                 continue
-            if m[0] == "draft":
-                if draft is None or m[1] > draft[0]:
-                    draft = (m[1], n["headline"], n["date"])
+            if m[0] == "resigned" and n["date"] < s1.get("resignFrom", ""):
+                continue   # too early in the cycle to say anything about 2028
+            if m[0] in once:
+                if m[0] not in best or m[1] > best[m[0]][0]:
+                    best[m[0]] = (m[1], n["headline"], n["date"])
                 continue
             if m[0] == "travel":
                 st = (n.get("state") or "").upper()
@@ -188,8 +198,9 @@ class Stage1:
                     continue
                 seen.add(st)
             add(m[0], m[1], n["headline"], n["date"])
-        if draft:
-            add("draft", draft[0], draft[1], draft[2])
+        for i in once:
+            if i in best:
+                add(i, *best[i])
         intent = sum(r["pts"] for r in rows if r["kind"] == "intent")
         strength = sum(r["pts"] for r in rows if r["kind"] == "strength")
         x = logit(s1["base"]) + s1["intentScale"] * intent + s1["strengthScale"] * strength
@@ -235,6 +246,8 @@ class Stage1:
                 tot += el["statement"]["w"] * r
             elif n["signal"] in self.s1["signals"]:
                 i, r = self.s1["signals"][n["signal"]]
+                if i == "resigned" and n["date"] < self.s1.get("resignFrom", ""):
+                    continue
                 if el[i]["kind"] == "intent":
                     tot += el[i]["w"] * r
         return tot

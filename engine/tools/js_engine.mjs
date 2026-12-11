@@ -16,7 +16,7 @@ for (const f of ["assets/polls-core.js", "assets/market.js"]) vm.runInContext(fs
 if (process.argv.includes("--config")) {
   // The Stage 1 weights as the website has them, for the config test
   process.stdout.write(vm.runInContext(`JSON.stringify({ base: MAZE.base, intentScale: MAZE.intentScale, strengthScale: MAZE.strengthScale,
-    ruledOut: MAZE.ruledOut, keyStates: MAZE.keyStates, standing: MAZE.standing, home: MAZE.home, standingFrom: MAZE.standingFrom,
+    ruledOut: MAZE.ruledOut, keyStates: MAZE.keyStates, standing: MAZE.standing, home: MAZE.home, standingFrom: MAZE.standingFrom, officeCarries: MAZE.officeCarries, strongestOnly: MAZE.strongestOnly, resignFrom: MAZE.resignFrom,
     elements: Object.fromEntries(MAZE.elements.map(e => [e.id, { ring: e.ring, w: e.w, kind: e.kind }])),
     statementScale: Object.fromEntries(STATEMENT_SCALE.map(s => [s.id, s.r])), launchWatchStart: LW_START,
     status: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.w])), newsHalfLife: NEWS_HALF_LIFE,
