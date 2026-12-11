@@ -77,11 +77,13 @@ const MS_DAY = 864e5;
 const isLate = r => r.release_date && (day(r.release_date) - day(r.end_date)) / MS_DAY >= LATE_RELEASE_DAYS;
 const dateOf = r => isLate(r) ? r.release_date : r.end_date;
 const counts = r => isLate(r) ? r.release_date >= TRACKING_STARTS : r.start_date >= TRACKING_STARTS;
-function buildPolls(rows, pre = false){
+// polls.csv holds every poll. National polls feed the averages; polls of one state only feed the Polls map.
+const isNational = r => !r.location || r.location.toLowerCase() === "national";
+function buildPolls(rows, pre = false, states = false){
   const polls = {};
-  rows.filter(r => pre ? !counts(r) : counts(r)).forEach(r => {
+  rows.filter(r => (states ? !isNational(r) : isNational(r)) && (pre ? !counts(r) : counts(r))).forEach(r => {
     const p = polls[r.poll_id] ??= {
-      id: r.poll_id, pollster: r.pollster, start: r.start_date, end: dateOf(r), fieldEnd: r.end_date, late: isLate(r),
+      id: r.poll_id, pollster: r.pollster, state: states ? r.location : "", entered: r.date_entered, start: r.start_date, end: dateOf(r), fieldEnd: r.end_date, late: isLate(r),
       released: r.release_date, sample: +r.total_sample, sampleType: r.sample_type, moe: r.moe === "" ? NaN : +r.moe,
       population: {}, races: {}, sources: new Set()
     };

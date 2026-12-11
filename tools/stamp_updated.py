@@ -16,7 +16,7 @@ def git(*a):
 if git("rev-parse", "--is-shallow-repository") != "false":
     raise SystemExit("stamp_updated: shallow clone, dates left as they are")
 
-NOISE = re.compile(r'data-updated=|adsbygoogle|og:|twitter:|<meta|<link|\?v=20|<title|type="text/plain"|^[a-z0-9-]+-20\d\d-\d\d-\d\d,|^\d{4}-\d\d-\d\d,|^\s*$')
+NOISE = re.compile(r'data-updated=|data-head>|^\{"asOf"|adsbygoogle|og:|twitter:|<meta|<link|\?v=20|<title|type="text/plain"|^[a-z0-9-]+-20\d\d-\d\d-\d\d,|^\d{4}-\d\d-\d\d,|^\d+,\d+,|^\s*$')
 
 def content_date(path):
     """Newest commit that changed real content lines of an HTML page."""

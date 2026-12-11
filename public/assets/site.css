@@ -2257,10 +2257,11 @@ html.dark .sv-seg[data-pos="keep"],html.dark .sv-k i,html.dark .sv-pick-h i,html
 .privacy-text p{max-width:760px;font-size:16px;line-height:1.75;color:var(--ink-2);margin:0 0 18px}
 .privacy-text a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
-/* Polls map: the map on the left, the national average on the right */
-.pm-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:26px;align-items:start}
-.pm-side{position:sticky;top:120px;padding-top:14px}
-.pm-list{--row:58px;max-height:calc(var(--row) * 5);overflow-y:auto;margin-top:10px;padding-right:6px;scrollbar-width:thin;overscroll-behavior:contain}
+/* Polls map: a full-width map like the other maps (no box), the national average under it */
+.pm-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+.pm-side{position:static;padding-top:4px}
+.pm-list{--row:58px;margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:32px}
+.pm-more{display:none}
 .pm-row{display:flex;align-items:center;gap:10px;height:var(--row);border-bottom:1px solid var(--line)}
 .pm-rb{flex:1;min-width:0}
 .pm-rt{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:6px}
@@ -2269,7 +2270,7 @@ html.dark .sv-seg[data-pos="keep"],html.dark .sv-k i,html.dark .sv-pick-h i,html
 .pm-100{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}
 .pm-100 i{display:block;height:100%;border-radius:5px}
 .pm-more{margin:8px 0 0}
-@media (max-width:860px){.pm-layout{grid-template-columns:minmax(0,1fr)}.pm-side{position:static;padding-top:0}}
+@media (max-width:700px){.pm-list{display:block;max-height:calc(var(--row) * 5);overflow-y:auto;padding-right:6px;scrollbar-width:thin;overscroll-behavior:contain}.pm-more{display:block}}
 
 /* Primary Path on phones: the map first, then the candidates, so the odds stay in view while calling counties */
 @media (max-width:900px){

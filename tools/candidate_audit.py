@@ -46,7 +46,7 @@ def main(name):
     say(f"HALL    plaque written: {hall}")
 
     # Any other mention in pages and scripts (data files and polls excluded)
-    skip = ("standalone", "data/polling", "polls.csv", "launch-log", "state-polls")
+    skip = ("standalone", "polls.csv", "launch-log")
     rest = []
     for f in sorted(list(PUB.rglob("*.html")) + list(PUB.rglob("*.js")) + list(PUB.rglob("*.csv")) + list(PUB.rglob("*.json"))):
         rel = str(f.relative_to(ROOT))

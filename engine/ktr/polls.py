@@ -18,6 +18,8 @@ def build_polls(rows, cfg):
     start = cfg["polls"]["trackingStarts"]
     polls = {}
     for r in rows:
+        if (r.get("location") or "National").lower() != "national":   # polls of one state only feed the Polls map
+            continue
         late = _is_late(r, cfg)
         if (r["release_date"] if late else r["start_date"]) < start:
             continue

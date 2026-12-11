@@ -21,7 +21,7 @@ Follow the 2028 Presidential Election with every possibility along the way. From
 ## Publish the site (first time and every update)
 
 1. Edit files in `public/`.
-2. If you added a poll to `public/data/polling/` or changed `pollsters.csv`, run (on GitHub this runs by itself):
+2. If you added rows to `public/data/polls.csv` or changed `pollsters.csv`, run (on GitHub this runs by itself):
 
        python tools/sync_fallback.py
 
@@ -157,9 +157,8 @@ Run `python tools/sync_fallback.py` after editing so the offline copy matches.
 
 ## Polls
 
-Every poll is its own file in `public/data/polling/`, named like `2026-11-16_Emerson.csv`.
-The folder's README lists the columns. `public/data/polls.csv` is built from that folder, so don't edit it by hand.
-Upload a new poll file to the folder on GitHub and the Polls workflow checks it, rebuilds polls.csv and deploys.
+All polls live in one file, `public/data/polls.csv`. Add new rows at the bottom; `poll_id`, `pollster_id` and `date_entered` fill in by themselves.
+The Polls workflow checks the file, saves a dated copy to `backups/polls/` and deploys. [docs/POLLS.md](docs/POLLS.md) lists every column.
 
 ## Candidate exits
 

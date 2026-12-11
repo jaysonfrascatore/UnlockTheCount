@@ -31,7 +31,7 @@ def data_path(name):
 
 
 def merge_polls():
-    """Rebuild data/polls.csv from the one-file-per-poll folder, data/polling/."""
+    """Check data/polls.csv (the master poll file), fill in new poll numbers and save the dated backup."""
     tool = os.path.join(ROOT, "tools", "merge_polls.py")
     if os.path.exists(tool):
         subprocess.run([sys.executable, tool], check=True, stdout=subprocess.DEVNULL)
