@@ -58,8 +58,8 @@
     NH:2.8, NJ:5.9, NM:6, NY:12.6, NC:-3.2, ND:-36.5, OH:-11.2, OK:-34.3, OR:14.3, PA:-1.7, RI:13.8, SC:-18, SD:-29.2, TN:-29.7, TX:-13.7,
     UT:-21.6, VT:31.5, VA:5.8, WA:18.2, WV:-41.9, WI:-0.9, WY:-45.8 };
   // The states allowed to flip, with the margin used for them here (Ohio, Alaska and Texas set closer for 2028, Texas going blue
-  // around 85% Democratic; Florida only in a landslide, and never without Texas)
-  const SWING = { PA:-1.7, MI:-1.4, WI:-0.9, NC:-3.2, GA:-2.2, NV:-3.1, AZ:-5.5, NH:2.8, MN:4.2, OH:-6.5, AK:-7, TX:-6.3, FL:-8.5 };
+  // around 70% Democratic; Florida only in a landslide, and never without Texas)
+  const SWING = { PA:-1.7, MI:-1.4, WI:-0.9, NC:-3.2, GA:-2.2, NV:-3.1, AZ:-5.5, NH:2.8, MN:4.2, OH:-6.5, AK:-7, TX:-4.05, FL:-8.5 };
   function outlookTile(){
     const host = document.getElementById("ftOutlook"); if (!host || !window.US_MAP) return;
     const W = 600, H = 300, L = 20, R = 20, Tp = 64, B = 84, iw = W - L - R, ih = H - Tp - B, N = 44;
