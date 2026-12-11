@@ -32,7 +32,7 @@ window.SITE = {
   nav: [
     { id: "home",       label: "Home",            href: "" },
     { id: "candidates", label: "Candidate Watch",      href: "candidates/", children: [
-      { id: "probability", label: "Presidential Probability", href: "candidates/",        note: "The chance each person declares a candidacy" },
+      { id: "probability", label: "Presidential Tea Leaves", href: "candidates/",        note: "The chance each person declares a candidacy" },
       { id: "market",      label: "Viability Market",         href: "candidates/#market", note: "Unlocking the path to the nomination" }
     ] },
     { id: "data",       label: "Unlock The Data", href: "unlock/", all: true, children: [

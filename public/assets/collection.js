@@ -32,7 +32,7 @@ const COLLECTION = [
     tag: "Build the map. Pick the primaries.",
     desc: "A clickable general election map that starts from 2024, plus a primary map for both parties and the 2028 Senate matchups.",
     features: ["Click a state to cycle its rating", "Maine and Nebraska districts included", "Primary map colored by the poll leaders", "2028 Senate race matchups"] },
-  { id: "market", name: "Presidential Probability", edition: "Founding Edition", icon: "star", accent: "#8a6a26", status: "beta", page: "candidates/", line: "National",
+  { id: "market", name: "Presidential Tea Leaves", edition: "Founding Edition", icon: "star", accent: "#8a6a26", status: "beta", page: "candidates/", line: "National",
     tag: "The chance each 2028 hopeful declares.",
     desc: "The probability each person declares a candidacy for president, from stated weights on statements, trips, ads, money and polls, simulated 11,111 times. The Viability Market opens for each candidate the day they declare.",
     features: ["Presidential Probability for every candidate", "Every input and weight, listed one by one", "A profile and a Viability Market for every candidate", "Trend lines on a fixed 0% to 100% scale"] },
