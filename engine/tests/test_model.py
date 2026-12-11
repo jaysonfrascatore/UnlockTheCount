@@ -151,14 +151,28 @@ class Parity(Base):
         st = Stage1(self.cfg, data("polls.csv"), data("pollsters.csv"), news, today="2026-12-10")
         m = st.maze_on("Glenn Youngkin", 0, "2026-12-10")
         ids = {r["id"]: r for r in m["rows"]}
-        self.assertEqual(ids["resigned"]["pts"], 1.5)
+        self.assertEqual(ids["resigned"]["pts"], 2.0)
         self.assertIn("govCurrent", ids)
         self.assertNotIn("govFormer", ids)
+
+    def test_early_resignation_and_repeat_hires_dont_stack(self):
+        mk = lambda date, sig: dict(date=date, candidate="Glenn Youngkin", party="R", type="news", status="", signal=sig, state="",
+                                    headline="test", source="AP", source_url="https://apnews.com/x", source2="", source2_url="", impact="0")
+        news = [mk("2026-03-01", "resigned"), mk("2026-12-01", "staff"), mk("2026-12-02", "staff"),
+                mk("2026-12-03", "leadership_pac"), mk("2026-12-04", "exploratory")]
+        st = Stage1(self.cfg, data("polls.csv"), data("pollsters.csv"), news, today="2026-12-10")
+        rows = st.maze_on("Glenn Youngkin", 0, "2026-12-10")["rows"]
+        ids = [r["id"] for r in rows]
+        self.assertNotIn("resigned", ids)              # before resignFrom: logged, moves nothing
+        self.assertEqual(ids.count("staff"), 1)        # two hires count once
+        org = [r for r in rows if r["id"] == "organization"]
+        self.assertEqual(len(org), 1)
+        self.assertEqual(org[0]["pts"], 2.0)           # the exploratory committee, not the PAC
 
     def test_same_weights(self):
         js = json.loads(subprocess.check_output([NODE, JS, PUBLIC, "--config"]))
         s1 = self.cfg["stage1"]
-        for k in ("base", "intentScale", "strengthScale", "ruledOut", "keyStates", "standing", "home", "standingFrom", "officeCarries",
+        for k in ("base", "intentScale", "strengthScale", "ruledOut", "keyStates", "standing", "home", "standingFrom", "officeCarries", "strongestOnly", "resignFrom",
                   "elements", "statementScale", "launchWatchStart", "status", "newsHalfLife", "contenderAt", "simulations"):
             self.assertEqual(js[k], s1[k], k)
         self.assertEqual(js["unpolled"], s1["unpolled"])

@@ -137,7 +137,9 @@ const MAZE = {
     { id: "travel",      ring: 6, w: 1.50, kind: "intent",   label: "Early state trips",              level: "State",    how: "Each of IA, NH, OH, SC, NV, TX, MI and PA visited (outside their home state) = 1." , suggest: 1.0, why: "Suggested: 1.00 for Iowa, New Hampshire, South Carolina and Nevada (the early states), but 0.50 for Ohio and Texas, which are fundraising stops more than proving grounds." },
     { id: "govCurrent",  ring: 4, w: 1.00, kind: "strength", label: "Current office",                level: "National", how: "Government Ranking of the job they hold now: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0." },
     { id: "homeState",   ring: 2, w: 0.50, kind: "strength", label: "Home state",                    level: "State",    how: "A battleground (+0.5) and a big state with 15+ electoral votes (+0.5)." },
-    { id: "resigned",    ring: 6, w: 1.50, kind: "intent",   label: "Resigned",                      level: "National", how: "Gave up a government job before their term or post was up. 1 if yes. The job they left still counts as their current office." },
+    { id: "staff",       ring: 6, w: 1.50, kind: "intent",   label: "Campaign staff",                level: "National", how: "Hired a campaign manager, senior political staff or early-state staff for a 2028 run, on the record. 1 if yes. Counts once." },
+    { id: "organization",ring: 7, w: 2.00, kind: "intent",   label: "PAC or exploratory committee",  level: "National", how: "Their own new leadership PAC 0.5, a presidential exploratory committee 1. Only the strongest counts." },
+    { id: "resigned",    ring: 7, w: 2.00, kind: "intent",   label: "Resigned",                      level: "National", how: "Gave up a government job early with no other job lined up, from July 17, 2026 (18 months before the first contest). 1 if yes. The job they left still counts as their current office." },
     { id: "midterms",    ring: 5, w: 1.25, kind: "strength", label: "2026 midterms",                  level: "National", how: "Won their own race = +1. Campaigned for their party's candidates across states in 2026 = +0.5. Lost = −1." , suggest: 1.5, why: "Keep it big, but score the person's own midterm (their race and who they campaigned for). The party-wide environment belongs in the general election forecast." },
 
   ],
@@ -176,6 +178,8 @@ const MAZE = {
   }
 };
 // Governors leaving because of term limits keep their job at full weight as current office (so does anyone with a "resigned" news row)
+MAZE.strongestOnly = ["draft", "staff", "organization"];   // only the strongest item of these counts
+MAZE.resignFrom = "2026-07-17";   // a resignation counts from 18 months before the first contest
 MAZE.officeCarries = { "Glenn Youngkin": "term_limit", "Gavin Newsom": "term_limit", "Ron DeSantis": "term_limit", "Andy Beshear": "term_limit" };
 // Standing facts that only start counting on a date (the midterms count from Election Day)
 MAZE.standingFrom = { midterms: "2026-11-03" };
@@ -223,7 +227,8 @@ function statementReading(list){
 }
 // news.csv "signal" column → maze element and reading (statements use the scale above)
 const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1],
-  draft_group: ["draft", 0.25], draft_committee: ["draft", 0.5], draft_org: ["draft", 0.75], draft_major: ["draft", 1], resigned: ["resigned", 1] };
+  draft_group: ["draft", 0.25], draft_committee: ["draft", 0.5], draft_org: ["draft", 0.75], draft_major: ["draft", 1], resigned: ["resigned", 1],
+  staff: ["staff", 1], leadership_pac: ["organization", 0.5], exploratory: ["organization", 1] };
 STATEMENT_SCALE.forEach(s => SIGNAL_MAP[s.id] = ["statement", s.r]);
 const LW_START = "2026-06-01";   // Presidential Probability is scored from here (the Statement Scale's first dated entries)
 /* Presidential Probability: the chance each person declares a candidacy.
@@ -387,11 +392,12 @@ async function loadMarket(){
       if (said.length) rows.push({ id: "statement", e: MAZE_BY_ID.statement, reading: words.reading, pts: MAZE_BY_ID.statement.w * words.reading,
         note: `${said.length} statement${said.length === 1 ? "" : "s"} on the record`, words: words.list });
       const seenStates = new Set();
-      let draft = null;   // outside encouragement: only the strongest effort counts
+      const best = {};   // draft, staff, organization: only the strongest item counts
       news.forEach(n => {
         if (n.candidate !== name || !n.signal || n.date > d) return;
         const m = SIGNAL_MAP[n.signal]; if (!m || m[0] === "statement") return;
-        if (m[0] === "draft") { if (!draft || m[1] > draft.r) draft = { r: m[1], text: n.headline, date: n.date }; return; }
+        if (m[0] === "resigned" && n.date < MAZE.resignFrom) return;   // too early in the cycle to say anything about 2028
+        if (MAZE.strongestOnly.includes(m[0])) { if (!best[m[0]] || m[1] > best[m[0]].r) best[m[0]] = { r: m[1], text: n.headline, date: n.date }; return; }
         if (m[0] === "travel") {
           const stt = (n.state || "").toUpperCase();
           if (!MAZE.keyStates.includes(stt) || stt === MAZE.home[name] || seenStates.has(stt)) return;
@@ -399,7 +405,7 @@ async function loadMarket(){
         }
         add(m[0], m[1], n.headline, n.date);
       });
-      if (draft) add("draft", draft.r, draft.text, draft.date);
+      MAZE.strongestOnly.forEach(id => { if (best[id]) add(id, best[id].r, best[id].text, best[id].date); });
       const intent = rows.filter(r => r.e.kind === "intent").reduce((t, r) => t + r.pts, 0);
       const strength = rows.filter(r => r.e.kind === "strength").reduce((t, r) => t + r.pts, 0);
       return { rows, intent, strength, x: logit(MAZE.base) + MAZE.intentScale * intent + MAZE.strengthScale * strength };
@@ -433,7 +439,8 @@ async function loadMarket(){
       // Intent signals from the last 30 days speed up the announcement clock
       const since = addDays(today, -ANNOUNCE.window);
       const recentPts = news.filter(n => n.candidate === c.name && n.date > since && n.date <= today && n.signal && SIGNAL_MAP[n.signal])
-        .reduce((t, n) => { const [id, r] = SIGNAL_MAP[n.signal]; const e = MAZE_BY_ID[id]; return t + (e.kind === "intent" ? e.w * r : 0); }, 0);
+        .reduce((t, n) => { const [id, r] = SIGNAL_MAP[n.signal]; const e = MAZE_BY_ID[id];
+          if (id === "resigned" && n.date < MAZE.resignFrom) return t; return t + (e.kind === "intent" ? e.w * r : 0); }, 0);
       const launchNow = launchOn(c.name, c.pct, today);
       const announce30 = status === "declared" ? null : launchNow * announceShare(today, recentPts);
       const sim = simulateDeclare(c.name, launchNow);

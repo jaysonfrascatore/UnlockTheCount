@@ -181,9 +181,19 @@
         "w": 1.25,
         "kind": "strength"
       },
-      "resigned": {
+      "staff": {
         "ring": 6,
         "w": 1.5,
+        "kind": "intent"
+      },
+      "organization": {
+        "ring": 7,
+        "w": 2.0,
+        "kind": "intent"
+      },
+      "resigned": {
+        "ring": 7,
+        "w": 2.0,
         "kind": "intent"
       },
       "statement": {
@@ -247,6 +257,18 @@
       ],
       "resigned": [
         "resigned",
+        1
+      ],
+      "staff": [
+        "staff",
+        1
+      ],
+      "leadership_pac": [
+        "organization",
+        0.5
+      ],
+      "exploratory": [
+        "organization",
         1
       ]
     },
@@ -445,7 +467,16 @@
       "Ron DeSantis": "term_limit",
       "Andy Beshear": "term_limit"
     },
-    "_officeCarries": "A governor who leaves because of term limits, or anyone who resigns (a 'resigned' news row), keeps their last job at full weight as current office instead of half weight as former office, as long as they hold no other office. Leaving that way says nothing against running."
+    "_officeCarries": "A governor who leaves because of term limits, or anyone who resigns (a 'resigned' news row), keeps their last job at full weight as current office instead of half weight as former office, as long as they hold no other office. Leaving that way says nothing against running.",
+    "strongestOnly": [
+      "draft",
+      "staff",
+      "organization"
+    ],
+    "resignFrom": "2026-07-17",
+    "_resigned": "A 'resigned' row counts only when they left a government job early with no other job lined up, on or after resignFrom (18 months before the first contest, Jan 17, 2028). Earlier resignations are logged but move nothing.",
+    "_staff": "'staff' = hiring a campaign manager, senior political staff or early-state staff for a 2028 run, on the record. Counts once.",
+    "_organization": "'leadership_pac' = their own new leadership PAC (0.5). 'exploratory' = a presidential exploratory committee (1). Only the strongest counts."
   },
   "polls": {
     "trackingStarts": "2026-10-28",
