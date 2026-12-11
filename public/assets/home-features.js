@@ -86,6 +86,9 @@
       ld.setAttribute("d", d); lr.setAttribute("d", r);
       end.querySelector(".d b").textContent = Math.round(fin * 100) + "%";
       end.querySelector(".r b").textContent = 100 - Math.round(fin * 100) + "%";
+      // whoever finishes ahead is listed first (Democratic first on an even 50–50)
+      const dRow = end.querySelector(".d"), rRow = end.querySelector(".r");
+      if (fin >= 0.5) end.append(dRow, rRow); else end.append(rRow, dRow);
       // one national swing from the finish. 1.8 points puts the tipping point (Wisconsin, Michigan, Pennsylvania: 270 votes)
       // right at even when the race is 50–50; the chance turns into points on a forecast-like curve (90% is about 6 points)
       const swing = 1.8 + 2.65 * Math.log(fin / (1 - fin));
@@ -170,8 +173,37 @@
     requestAnimationFrame(frame);
   };
 
+  // Track The Count: marbles like the ones in the trackers' seat charts, raining down in six colors and many sizes
+  function rainTile(){
+    const host = document.getElementById("ftRain"); if (!host || host.dataset.on) return; host.dataset.on = 1;
+    const COLORS = ["#3f6ac2", "#7b2cbf", "#d90429", "#8d99ae", "#ff70a6", "#ffb703"];
+    const make = d => {
+      const m = document.createElement("span"); m.className = "sv-marble rain-m";
+      m.style.width = m.style.height = d + "px"; m.style.borderWidth = Math.max(1.5, d * 0.13).toFixed(1) + "px";
+      m.style.setProperty("--c", COLORS[Math.floor(Math.random() * COLORS.length)]);
+      m.innerHTML = '<i class="sw"></i>'; host.appendChild(m); return m;
+    };
+    const size = () => Math.round(7 + Math.pow(Math.random(), 1.6) * 19);   // mostly small, a few big ones
+    if (calm()) {
+      for (let i = 0; i < 16; i++) { const d = size(), m = make(d);
+        m.style.left = Math.random() * (host.clientWidth - d) + "px"; m.style.top = Math.random() * (host.clientHeight - d) + "px"; }
+      return;
+    }
+    const drop = () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+      const d = size(), m = make(d), x = Math.random() * (W - d), drift = (Math.random() - 0.5) * 30, spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360);
+      m.style.left = x + "px"; m.style.top = -d + "px";
+      const a = m.animate([{ transform: "translate(0,0) rotate(0deg)" }, { transform: `translate(${drift}px,${H + d * 2}px) rotate(${spin}deg)` }],
+        { duration: 2300 - d * 40 + Math.random() * 500, easing: "cubic-bezier(.5,0,.85,.7)" });   // bigger marbles fall a little faster
+      a.onfinish = () => m.remove();
+    };
+    for (let i = 0; i < 6; i++) setTimeout(drop, i * 120);
+    setInterval(() => { if (visible(host)) drop(); }, 100);
+  }
+
   window.renderHomeFeatures = function (M){
     primaryTile(M);
     outlookTile();
+    rainTile();
   };
 })();
