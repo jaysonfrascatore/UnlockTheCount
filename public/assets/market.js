@@ -130,13 +130,14 @@ const MAZE = {
     { id: "draft",       ring: 2, w: 0.50, kind: "strength", label: "Outside encouragement",         level: "National", how: "Outside groups urging them to run. Only the strongest effort counts: a draft group or petition 0.25, an organized draft committee or PAC 0.5, several groups or an established organization formally urging a run 0.75, a draft with 100,000+ pledges or $1 million+ raised 1. More posts from the same group don't add more." },
     { id: "national",    ring: 2, w: 0.50, kind: "strength", label: "National figure",                level: "National", how: "Has run nationally, held national office, or is a household name. 1 if yes." , suggest: 1.0, why: "It's a national-level element, so it belongs on an outer ring. Name recognition is most of what early primary polls measure." },
     { id: "govFormer",   ring: 2, w: 0.50, kind: "strength", label: "Former office",                 level: "National", how: "Government Ranking of the highest job they held before. It counts only when it ranks above their current job." },
-    { id: "lastElection",ring: 3, w: 0.75, kind: "strength", label: "Last election",                 level: "State",    how: "Their last general election before 2026: won by 10+ = +1, won by less = +0.5, lost by less than 10 = −0.5, lost by 10+ = −1. Anyone on the 2026 ballot is scored by the midterms instead." },
+    { id: "lastElection",ring: 3, w: 0.75, kind: "strength", label: "Last election",                 level: "State",    how: "Their last general election before 2026, if it was in 2022 or later: won by 10+ = +1, won by less = +0.5, lost by less than 10 = −0.5, lost by 10+ = −1. An election before 2022 reads 0. Anyone on the 2026 ballot is scored by the midterms instead." },
     { id: "ads",         ring: 3, w: 0.75, kind: "intent",   label: "Out of state ads",              level: "State",    how: "Paying for ads outside their home state to build name recognition. Each state +1." },
     { id: "fundraising", ring: 3, w: 0.75, kind: "intent",   label: "Fundraising",                   level: "National", how: "Money raised compared with the field: top of the field = +1, middle = 0, bottom = −1." , suggest: 1.25, why: "Money is the best early sign of a real campaign: you can't hire staff or buy ads without it." },
     { id: "polling",     ring: 4, w: 1.00, kind: "strength", label: "Midterm polling",               level: "National", how: "Primary average since the midterms: 20% or more = +1, 10% = 0, 0% = −1." },
     { id: "travel",      ring: 6, w: 1.50, kind: "intent",   label: "Early state trips",              level: "State",    how: "Each of IA, NH, OH, SC, NV, TX, MI and PA visited (outside their home state) = 1." , suggest: 1.0, why: "Suggested: 1.00 for Iowa, New Hampshire, South Carolina and Nevada (the early states), but 0.50 for Ohio and Texas, which are fundraising stops more than proving grounds." },
     { id: "govCurrent",  ring: 4, w: 1.00, kind: "strength", label: "Current office",                level: "National", how: "Government Ranking of the job they hold now: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0." },
     { id: "homeState",   ring: 2, w: 0.50, kind: "strength", label: "Home state",                    level: "State",    how: "A battleground (+0.5) and a big state with 15+ electoral votes (+0.5)." },
+    { id: "resigned",    ring: 6, w: 1.50, kind: "intent",   label: "Resigned",                      level: "National", how: "Gave up a government job before their term or post was up. 1 if yes. The job they left still counts as their current office." },
     { id: "midterms",    ring: 5, w: 1.25, kind: "strength", label: "2026 midterms",                  level: "National", how: "Won their own race = +1. Campaigned for their party's candidates across states in 2026 = +0.5. Lost = −1." , suggest: 1.5, why: "Keep it big, but score the person's own midterm (their race and who they campaigned for). The party-wide environment belongs in the general election forecast." },
 
   ],
@@ -144,7 +145,7 @@ const MAZE = {
   standing: {
     "Jon Ossoff":               { congress: 1, homeState: 1, midterms: 1, govCurrent: 0.75 },
     "Alexandria Ocasio-Cortez": { congress: 1, national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45 },
-    "Pete Buttigieg":           { national: 1, homeState: 1, midterms: 0.5, govFormer: 0.85, lastElection: 1 },
+    "Pete Buttigieg":           { national: 1, homeState: 1, midterms: 0.5, govFormer: 0.85, lastElection: 0 },
     "Kamala Harris":            { national: 1, homeState: 0.5, midterms: 0.5, govFormer: 1.0, lastElection: -0.5 },
     "Mark Kelly":               { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.75, lastElection: 0.5 },
     "Gavin Newsom":             { national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.7, lastElection: 1 },
@@ -152,7 +153,7 @@ const MAZE = {
     "Josh Shapiro":             { homeState: 1, midterms: 1, govCurrent: 0.7 },
     "JB Pritzker":              { homeState: 0.5, govCurrent: 0.7 },
     "Ro Khanna":                { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45 },
-    "Rahm Emanuel":             { national: 1, homeState: 0.5, govFormer: 0.85, lastElection: 1 },
+    "Rahm Emanuel":             { national: 1, homeState: 0.5, govFormer: 0.85, lastElection: 0 },
     "Cory Booker":              { congress: 1, national: 1, govCurrent: 0.75 },
     "Gretchen Whitmer":         { homeState: 1, govCurrent: 0.7, lastElection: 1 },
     "Marco Rubio":              { national: 1, homeState: 0.5, govCurrent: 0.85, lastElection: 1 },
@@ -161,7 +162,7 @@ const MAZE = {
     "Tucker Carlson":           { national: 1 },
     "Donald Trump Jr.":         { national: 1, homeState: 0.5 },
     "Ted Cruz":                 { congress: 1, national: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 0.5 },
-    "Glenn Youngkin":           { govFormer: 0.7, lastElection: 0.5 },
+    "Glenn Youngkin":           { govFormer: 0.7, lastElection: 0 },
     "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 },
     "Rick Scott":               { congress: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 1 }
   },
@@ -174,6 +175,8 @@ const MAZE = {
     "Gavin Newsom": "Said in September 2026 he would not run if Harris launches a campaign."
   }
 };
+// Governors leaving because of term limits keep their job at full weight as current office (so does anyone with a "resigned" news row)
+MAZE.officeCarries = { "Glenn Youngkin": "term_limit", "Gavin Newsom": "term_limit", "Ron DeSantis": "term_limit", "Andy Beshear": "term_limit" };
 // Standing facts that only start counting on a date (the midterms count from Election Day)
 MAZE.standingFrom = { midterms: "2026-11-03" };
 const MAZE_BY_ID = Object.fromEntries(MAZE.elements.map(e => [e.id, e]));
@@ -220,7 +223,7 @@ function statementReading(list){
 }
 // news.csv "signal" column → maze element and reading (statements use the scale above)
 const SIGNAL_MAP = { travel: ["travel", 1], ads: ["ads", 1], book: ["book", 1], noise: ["noise", 1], noise_neg: ["noise", -1],
-  draft_group: ["draft", 0.25], draft_committee: ["draft", 0.5], draft_org: ["draft", 0.75], draft_major: ["draft", 1] };
+  draft_group: ["draft", 0.25], draft_committee: ["draft", 0.5], draft_org: ["draft", 0.75], draft_major: ["draft", 1], resigned: ["resigned", 1] };
 STATEMENT_SCALE.forEach(s => SIGNAL_MAP[s.id] = ["statement", s.r]);
 const LW_START = "2026-06-01";   // Presidential Probability is scored from here (the Statement Scale's first dated entries)
 /* Presidential Probability: the chance each person declares a candidacy.
@@ -368,7 +371,14 @@ async function loadMarket(){
       const add = (id, reading, note, date) => { const e = MAZE_BY_ID[id]; rows.push({ id, e, reading, pts: e.w * reading, note, date }); };
       // Polling counts from the first 2028 primary poll on
       if (M.days[0] && d >= M.days[0]) add("polling", Math.max(-1, Math.min(1, (pctNow - 10) / 10)), `${pctNow.toFixed(1)}% primary average`);
-      Object.entries(st).forEach(([id, r]) => { if (!MAZE.standingFrom[id] || d >= MAZE.standingFrom[id]) add(id, r, ""); });
+      // Left office by term limit or by resigning: the job keeps counting as their current office
+      const resigned = news.some(n => n.candidate === name && n.signal === "resigned" && n.date <= d);
+      const carries = (MAZE.officeCarries[name] || resigned) && st.govCurrent == null;
+      Object.entries(st).forEach(([id, r]) => {
+        if (MAZE.standingFrom[id] && d < MAZE.standingFrom[id]) return;
+        if (id === "govFormer" && carries) add("govCurrent", r, resigned ? "resigned" : "term limited");
+        else add(id, r, "");
+      });
       // Their own words: every dated statement, read together on the Statement Scale
       const said = news.filter(n => n.candidate === name && n.date <= d && STATEMENT_BY_ID[n.signal])
         .map(n => ({ date: n.date, kind: n.signal, text: n.headline, source: n.source, url: n.source_url }));

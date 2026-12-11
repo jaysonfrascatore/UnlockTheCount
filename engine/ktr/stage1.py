@@ -158,10 +158,17 @@ class Stage1:
 
         if self.days and d >= self.days[0]:
             add("polling", max(-1, min(1, (pct_now - 10) / 10)), "%.1f%% primary average" % pct_now)
-        for i, r in s1["standing"].get(name, {}).items():
+        standing = s1["standing"].get(name, {})
+        # Left office by term limit or by resigning: the job keeps counting as their current office
+        resigned = any(n["candidate"] == name and n.get("signal") == "resigned" and n["date"] <= d for n in self.news)
+        carries = (name in s1.get("officeCarries", {}) or resigned) and "govCurrent" not in standing
+        for i, r in standing.items():
             frm = s1["standingFrom"].get(i)
             if not frm or d >= frm:
-                add(i, r)
+                if i == "govFormer" and carries:
+                    add("govCurrent", r, "resigned" if resigned else "term limited")
+                else:
+                    add(i, r)
         said = [{"date": n["date"], "kind": n["signal"], "text": n["headline"], "source": n.get("source", ""), "url": n.get("source_url", "")}
                 for n in self.news if n["candidate"] == name and n["date"] <= d and n.get("signal") in self.scale]
         if extra:

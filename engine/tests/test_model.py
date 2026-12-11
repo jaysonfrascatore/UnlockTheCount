@@ -137,10 +137,28 @@ class Parity(Base):
             else:
                 self.assertAlmostEqual(c["announce30"], jc[n]["announce30"], places=9, msg=n)
 
+    def test_old_elections_read_zero(self):
+        s1 = self.cfg["stage1"]
+        for name, st in s1["standing"].items():
+            if "lastElection" in st:
+                year = s1["lastElectionYear"][name]
+                if year < s1["lastElectionSince"]:
+                    self.assertEqual(st["lastElection"], 0, name)
+
+    def test_resigning_counts_as_intent_and_keeps_the_office(self):
+        news = [dict(date="2026-12-09", candidate="Glenn Youngkin", party="R", type="news", status="", signal="resigned", state="",
+                     headline="test", source="AP", source_url="https://apnews.com/x", source2="", source2_url="", impact="0")]
+        st = Stage1(self.cfg, data("polls.csv"), data("pollsters.csv"), news, today="2026-12-10")
+        m = st.maze_on("Glenn Youngkin", 0, "2026-12-10")
+        ids = {r["id"]: r for r in m["rows"]}
+        self.assertEqual(ids["resigned"]["pts"], 1.5)
+        self.assertIn("govCurrent", ids)
+        self.assertNotIn("govFormer", ids)
+
     def test_same_weights(self):
         js = json.loads(subprocess.check_output([NODE, JS, PUBLIC, "--config"]))
         s1 = self.cfg["stage1"]
-        for k in ("base", "intentScale", "strengthScale", "ruledOut", "keyStates", "standing", "home", "standingFrom",
+        for k in ("base", "intentScale", "strengthScale", "ruledOut", "keyStates", "standing", "home", "standingFrom", "officeCarries",
                   "elements", "statementScale", "launchWatchStart", "status", "newsHalfLife", "contenderAt", "simulations"):
             self.assertEqual(js[k], s1[k], k)
         self.assertEqual(js["unpolled"], s1["unpolled"])

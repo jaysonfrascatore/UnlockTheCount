@@ -2,8 +2,8 @@
   "_about": "Unlock The Count model settings. Every weight the model uses lives here. The Python engine reads this file directly. The website's JavaScript keeps its own copy of the Stage 1 numbers, and the test suite fails if the two ever disagree. Change a number here, run the tests, then run staging before live.",
   "version": "2.0",
   "stage1": {
-    "_about": "Stage 1: will they run? News or a quote -> the Decision Maze -> the probability they run -> the Index (once it unlocks).",
-    "method": "v4",
+    "_about": "Stage 1: will they run? News or a quote -> the probability they run -> the Index (once it unlocks).",
+    "method": "v5",
     "sourcing": {
       "_rule": "A news item moves the model only when it is reported by one trusted newsroom's own reporting, or confirmed by an official record (FEC filing, government site, the publisher of a book), or reported by two established outlets. Aggregators, blogs, social posts and unknown sites never count on their own.",
       "trusted": [
@@ -181,6 +181,11 @@
         "w": 1.25,
         "kind": "strength"
       },
+      "resigned": {
+        "ring": 6,
+        "w": 1.5,
+        "kind": "intent"
+      },
       "statement": {
         "ring": 7,
         "w": 2.0,
@@ -239,6 +244,10 @@
       "draft_major": [
         "draft",
         1
+      ],
+      "resigned": [
+        "resigned",
+        1
       ]
     },
     "status": {
@@ -269,7 +278,7 @@
         "homeState": 1,
         "midterms": 0.5,
         "govFormer": 0.85,
-        "lastElection": 1
+        "lastElection": 0
       },
       "Kamala Harris": {
         "national": 1,
@@ -315,7 +324,7 @@
         "national": 1,
         "homeState": 0.5,
         "govFormer": 0.85,
-        "lastElection": 1
+        "lastElection": 0
       },
       "Cory Booker": {
         "congress": 1,
@@ -361,7 +370,7 @@
       },
       "Glenn Youngkin": {
         "govFormer": 0.7,
-        "lastElection": 0.5
+        "lastElection": 0
       },
       "Josh Hawley": {
         "congress": 1,
@@ -411,7 +420,32 @@
         "Rick Scott",
         "Josh Hawley"
       ]
-    }
+    },
+    "lastElectionSince": 2022,
+    "lastElectionYear": {
+      "Pete Buttigieg": 2015,
+      "Kamala Harris": 2024,
+      "Mark Kelly": 2022,
+      "Gavin Newsom": 2022,
+      "Andy Beshear": 2023,
+      "Rahm Emanuel": 2015,
+      "Gretchen Whitmer": 2022,
+      "Marco Rubio": 2022,
+      "JD Vance": 2024,
+      "Ron DeSantis": 2022,
+      "Ted Cruz": 2024,
+      "Glenn Youngkin": 2021,
+      "Josh Hawley": 2024,
+      "Rick Scott": 2024
+    },
+    "_lastElection": "Their last general election before 2026. An election before lastElectionSince reads 0 (it's too old to say anything). The test suite checks every reading against lastElectionYear.",
+    "officeCarries": {
+      "Glenn Youngkin": "term_limit",
+      "Gavin Newsom": "term_limit",
+      "Ron DeSantis": "term_limit",
+      "Andy Beshear": "term_limit"
+    },
+    "_officeCarries": "A governor who leaves because of term limits, or anyone who resigns (a 'resigned' news row), keeps their last job at full weight as current office instead of half weight as former office, as long as they hold no other office. Leaving that way says nothing against running."
   },
   "polls": {
     "trackingStarts": "2026-10-28",

@@ -132,14 +132,16 @@
             <tr><td>4</td><td>Current office (Government Ranking)</td><td class="n">1.00</td><td>Strength</td></tr>
             <tr><td>5</td><td>2026 midterms</td><td class="n">1.25</td><td>Strength</td></tr>
             <tr><td>6</td><td>Early state trips, each state</td><td class="n">1.50</td><td>Intent</td></tr>
+            <tr><td>6</td><td>Resigned: gave up a government job before the term or post was up</td><td class="n">1.50</td><td>Intent</td></tr>
             <tr><td>7</td><td>Statement</td><td class="n">2.00</td><td>Intent</td></tr>
           </tbody>
         </table></div>
         <p>The key states for trips are Iowa, New Hampshire, South Carolina, Nevada, Ohio, Texas, Michigan and Pennsylvania. Each state counts once. A trip to their own home state doesn't count.</p>
         <h3>Government Ranking</h3>
         <p>Current office and former office read the same ladder: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0. The current office counts at full weight (1.00). A former office counts at half weight (0.50), and only when it ranks above the job they hold now. A former vice president who holds no office today reads 0 on current office and 1.00 on former office.</p>
+        <p>Two ways of leaving office don't count against anyone. A governor who leaves because of term limits keeps that job at full weight as current office, because the end of a term says nothing about running. Someone who resigns also keeps the job at full weight, and the resignation itself counts as intent (1.50 points): giving up a job early is a step toward running.</p>
         <h3>Last election</h3>
-        <p>Their last general election before 2026: won by 10 or more reads +1, won by less reads +0.5, lost by less than 10 reads −0.5, lost by 10 or more reads −1. Anyone who was on the 2026 ballot is scored by the 2026 midterms instead, so the same race never counts twice.</p>
+        <p>Their last general election before 2026, if it was in 2022 or later: won by 10 or more reads +1, won by less reads +0.5, lost by less than 10 reads −0.5, lost by 10 or more reads −1. An election before 2022 reads 0, because a race from years ago says little about strength today. Anyone who was on the 2026 ballot is scored by the 2026 midterms instead, so the same race never counts twice.</p>
         <h3>Kinds</h3>
         <p>Signals come in two kinds. Intent signals show whether someone is getting ready to run. Strength signals show whether they could win. Intent counts two and a half times as much as strength. A trip to New Hampshire says more about running than a good poll does.</p>
         <p>The math works on a scale called log odds. You don't need to know it to read the site. This table shows what intent points do to someone starting at 25%.</p>
@@ -196,7 +198,7 @@
 
       <article id="simulations">
         <h2>Simulations</h2>
-        <p>The maze gives each candidate a chance. Then the site runs that chance 11,111 times. In each run, a random number is drawn. If it lands under the chance, the candidate declares in that run. If not, they don't.</p>
+        <p>The weights give each candidate a chance. Then the site runs that chance 11,111 times. In each run, a random number is drawn. If it lands under the chance, the candidate declares in that run. If not, they don't.</p>
         <p>The share of runs where they declare is the number on the card, and the card says how many runs that was. "7,858 of 11,111 simulations" means 7,858 runs where Kamala Harris declared and 3,253 where she didn't, or 70.7%.</p>
         <p>The random numbers are seeded by the candidate's name, so the same inputs always give the same count. Anyone can rerun them and get the same answer. The profile shows the runs as 100 squares: green for yes, red for no. Each square is about 111 runs.</p>
         <p>These odds reflect the site's stated weights. They are not observed base rates. Nobody has measured how often a person in each situation goes on to run, so the weights are my judgment, written down before the data they score.</p>
@@ -236,7 +238,7 @@
             <tr><td>Government Ranking</td><td class="n">1.25</td><td>The highest office held, on the ladder above</td></tr>
             <tr><td>Coalition backing</td><td class="n">1.25</td><td>Strong 1, solid 0.66, some 0.33, little 0</td></tr>
             <tr><td>Previous nomination</td><td class="n">1.00</td><td>Was the nominee 1, ran before 0.5, never ran 0</td></tr>
-            <tr><td>Last election</td><td class="n">0.50</td><td>Their last general election, from −1 to +1, moved onto a 0 to 1 scale</td></tr>
+            <tr><td>Last election</td><td class="n">0.50</td><td>Their last general election since 2022, from −1 to +1, moved onto a 0 to 1 scale (older elections sit in the middle at 0.5)</td></tr>
           </tbody>
         </table></div>
         <p>The weighted readings make a forecast strength from 0 to 1. The forecast share is 45 times that strength squared, so stronger candidates pull away faster than weaker ones.</p>
@@ -339,7 +341,7 @@
         <h2>Estimates</h2>
         <p>These are the places where I made a judgment call instead of using measured data. I'm listing all of them so you can weigh them yourself.</p>
         <ul class="about-list dots">
-          <li>Each candidate's standing in the maze, like "national figure" or "won their own midterm race."</li>
+          <li>Each candidate's standing, like "national figure" or "won their own midterm race."</li>
           <li>The Government Ranking ladder and the last election readings.</li>
           <li>The starting point of 25% for everyone in Presidential Probability.</li>
           <li>The Viability Market forecast readings: name recognition, coalition backing and previous nomination.</li>
