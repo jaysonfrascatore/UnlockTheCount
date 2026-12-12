@@ -143,6 +143,19 @@ Drop a file in and push; it shows up on the next load. Anyone without a photo sh
 Current field: Ossoff, Ocasio-Cortez, Buttigieg, Harris, Kelly, Newsom, Beshear, Shapiro, Pritzker,
 Booker, Whitmer, Rubio, Vance, DeSantis, Carlson, Trump_Jr, Cruz, Youngkin, Hawley.
 
+## The Daily Unlock
+
+What happened in the 2028 field each day, at `daily-unlock/` (first item under Candidate Watch). Each month has its own
+page (`daily-unlock/2026-12/`) and each year a page that lists its months (`daily-unlock/2026/`).
+
+- Items come from `public/data/news.csv` (candidate rows and election rows from November 2026 on).
+- `public/data/daily-unlock.csv`: one row per daily news check. Columns: date, checked (time), summary, added
+  (`YYYY-MM-DD Full Name`, separated by `;`), moved, left_out (separated by `|`).
+- `public/data/monthbook/YYYY-MM.md`: the monthly summary. The header holds `blurb:` (the month card) and
+  `notable:` lines (`date | title | note`). Below it, plain paragraphs; `[text](url)` makes a link. Edit it any time.
+- `python3 tools/build_daily_unlock.py` makes the page folders. `tools/sync_fallback.py` runs it, so a new month's page
+  appears with the first daily check of that month.
+
 ## In the News
 
 The In the News page reads `public/data/press.csv`. Add one row per story:

@@ -134,14 +134,14 @@
     const host = document.querySelector(sel); if (!host) return;
     const CO0 = await counties(), CO = { states: {} };
     CSTATES.forEach(ab => { if (CO0.states[ab]) CO.states[ab] = CO0.states[ab]; });
-    const S = { view: "forecast", party: "D", cstate: null, brush: null, zoom: null, picks: { D: {}, R: {} }, cpicks: { D: {}, R: {} }, base: {}, sim: {} };
+    const S = { view: "predict", party: "D", cstate: null, brush: null, zoom: null, picks: { D: {}, R: {} }, cpicks: { D: {}, R: {} }, base: {}, sim: {} };
     const listOf = p => [...M[p]].sort((a, b) => b.odds - a.odds);
     const colorOf = c => window.candColor ? candColor(c.name) : "#8c949e";
     const byName = n => M.all.find(c => c.name === n);
 
     host.innerHTML = `<div class="pt-tool">
       <div class="pt-bar">
-        <div class="pseg" id="ptView" role="tablist" aria-label="View"><button type="button" data-v="forecast" class="on">Forecast</button><button type="button" data-v="predict">Predictions</button></div>
+        <div class="pseg" id="ptView" role="tablist" aria-label="View"><button type="button" data-v="forecast">Forecast</button><button type="button" data-v="predict" class="on">Predictions</button></div>
         <div class="pseg" id="ptParty" role="tablist" aria-label="Party"><button type="button" data-p="D" class="on">Democratic Primary</button><button type="button" data-p="R">Republican Primary</button></div>
         <div class="pt-savewrap"><button type="button" class="pt-save" id="ptShot" aria-expanded="false" aria-controls="ptSaveMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Save map</button>
               <div class="pt-savemenu" id="ptSaveMenu" hidden><span class="lbl">Download as</span><button type="button" data-theme="dark">Night version</button><button type="button" data-theme="light">Day version</button></div></div>

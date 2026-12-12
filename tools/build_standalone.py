@@ -43,6 +43,10 @@ import json
 ALL = [("index.html", "landing", ""), ("unlock/index.html", "unlock", "unlock/"), ("candidates/index.html", "candidates", "candidates/"), ("polls/index.html", "polls", "polls/"),
        ("matchups/index.html", "matchups", "matchups/"), ("tools/index.html", "tools", "tools/"), ("trackers/index.html", "trackers", "trackers/"), ("trackers/all-or-filibuster/index.html", "filibuster", "trackers/all-or-filibuster/"), ("trackers/potential-presidency-hall/index.html", "pp-hall", "trackers/potential-presidency-hall/"), ("trackers/impeachment/index.html", "impeachment", "trackers/impeachment/"), ("trackers/impeachment/hegseth/index.html", "imp-hegseth", "trackers/impeachment/hegseth/"), ("trackers/impeachment/trump/index.html", "imp-trump", "trackers/impeachment/trump/"), ("trackers/schedules/index.html", "schedules", "trackers/schedules/"), ("trackers/electoral-votes/index.html", "electoral", "trackers/electoral-votes/"), ("trackers/retirements/index.html", "retirements", "trackers/retirements/"), ("matchups/harris-vs-vance/index.html", "mu-harris-vs-vance", "matchups/harris-vs-vance/"), ("matchups/harris-vs-rubio/index.html", "mu-harris-vs-rubio", "matchups/harris-vs-rubio/"), ("matchups/newsom-vs-vance/index.html", "mu-newsom-vs-vance", "matchups/newsom-vs-vance/"), ("matchups/newsom-vs-rubio/index.html", "mu-newsom-vs-rubio", "matchups/newsom-vs-rubio/"), ("methodology/index.html", "methodology", "methodology/"), ("contact/index.html", "contact", "contact/"), ("press/index.html", "press", "press/"), ("privacy/index.html", "privacy", "privacy/"),
        ("dates/index.html", "dates", "dates/"), ("florida/index.html", "florida", "florida/")]
+# The Daily Unlock: the hub plus each month and year folder
+ALL += [("daily-unlock/index.html", "daily-unlock", "daily-unlock/")] + [
+    (f"daily-unlock/{d.name}/index.html", "du-" + d.name, f"daily-unlock/{d.name}/")
+    for d in sorted((pub / "daily-unlock").iterdir()) if (d / "index.html").exists()]
 ALL_LINKS = {href: "ktr:" + view for _, view, href in ALL}
 BRIDGE = """<script>
 window.FORCE_FALLBACK = true; window.STANDALONE_LINKS = %s; window.STANDALONE_OTHER = "ktr:other"; %s
