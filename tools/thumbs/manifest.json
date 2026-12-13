@@ -122,6 +122,19 @@
     "Pete Buttigieg"
    ],
    "change": "keep"
+  },
+  {
+   "file": "public/thumbs/viewers-vote.jpg",
+   "what": "Share image for the Viewer's Vote link (sample ballot)",
+   "people": [
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Pete Buttigieg",
+    "JD Vance",
+    "Marco Rubio",
+    "Ron DeSantis"
+   ],
+   "change": "swap the {{file:public/photos/...}} placeholder and name in tools/thumbs/templates/viewers-vote.html, then build.js"
   }
  ],
  "no_presidential_candidates": [
