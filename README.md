@@ -156,6 +156,28 @@ page (`daily-unlock/2026-12/`) and each year a page that lists its months (`dail
 - `python3 tools/build_daily_unlock.py` makes the page folders. `tools/sync_fallback.py` runs it, so a new month's page
   appears with the first daily check of that month.
 
+## Viewer’s Vote
+
+The weekly reader poll at `viewers-vote/`, with a card on the home page (under the stats) and on Unlock The Data.
+
+- Three questions: party (Democrat, Republican or Independent), a primary pick, and Trump job approval. Independents see
+  both primaries side by side and pick from one. Undecided is on both ballots.
+- Weeks run Monday 12:00 a.m. to Sunday 11:59 p.m. Eastern. One vote per device per week (a random code in the browser and
+  a cookie), and at most 25 votes per network per week.
+- The ballot is everyone in `public/data/primary.json` who is still in the race, ordered by Presidential Probability. A
+  candidate who drops out, rules out a run or runs for another office leaves the ballot on the next deploy.
+- Results show once 25 votes are in for the week. The weekly goal climbs 50, 75, 100, 150, 300, 500, 750, 1,000; after
+  1,000 the page says the goal has been reached and voting stays open.
+- The average across weeks: each week counts by its votes, capped at twice a typical week, and a week under 25 votes
+  counts at half. Inside a week, no single day counts for more than twice a typical day.
+- The vote server is `worker/index.js` (a Cloudflare Worker with one Durable Object and its own SQLite database, set up in
+  `wrangler.jsonc`). Cloudflare creates the database on the first deploy; there's nothing to set up by hand.
+- Every day at 05:20 UTC the **Viewer's Vote** workflow saves `public/data/viewers-vote/`: `votes.csv` (every vote, no
+  device data), `weeks.csv` (totals and winners by week), `weekly.csv` (each candidate by week, split by D, R and I),
+  `candidates.csv` (all-time totals), `daily.csv` and `hourly.csv` (Eastern Time). The live files are also at
+  `https://unlockthecount.com/api/vote/export/<name>.csv`.
+- Testing on a computer: `npx wrangler dev` serves the site and the vote server at `localhost:8787`.
+
 ## In the News
 
 The In the News page reads `public/data/press.csv`. Add one row per story:

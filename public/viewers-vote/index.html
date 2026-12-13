@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer’s Vote</title>
+<link rel="canonical" href="https://unlockthecount.com/viewers-vote/">
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://unlockthecount.com/og.png?v=20261209">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://unlockthecount.com/og.png?v=20261209">
+<meta name="description" content="Cast your weekly vote for your choice of candidate. A new Viewer’s Vote each week, Monday through Sunday, with weekly winners and an average across every week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2556060102691993" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../" data-active="vote"></header>
+<main>
+<section class="vv-hero">
+  <div class="wrap">
+    <div class="eyebrow">Unlock The Data · Viewer’s Vote</div>
+    <h1>Viewer’s Vote</h1>
+    <p>Cast your weekly vote for your choice of candidate.</p>
+    <div class="vv-pills">
+      <span class="vv-pill">This week: <span id="vvWeek">…</span></span>
+      <span class="vv-pill">Voting closes Sunday at <b>11:59 p.m. ET</b> · <span class="vv-cd" id="vvClose"></span></span>
+      <span class="vv-pill">One vote per device each week</span>
+    </div>
+  </div>
+</section>
+<div class="vv-wrap" id="vvApp">
+  <div id="vvBallot"><div class="vv-card vv-q"><p class="vv-sub">Loading the ballot…</p></div></div>
+  <div class="vv-card" style="padding:22px 36px"><div id="vvGoal"></div></div>
+  <div id="results" style="display:grid;gap:26px"><div id="vvResults" style="display:grid;gap:26px"></div></div>
+</div>
+</main>
+
+<footer data-footer data-root="../"></footer>
+
+<script>window.PAGE_ROOT = "../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/market.js"></script>
+<script src="../assets/viewers-vote.js"></script>
+</body>
+</html>

@@ -28,6 +28,7 @@ const TOOLS = [
   { key: "Races",           name: "Senate 2028",         page: "matchups/#senate",         desc: "Probability tracker and path to the majority.", status: "soon" },
   { key: "Matchups",     name: "Electoral Analysis",  page: "matchups/#forecast",    desc: "The 2028 forecast, simulations and a build-your-own map.", status: "beta" },
   { key: "Matchups",     name: "Primary Map",         page: "matchups/#primary",     desc: "Pick a winner in every state for each party's primary.", status: "beta" },
+  { key: "Polls",           name: "Viewer’s Vote",       page: "viewers-vote/",         desc: "Cast your weekly vote for your choice of candidate.", status: "live" },
   { key: "Polls",           name: "Polling Averages",    page: "polls/",                desc: "Primary and general polls, weighted by pollster grade.", status: "beta" },
   { key: "Candidates", name: "Endorsement Tracker", page: "candidates/#endorsements", desc: "Every governor, senator and House endorsement, logged.", status: "soon" },
   { key: "Candidates", name: "Dropout Wall",        page: "candidates/#dropouts",  desc: "Every campaign that ended, and when.", status: "beta" },

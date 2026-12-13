@@ -38,6 +38,7 @@ window.SITE = {
     ] },
     { id: "data",       label: "Unlock The Data", href: "unlock/", all: true, children: [
       { id: "polls",    label: "Polls",    href: "polls/",    note: "National primary averages" },
+      { id: "vote",     label: "Viewer’s Vote", href: "viewers-vote/", note: "Cast your weekly vote" },
       { id: "matchups", label: "Matchups", href: "matchups/", note: "The forecast, the EVPC and every map" },
       { id: "dates",    label: "Dates",    href: "dates/",    note: "Deadlines, debates and primaries" },
       { id: "florida",  label: "Florida",  href: "florida/",  note: "Home of the Florida Vote Tracker" }

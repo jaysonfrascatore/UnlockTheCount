@@ -1,0 +1,42 @@
+# Viewer's Vote: saves the votes to CSV once a day.
+# Runs every day at 05:20 UTC (12:20 a.m. ET in winter, 1:20 a.m. ET in summer), so the day before is complete,
+# and on Mondays the week before is complete too. It can also be started by hand: Actions > Viewer's Vote > Run workflow.
+# The files land in public/data/viewers-vote/. No device or network data is ever in them.
+name: Viewer's Vote
+
+on:
+  schedule:
+    - cron: "20 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viewers-vote
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the CSVs from the vote server
+        run: |
+          set -e
+          mkdir -p public/data/viewers-vote
+          for f in votes weeks weekly candidates daily hourly; do
+            curl -fsS --retry 3 --retry-delay 10 "https://unlockthecount.com/api/vote/export/$f.csv" -o "public/data/viewers-vote/$f.csv.new"
+            head -1 "public/data/viewers-vote/$f.csv.new" | grep -q , || { echo "$f.csv came back empty or broken"; exit 1; }
+            mv "public/data/viewers-vote/$f.csv.new" "public/data/viewers-vote/$f.csv"
+          done
+          echo "Votes saved: $(($(wc -l < public/data/viewers-vote/votes.csv) - 1))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898499+github-actions[bot]@users.noreply.github.com"
+          git add public/data/viewers-vote
+          if git diff --cached --quiet; then echo "No new votes."; exit 0; fi
+          git commit -m "Viewer's Vote: daily CSV ($(TZ=America/New_York date -d yesterday +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main
