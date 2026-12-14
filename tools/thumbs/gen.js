@@ -53,6 +53,39 @@ const delCard=`<div class="hd"><span class="t">Delegates</span><span class="ex">
 <div style="height:96px"></div>`;
 fs.writeFileSync(OUT+'mu-primary.html',head+fan(rCard,dCard,delCard)+end);
 
+// ---------- Tools: Primary Path (link preview for /tools/?tool=path) ----------
+// Example maps only, for the early states through Super Tuesday. Change a name in PP and the color follows.
+{
+const PP={H:'Kamala Harris',N:'Gavin Newsom',B:'Pete Buttigieg',V:'JD Vance',R:'Marco Rubio',S:'Ron DeSantis'};
+const PC=Object.fromEntries(Object.entries(PP).map(([k,n])=>[k,col(n)]));
+const pd={SC:'H',NV:'H',NH:'B',NM:'H',MI:'N',VA:'H',CA:'N',TX:'H',NC:'H',MA:'N',MN:'B',CO:'N',TN:'H',AL:'H',OK:'H',AR:'H',UT:'B',ME:'B',VT:'B'};
+const pr={IA:'V',NH:'R',NV:'R',SC:'V',CA:'R',TX:'S',NC:'V',TN:'V',AL:'V',VA:'R',OK:'S',AR:'V',UT:'R',MA:'R',MN:'V',CO:'S',ME:'R',VT:'R'};
+const tally=(m,k)=>Object.values(m).filter(v=>v===k).length;
+const leg=(m,keys)=>keys.map(k=>`<div class="pl" style="--c:${PC[k]}"><img src="${photo(PP[k])}"><span>${lastName(PP[k])}</span><b>${tally(m,k)}</b></div>`).join('');
+const pcard=(title,m,keys,top)=>`<div class="pcard" style="top:${top}px"><div class="hd"><span class="t">${title}</span><span class="ex">Example</span></div>
+<div class="pin"><div class="pm">${map(st=>m[st]&&PC[m[st]],{sw:1.1})}</div><div class="pls"><div class="plh">States won</div>${leg(m,keys)}</div></div></div>`;
+const css=`<style>
+.L{position:absolute;left:84px;top:96px;width:470px}
+.eb{display:flex;align-items:center;gap:14px;font:600 16px Manrope;letter-spacing:.32em;color:#c9a24a;text-transform:uppercase}.eb img{width:36px;height:36px}
+h1{margin:34px 0 0;font:500 112px/0.98 "Cormorant Garamond";color:transparent;background:linear-gradient(180deg,#f3dfa2,#c9a24a 55%,#9a7630);-webkit-background-clip:text;background-clip:text}
+.sub{margin:30px 0 0;font:400 25px/1.42 Manrope;color:#e7dfcf;max-width:470px}
+.url{position:absolute;left:84px;bottom:66px;font:600 17px Manrope;letter-spacing:.24em;color:#c9a24a}
+.pcard{position:absolute;left:566px;width:574px;height:244px;border-radius:18px;background:linear-gradient(180deg,#1c1812,#120f0b);border:1px solid rgba(201,162,74,.45);box-shadow:0 30px 60px rgba(0,0,0,.65);padding:16px 18px;color:#efe6d3}
+.pcard .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pcard .t{font:700 12px Manrope;letter-spacing:.2em;text-transform:uppercase;color:#c9a24a}
+.pcard .ex{font:700 10px Manrope;letter-spacing:.16em;text-transform:uppercase;color:#9b927f;border:1px solid #4a4130;border-radius:999px;padding:3px 8px}
+.pin{display:flex;gap:18px;align-items:center}.pm{width:318px;height:190px;flex:none}
+.pls{flex:1;display:flex;flex-direction:column;gap:12px}
+.plh{font:700 10.5px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#9b927f}
+.pl{display:flex;align-items:center;gap:10px;font:700 15px Manrope;color:#efe6d3}
+.pl img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2.5px solid var(--c);background:#2b3f8c}
+.pl span{flex:1}.pl b{font:800 22px/1 Manrope;color:var(--c);font-variant-numeric:tabular-nums}
+</style>`;
+const rings=uri(path.join(__dirname,'assets/rings.png'));
+fs.writeFileSync(OUT+'tool-primary-path.html',head.replace('</style>','</style>'+css)+`<div class="L"><div class="eb"><img src="${rings}">Tools</div><h1>Primary<br>Path</h1><p class="sub">Build a primary map from the early states through Super Tuesday.</p></div><div class="url">UNLOCKTHECOUNT.COM</div>`
+ +pcard('Democratic Primary',pd,['H','N','B'],60)+pcard('Republican Primary',pr,['V','R','S'],326)+end);
+}
+
 // ---------- Forecast: three of the 11,111 simulations ----------
 const simCard=(s,label)=>{const d=s.d,r=538-d;const res=d>=270?`<span style="color:#6f9be8">D ${d}</span> <span style="color:#9b927f">·</span> <span style="color:#e07a7a">R ${r}</span>`:d===269?`<span style="color:#c9a24a">269–269</span>`:`<span style="color:#e07a7a">R ${r}</span> <span style="color:#9b927f">·</span> <span style="color:#6f9be8">D ${d}</span>`;
  return `<div class="hd"><span class="t">Simulation ${s.k.toLocaleString()} of ${sims.n.toLocaleString()}</span></div><div class="mp">${map(st=>s.w[st]==='D'?DEM:s.w[st]==='R'?REP:null)}</div>

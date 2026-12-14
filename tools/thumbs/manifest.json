@@ -124,6 +124,19 @@
    "change": "keep"
   },
   {
+   "file": "public/thumbs/tool-primary-path.jpg",
+   "what": "Tools: Primary Path share image (example maps, the PP block in tools/thumbs/gen.js)",
+   "people": [
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Pete Buttigieg",
+    "JD Vance",
+    "Marco Rubio",
+    "Ron DeSantis"
+   ],
+   "change": "edit the names in PP on the Primary Path block of tools/thumbs/gen.js, then build.js"
+  },
+  {
    "file": "public/thumbs/viewers-vote.jpg",
    "what": "Share image for the Viewer's Vote link (sample ballot)",
    "people": [

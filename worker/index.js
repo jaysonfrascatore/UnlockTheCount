@@ -12,6 +12,10 @@
    POST /api/vote                      { device, affiliation, ballot, candidate, approval }
    GET  /api/vote/export/<name>.csv    votes, weeks, weekly, candidates, daily, hourly
                                        (the daily GitHub Action saves these to public/data/viewers-vote/)
+
+   It also answers /tools/ so a shared link shows the right tool in its preview: link previews never see
+   the part after "#", so the Tools page keeps its address as /tools/?tool=path or /tools/?tool=chain,
+   and this swaps that page's title, description and preview image to match (see TOOL_SHARE).
    ========================================================= */
 
 const AFFILIATIONS = ["D", "R", "I"];
@@ -76,10 +80,35 @@ async function lineup(env, origin) {
   return list;
 }
 
+/* ---------- Tools: a preview per tool ---------- */
+const SITE = "https://unlockthecount.com";
+const TOOL_SHARE = {
+  chain: { title: "Dropout Chain", image: "/thumbs/tool-dropout-chain.jpg",
+    text: "Take candidates out of a primary and follow their voters to the field that's left." },
+  path: { title: "Primary Path", image: "/thumbs/tool-primary-path.jpg?v=20261214",
+    text: "Build a primary map from the early states through Super Tuesday and watch the nomination odds move." }
+};
+async function toolsPage(request, env, url) {
+  const res = await env.ASSETS.fetch(request);
+  const t = TOOL_SHARE[url.searchParams.get("tool")];
+  if (!t || !res.ok || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  const link = `${SITE}/tools/?tool=${url.searchParams.get("tool")}`, img = SITE + t.image;
+  const set = v => ({ element(el) { el.setAttribute("content", v); } });
+  return new HTMLRewriter()
+    .on("title", { element(el) { el.setInnerContent(t.title); } })
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute("href", link); } })
+    .on('meta[name="description"]', set(t.text))
+    .on('meta[property="og:image"]', set(img))
+    .on('meta[name="twitter:image"]', set(img))
+    .on("head", { element(el) { el.append(`<meta property="og:title" content="${t.title} · Unlock The Count"><meta property="og:description" content="${t.text.replace(/"/g, "&quot;")}"><meta property="og:url" content="${link}">`, { html: true }); } })
+    .transform(res);
+}
+
 /* ---------- The Worker ---------- */
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/tools/" || url.pathname === "/tools/index.html") return toolsPage(request, env, url);
     if (!url.pathname.startsWith("/api/vote")) return env.ASSETS.fetch(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204 });
     const stub = env.VOTES.get(env.VOTES.idFromName("main"));

@@ -4755,7 +4755,8 @@ loadMarket().then(M => {
     panels.forEach(p => p.hidden = p.dataset.tab !== tab);
     $("#toolTitle").textContent = TOOL_HEAD[tab][0]; $("#toolLead").textContent = TOOL_HEAD[tab][1];
     if (!done[tab]) { done[tab] = true; RENDER[tab](); }
-    if (push) try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+    // The address becomes /tools/?tool=path (or chain, dis): link previews never see a "#", so this is the link that shares with the right picture
+    if (push) try { history.replaceState(null, "", location.pathname + "?tool=" + tab); } catch (e) {}
     const on = $("#toolTabs .on"); if (on) centerInRow(on);
   };
   tabs.forEach(b => b.addEventListener("click", () => open(b.dataset.tab, true)));
@@ -4769,9 +4770,13 @@ loadMarket().then(M => {
   const stOf = t => { const m = /^path-([A-Z]{2})$/.exec(t); return m ? m[1] : null; };
   const fromHash = () => { const t = location.hash.slice(1), st = stOf(t);
     if (st) { window.PT_FOCUS = st; open("path"); if (window.ptFocus) { window.PT_FOCUS = null; window.ptFocus(st); } return; }
-    if (RENDER[t]) open(t); else if (/^(maze|launch|road)$/.test(t)) open("chain", true); };
+    if (RENDER[t]) open(t, true); else if (/^(maze|launch|road)$/.test(t)) open("chain", true); };
   window.addEventListener("hashchange", fromHash);
-  { const t = location.hash.slice(1), st = stOf(t); if (st) window.PT_FOCUS = st; open(st ? "path" : RENDER[t] ? t : "chain", /^(maze|launch|road)$/.test(t)); }
+  // ?tool=path opens a tool too; #path, #chain and #dis still work and the address switches to ?tool=
+  { const t = location.hash.slice(1), st = stOf(t), q = new URLSearchParams(location.search).get("tool");
+    if (st) window.PT_FOCUS = st;
+    const tab = st ? "path" : RENDER[t] ? t : RENDER[q] ? q : "chain";
+    open(tab, /^(maze|launch|road)$/.test(t) || !!RENDER[t]); }
   PDP.route();
 });
 </script>
