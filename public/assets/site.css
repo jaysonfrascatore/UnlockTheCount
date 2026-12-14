@@ -1834,12 +1834,10 @@ svg.yn-trend{touch-action:pan-y}
 @media (max-width:900px){.pt-if td,.pt-if th{padding:8px 6px;font-size:12.5px}}
 
 /* Yes and no bars, with photos */
-.yn-tabs{margin:0 auto 22px;display:flex;width:max-content;max-width:100%}
 .yn-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 auto 10px;max-width:980px}
 .yn-pick .lbl{width:100%;text-align:center;margin-bottom:2px}
 .yn-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:600 12.5px var(--sans);cursor:pointer}
 .yn-chip.on{background:#008000;border-color:#008000;color:#fff}
-.yn-explain{text-align:center;max-width:720px;margin:8px auto 22px}
 .yn-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .yn-col{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--panel),var(--bg-2));padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .yn-h{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
@@ -1955,12 +1953,7 @@ svg.yn-trend{touch-action:pan-y}
 .yn-n a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis}
 .yn-n a:hover{color:var(--gold)}
 .yn-n em.no{color:#e0404f}
-.yn-yn{display:inline-flex;gap:4px;margin-top:5px}
-.yn-yn button{border:1px solid var(--line-2);background:transparent;color:var(--ink-2);font:800 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;cursor:pointer}
-.yn-yn button.on.y{background:#008000;border-color:#008000;color:#fff}
-.yn-yn button.on.n{background:#d90429;border-color:#d90429;color:#fff}
 .yn-row.out .yn-ph{filter:grayscale(1);opacity:.6}
-.yn-reset{border:0;background:transparent;color:var(--gold);font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;margin-left:6px}
 
 .mz-box .mz-wall{fill:none;stroke:color-mix(in srgb,var(--gold) 38%,transparent);stroke-width:3;stroke-linecap:round}
 .mz-box .mz-out{fill:none;stroke:var(--gold);stroke-width:3.5;stroke-linecap:round}

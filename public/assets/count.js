@@ -643,84 +643,26 @@ function renderPollTile(sel, M){
   host.innerHTML = side("D") + side("R");
 }
 
-/* ---------- Scenarios: Current Scenario and Simulated Announcements ----------
-   Mark anyone Yes (they announce) or No (they rule it out). Everyone else in their party shifts.
-   How much depends on two things:
-     closeness: from the lane map (config/model.json, stage2). The same coalition reads 1,
-                very different ones read near 0. No lane map entry reads 0.35.
-     stature:   0.6 × Government Ranking (highest office held) + 0.4 × forecast share against
-                the strongest in the party. A former VP reads near 1; someone never elected
-                gets only the name-recognition part.
-   A Yes moves each other candidate by −1.5 × closeness × the announcer's stature
-   × (1 − 0.7 × their own stature), on the log-odds scale, so a big name is hard to scare off.
-   A No moves them the other way at half that size. */
-const ANNOUNCE_CROWD = 1.5, RULEOUT_SHARE = 0.5, LANE_SIGMA = 0.6, NO_LANE = 0.35, STATURE_OFFICE = 0.6, SELF_GUARD = 0.7;
-function closeness(p, a, b){
-  const L = window.PRIMARY_RULES && PRIMARY_RULES.parties[p] && PRIMARY_RULES.parties[p].lanes, x = L && L[a], y = L && L[b];
-  if (!x || !y) return NO_LANE;
-  const d2 = x.reduce((t, v, i) => t + (v - y[i]) ** 2, 0) / x.length;
-  return Math.exp(-d2 / (2 * LANE_SIGMA * LANE_SIGMA));
-}
-function stature(c, top){
-  const st = MAZE.standing[c.name] || {};
-  return STATURE_OFFICE * Math.max(st.govCurrent || 0, st.govFormer || 0) + (1 - STATURE_OFFICE) * forecastShare(c, c.pct) / top;
-}
-function announceScenario(M, pick){
-  const out = {}, logit = q => Math.log(q / (1 - q)), inv = x => 1 / (1 + Math.exp(-x));
-  ["D", "R"].forEach(p => {
-    const list = M[p], top = Math.max(...list.map(c => forecastShare(c, c.pct))), S = {};
-    list.forEach(c => S[c.name] = stature(c, top));
-    list.forEach(c => {
-      const mine = pick.get(c.name);
-      if (mine === "yes" || c.status === "declared") { out[c.name] = 1; return; }
-      if (mine === "no") { out[c.name] = 0; return; }
-      let x = logit(Math.min(0.999, Math.max(0.001, c.launch)));
-      list.forEach(a => {
-        const v = pick.get(a.name); if (a === c || !v) return;
-        const k = ANNOUNCE_CROWD * closeness(p, a.name, c.name) * S[a.name] * (1 - SELF_GUARD * S[c.name]);
-        x += v === "yes" ? -k : k * RULEOUT_SHARE;
-      });
-      out[c.name] = inv(x);
-    });
-  });
-  return out;
-}
+/* ---------- Current Scenario: each candidate's Presidential Probability today, as a yes and no bar ---------- */
 /* Yes and no bars with photos, like The 29th Vote. opts: { top } */
 const YES = "#008000", NO = "#d90429";
 function renderYesNo(sel, M, opts = {}){
   const host = document.querySelector(sel); if (!host) return;
-  const st = { mode: "current", pick: new Map() };
   const short = dispName;
-  const draw = () => {
-    const sim = st.mode === "sim", sc = sim ? announceScenario(M, st.pick) : null;
-    const val = c => sc ? simulateDeclare(c.name, sc[c.name]).odds * 100 : c.odds;
-    const col = p => {
-      const list = [...M[p]].sort((a, b) => c0(b) - c0(a)).slice(0, opts.top || 99);
-      function c0(c){ return sim ? c.odds : val(c); }   // keep the order steady while you click
-      return `<div class="yn-col"><h3 class="yn-h ${p}">${PARTY_NAME[p] === "Democratic" ? "Democrats" : "Republicans"}</h3>${list.map(c => {
-        const v = val(c), d = v - c.odds, mine = st.pick.get(c.name), src = photoSrc(c.id);
-        const active = v >= 99.95 || c.status === "declared", out = (sim && mine === "no") || isOut(c);
-        return `<div class="yn-row ${active ? "ann" : ""} ${out ? "out" : ""}">
-          <div class="yn-who"><a class="yn-ph ${c.party || ""}" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
-            <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}
-            ${sim && c.status !== "declared" ? `<span class="yn-yn" role="group" aria-label="Does ${c.name} run?"><button type="button" data-n="${c.name}" data-v="yes" class="${mine === "yes" ? "on y" : ""}" aria-pressed="${mine === "yes"}">Yes</button><button type="button" data-n="${c.name}" data-v="no" class="${mine === "no" ? "on n" : ""}" aria-pressed="${mine === "no"}">No</button></span>` : ""}</span></div>
-          <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
-            <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 14 ? v.toFixed(1) + "%<small> Yes</small>" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 14 ? (100 - v).toFixed(1) + "%<small> No</small>" : ""}</span></i>
-          </div>
-          <span class="yn-d ${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "yes" : "no") : ""}">${sim && !mine && Math.abs(d) >= 0.05 ? (d > 0 ? "Yes" : "No") + " +" + +Math.abs(d).toFixed(1) : ""}</span>
-        </div>`; }).join("")}</div>`;
-    };
-    const yes = [...st.pick].filter(x => x[1] === "yes").map(x => x[0]), no = [...st.pick].filter(x => x[1] === "no").map(x => x[0]);
-    const words = a => a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
-    host.innerHTML = `<div class="pseg yn-tabs" role="tablist" aria-label="Scenario"><button type="button" data-m="current" class="${!sim ? "on" : ""}" role="tab" aria-selected="${!sim}">Current Scenario</button><button type="button" data-m="sim" class="${sim ? "on" : ""}" role="tab" aria-selected="${sim}">Simulated Announcements</button></div>
-      ${sim ? `<p class="note yn-explain">${st.pick.size ? [yes.length ? `${words(yes)} ${yes.length > 1 ? "announce" : "announces"}.` : "", no.length ? `${words(no)} ${no.length > 1 ? "rule" : "rules"} it out.` : ""].join(" ") + " Everyone else in the party shifts, most of all those with the same coalition. Big names barely move, and someone who has never held office moves others less." : "Mark anyone Yes or No next to their name. Everyone else in their party shifts, and the change shows next to each bar."}${st.pick.size ? ` <button type="button" class="yn-reset">Clear</button>` : ""}</p>` : ""}
-      <div class="yn-cols">${col("D")}${col("R")}</div>
-      <div class="cd-key"><span><i style="background:${YES}"></i>Runs for President</span><span><i style="background:${NO}"></i>Will Not Run for President</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
+  const col = p => {
+    const list = [...M[p]].sort((a, b) => b.odds - a.odds).slice(0, opts.top || 99);
+    return `<div class="yn-col"><h3 class="yn-h ${p}">${PARTY_NAME[p] === "Democratic" ? "Democrats" : "Republicans"}</h3>${list.map(c => {
+      const v = c.odds, src = photoSrc(c.id);
+      const active = v >= 99.95 || c.status === "declared", out = isOut(c);
+      return `<div class="yn-row ${active ? "ann" : ""} ${out ? "out" : ""}">
+        <div class="yn-who"><a class="yn-ph ${c.party || ""}" href="${profileHref(c)}" aria-label="${c.name} profile">${src ? `<img src="${src}" alt="" loading="lazy">` : `<b>${c.mono}</b>`}</a>
+          <span class="yn-n"><a href="${profileHref(c)}" title="${c.name}">${short(c.name)}</a>${active ? `<em>Active candidate</em>` : out ? `<em class="no">Not running</em>` : ""}</span></div>
+        <div class="yn-bar" role="img" aria-label="${c.name}: ${v.toFixed(1)}% yes, ${(100 - v).toFixed(1)}% no">
+          <i class="y" style="width:${v.toFixed(1)}%"><span>${v >= 14 ? v.toFixed(1) + "%<small> Yes</small>" : ""}</span></i><i class="n" style="width:${(100 - v).toFixed(1)}%"><span>${100 - v >= 14 ? (100 - v).toFixed(1) + "%<small> No</small>" : ""}</span></i>
+        </div>
+        <span class="yn-d"></span>
+      </div>`; }).join("")}</div>`;
   };
-  host.addEventListener("click", e => {
-    const t = e.target.closest(".yn-tabs button"); if (t) { st.mode = t.dataset.m; draw(); return; }
-    if (e.target.closest(".yn-reset")) { st.pick.clear(); draw(); return; }
-    const b = e.target.closest(".yn-yn button"); if (b) { const n = b.dataset.n; st.pick.get(n) === b.dataset.v ? st.pick.delete(n) : st.pick.set(n, b.dataset.v); draw(); }
-  });
-  draw();
+  host.innerHTML = `<div class="yn-cols">${col("D")}${col("R")}</div>
+    <div class="cd-key"><span><i style="background:${YES}"></i>Runs for President</span><span><i style="background:${NO}"></i>Will Not Run for President</span><span>${NUM(SIMULATIONS)} simulations each</span></div>`;
 }
