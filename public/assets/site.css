@@ -3191,7 +3191,7 @@ svg.vv-ph{padding:0}
 .sx>section{position:relative;z-index:1}
 .sx-rain{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .sx-rain .rain-m{position:absolute;border-color:color-mix(in srgb,var(--c) 68%,#000);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.2);will-change:transform}
-.sx-seat{fill:var(--sv-none);stroke-width:3.4;cursor:default}
+.sx-seat{fill:var(--sv-none);stroke:color-mix(in srgb,var(--ink) 28%,transparent);cursor:default}
 .sx-seat:hover{transform:none}
 .sx-mid{font:600 54px var(--serif);fill:var(--ink)}
 .sx-midl{font:800 12px var(--sans);letter-spacing:.2em;fill:var(--ink-3)}
