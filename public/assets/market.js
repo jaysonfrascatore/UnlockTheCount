@@ -125,7 +125,7 @@ const MAZE = {
     { id: "noise",       ring: 1, w: 0.25, kind: "intent",   label: "Noise",                         level: "Local",    how: "Chatter, rumors and minor mentions. Each item ±1." },
     { id: "book",        ring: 2, w: 0.50, kind: "intent",   label: "Book",                          level: "Personal", how: "A book or national book tour. 1 if yes." },
     { id: "statement",   ring: 7, w: 2.00, kind: "intent",   label: "Statement",                     level: "Personal", how: "What they say on the record about running, read on the Statement Scale from +1 (preparing to run) to −1 (a binding pledge not to). Their strongest statement counts in full, the next half, then a quarter. A statement the other way wipes the slate." },
-    { id: "favorability",ring: 2, w: 0.50, kind: "strength", label: "Favorability",                  level: "Personal", how: "Net favorability among their own party: +20 or better = +1, even = 0, −20 or worse = −1." },
+    { id: "favorability",ring: 2, w: 0.50, kind: "strength", label: "Favorability",                  level: "Personal", how: "Net favorability among their own party, averaged across post-midterm polls (data/favorability.csv): +20 or better = +1, even = 0, −20 or worse = −1. Counts from the midterms on." },
     { id: "congress",    ring: 2, w: 0.50, kind: "strength", label: "Congressional role",            level: "Personal", how: "Sitting member of Congress with a national platform. 1 if yes." , suggest: 0.5, why: "About right. A big platform helps, but Senate votes also keep them in Washington and off the trail." },
     { id: "draft",       ring: 2, w: 0.50, kind: "strength", label: "Outside encouragement",         level: "National", how: "Outside groups urging them to run. Only the strongest effort counts: a draft group or petition 0.25, an organized draft committee or PAC 0.5, several groups or an established organization formally urging a run 0.75, a draft with 100,000+ pledges or $1 million+ raised 1. More posts from the same group don't add more." },
     { id: "national",    ring: 2, w: 0.50, kind: "strength", label: "National figure",                level: "National", how: "Has run nationally, held national office, or is a household name. 1 if yes." , suggest: 1.0, why: "It's a national-level element, so it belongs on an outer ring. Name recognition is most of what early primary polls measure." },
@@ -145,25 +145,25 @@ const MAZE = {
   ],
   // Standing facts for each candidate (readings from −1 to +1). Anything not listed is 0.
   standing: {
-    "Jon Ossoff":               { congress: 1, homeState: 1, midterms: 1, govCurrent: 0.75 },
-    "Alexandria Ocasio-Cortez": { congress: 1, national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45 },
-    "Pete Buttigieg":           { national: 1, homeState: 1, midterms: 0.5, govFormer: 0.85, lastElection: 0 },
-    "Kamala Harris":            { national: 1, homeState: 0.5, midterms: 0.5, govFormer: 1.0, lastElection: -0.5 },
-    "Mark Kelly":               { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.75, lastElection: 0.5 },
-    "Gavin Newsom":             { national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.7, lastElection: 1 },
+    "Jon Ossoff":               { congress: 1, homeState: 1, midterms: 1, govCurrent: 0.75, favorability: 1 },
+    "Alexandria Ocasio-Cortez": { congress: 1, national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45, favorability: 1 },
+    "Pete Buttigieg":           { national: 1, homeState: 1, midterms: 0.5, govFormer: 0.85, lastElection: 0, favorability: 1 },
+    "Kamala Harris":            { national: 1, homeState: 0.5, midterms: 0.5, govFormer: 1.0, lastElection: -0.5, favorability: 1 },
+    "Mark Kelly":               { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.75, lastElection: 0.5, favorability: 1 },
+    "Gavin Newsom":             { national: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.7, lastElection: 1, favorability: 1 },
     "Andy Beshear":             { govCurrent: 0.7, lastElection: 0.5 },
-    "Josh Shapiro":             { homeState: 1, midterms: 1, govCurrent: 0.7 },
+    "Josh Shapiro":             { homeState: 1, midterms: 1, govCurrent: 0.7, favorability: 1 },
     "JB Pritzker":              { homeState: 0.5, govCurrent: 0.7 },
     "Ro Khanna":                { congress: 1, homeState: 0.5, midterms: 0.5, govCurrent: 0.45 },
     "Rahm Emanuel":             { national: 1, homeState: 0.5, govFormer: 0.85, lastElection: 0 },
     "Cory Booker":              { congress: 1, national: 1, govCurrent: 0.75 },
     "Gretchen Whitmer":         { homeState: 1, govCurrent: 0.7, lastElection: 1 },
-    "Marco Rubio":              { national: 1, homeState: 0.5, govCurrent: 0.85, lastElection: 1 },
-    "JD Vance":                 { national: 1, homeState: 0.5, govCurrent: 1.0, lastElection: 0.5 },
-    "Ron DeSantis":             { national: 1, homeState: 0.5, govCurrent: 0.7, lastElection: 1 },
-    "Tucker Carlson":           { national: 1 },
-    "Donald Trump Jr.":         { national: 1, homeState: 0.5 },
-    "Ted Cruz":                 { congress: 1, national: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 0.5 },
+    "Marco Rubio":              { national: 1, homeState: 0.5, govCurrent: 0.85, lastElection: 1, favorability: 1 },
+    "JD Vance":                 { national: 1, homeState: 0.5, govCurrent: 1.0, lastElection: 0.5, favorability: 1 },
+    "Ron DeSantis":             { national: 1, homeState: 0.5, govCurrent: 0.7, lastElection: 1, favorability: 1 },
+    "Tucker Carlson":           { national: 1, favorability: -0.7 },
+    "Donald Trump Jr.":         { national: 1, homeState: 0.5, favorability: 1 },
+    "Ted Cruz":                 { congress: 1, national: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 0.5, favorability: 1 },
     "Glenn Youngkin":           { govFormer: 0.7, lastElection: 0 },
     "Josh Hawley":              { congress: 1, govCurrent: 0.75, lastElection: 1 },
     "Rick Scott":               { congress: 1, homeState: 0.5, govCurrent: 0.75, lastElection: 1 }
@@ -181,8 +181,8 @@ const MAZE = {
 MAZE.strongestOnly = ["draft", "staff", "organization"];   // only the strongest item of these counts
 MAZE.resignFrom = "2026-07-17";   // a resignation counts from 18 months before the first contest
 MAZE.officeCarries = { "Glenn Youngkin": "term_limit", "Gavin Newsom": "term_limit", "Ron DeSantis": "term_limit", "Andy Beshear": "term_limit" };
-// Standing facts that only start counting on a date (the midterms count from Election Day)
-MAZE.standingFrom = { midterms: "2026-11-03" };
+// Standing facts that only start counting on a date (the midterms and post-midterm favorability count from Election Day)
+MAZE.standingFrom = { midterms: "2026-11-03", favorability: "2026-11-03" };
 const MAZE_BY_ID = Object.fromEntries(MAZE.elements.map(e => [e.id, e]));
 
 /* ---------- The Statement Scale: what a candidate says about running ----------

@@ -1,0 +1,17 @@
+candidate,party,pollster,start_date,end_date,population,favorable,unfavorable,dont_know,net,source_url
+JD Vance,R,Economist/YouGov,2026-11-04,2026-11-06,Republicans (party ID),80,13,6,67,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_SuXgTtZ.pdf
+Kamala Harris,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),83,15,2,68,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Pete Buttigieg,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),65,10,25,55,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Josh Shapiro,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),47,15,37,32,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Gavin Newsom,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),65,17,19,48,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Jon Ossoff,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),54,7,40,47,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Alexandria Ocasio-Cortez,D,Economist/YouGov,2026-11-09,2026-11-11,Democrats (party ID),71,7,23,64,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Marco Rubio,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),73,9,18,64,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Ron DeSantis,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),70,8,21,62,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+JD Vance,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),80,14,6,66,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Tucker Carlson,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),30,44,27,-14,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Ted Cruz,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),67,16,16,51,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Donald Trump Jr.,R,Economist/YouGov,2026-11-09,2026-11-11,Republicans (party ID),71,19,10,52,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_9PIqjA0.pdf
+Mark Kelly,D,Economist/YouGov,2026-11-20,2026-11-23,Democrats (party ID),57,10,33,47,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_6RSfRkJ.pdf
+Ted Cruz,R,Economist/YouGov,2026-11-20,2026-11-23,Republicans (party ID),69,17,14,52,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_6RSfRkJ.pdf
+Jon Ossoff,D,Economist/YouGov,2026-11-20,2026-11-23,Democrats (party ID),54,9,36,45,https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_6RSfRkJ.pdf

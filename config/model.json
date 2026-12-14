@@ -203,7 +203,8 @@
       }
     },
     "standingFrom": {
-      "midterms": "2026-11-03"
+      "midterms": "2026-11-03",
+      "favorability": "2026-11-03"
     },
     "statementScale": {
       "preparing": 1.0,
@@ -286,42 +287,48 @@
         "congress": 1,
         "homeState": 1,
         "midterms": 1,
-        "govCurrent": 0.75
+        "govCurrent": 0.75,
+        "favorability": 1
       },
       "Alexandria Ocasio-Cortez": {
         "congress": 1,
         "national": 1,
         "homeState": 0.5,
         "midterms": 0.5,
-        "govCurrent": 0.45
+        "govCurrent": 0.45,
+        "favorability": 1
       },
       "Pete Buttigieg": {
         "national": 1,
         "homeState": 1,
         "midterms": 0.5,
         "govFormer": 0.85,
-        "lastElection": 0
+        "lastElection": 0,
+        "favorability": 1
       },
       "Kamala Harris": {
         "national": 1,
         "homeState": 0.5,
         "midterms": 0.5,
         "govFormer": 1.0,
-        "lastElection": -0.5
+        "lastElection": -0.5,
+        "favorability": 1
       },
       "Mark Kelly": {
         "congress": 1,
         "homeState": 0.5,
         "midterms": 0.5,
         "govCurrent": 0.75,
-        "lastElection": 0.5
+        "lastElection": 0.5,
+        "favorability": 1
       },
       "Gavin Newsom": {
         "national": 1,
         "homeState": 0.5,
         "midterms": 0.5,
         "govCurrent": 0.7,
-        "lastElection": 1
+        "lastElection": 1,
+        "favorability": 1
       },
       "Andy Beshear": {
         "govCurrent": 0.7,
@@ -330,7 +337,8 @@
       "Josh Shapiro": {
         "homeState": 1,
         "midterms": 1,
-        "govCurrent": 0.7
+        "govCurrent": 0.7,
+        "favorability": 1
       },
       "JB Pritzker": {
         "homeState": 0.5,
@@ -362,33 +370,39 @@
         "national": 1,
         "homeState": 0.5,
         "govCurrent": 0.85,
-        "lastElection": 1
+        "lastElection": 1,
+        "favorability": 1
       },
       "JD Vance": {
         "national": 1,
         "homeState": 0.5,
         "govCurrent": 1.0,
-        "lastElection": 0.5
+        "lastElection": 0.5,
+        "favorability": 1
       },
       "Ron DeSantis": {
         "national": 1,
         "homeState": 0.5,
         "govCurrent": 0.7,
-        "lastElection": 1
+        "lastElection": 1,
+        "favorability": 1
       },
       "Tucker Carlson": {
-        "national": 1
+        "national": 1,
+        "favorability": -0.7
       },
       "Donald Trump Jr.": {
         "national": 1,
-        "homeState": 0.5
+        "homeState": 0.5,
+        "favorability": 1
       },
       "Ted Cruz": {
         "congress": 1,
         "national": 1,
         "homeState": 0.5,
         "govCurrent": 0.75,
-        "lastElection": 0.5
+        "lastElection": 0.5,
+        "favorability": 1
       },
       "Glenn Youngkin": {
         "govFormer": 0.7,
@@ -498,7 +512,10 @@
     "_about": "Stage 2: once they're in, can they win? Every simulation draws who runs (declared candidates always run, everyone else runs at their Launch Watch chance), then plays out the early states in date order and Super Tuesday, with dropouts and their voters moving to the candidates closest to them.",
     "simulations": 11111,
     "scenarioSimulations": 3333,
-    "chain": { "depth": 3, "_about": "Dropout Chain: the engine reruns the primary without every set of up to this many candidates." },
+    "chain": {
+      "depth": 3,
+      "_about": "Dropout Chain: the engine reruns the primary without every set of up to this many candidates."
+    },
     "seed": 2028,
     "strengthScale": 0.12,
     "_factors": "Each factor has a weight and a reading from -1 to +1 for each candidate. Points = weight x reading, and every point lifts a candidate's vote share by about 12%. Factors with no data yet read 0 until the first numbers are in.",

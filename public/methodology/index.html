@@ -142,6 +142,8 @@
         <h3>Government Ranking</h3>
         <p>Current office and former office read the same ladder: Vice President 1.00, Cabinet 0.85, Senator 0.75, Governor 0.70, House 0.45, Mayor 0.30, never elected 0. The current office counts at full weight (1.00). A former office counts at half weight (0.50), and only when it ranks above the job they hold now. A former vice president who holds no office today reads 0 on current office and 1.00 on former office.</p>
         <p>Two ways of leaving office don't count against anyone. A governor who leaves because of term limits keeps that job at full weight as current office, because the end of a term says nothing about running. Someone who resigns also keeps the job at full weight, and the resignation itself counts as intent, worth as much as the strongest statement (2.00 points). Words cost nothing. Giving up a job does, so it counts at least as much as anything said on the record. A resignation counts only when there's no other job lined up and it comes within 18 months of the first contest (from July 17, 2026). An earlier one is logged but moves nothing, because a resignation years out says little about the next race.</p>
+        <h3>Favorability</h3>
+        <p>Net favorability with their own party: Democrats for a Democrat, Republicans for a Republican. Favorable minus unfavorable, averaged across the polls taken since the 2026 midterms, reads +1 at +20 or better, 0 when even and −1 at −20 or worse. It counts from the midterms on, and a person no poll has asked about reads 0. The polls and numbers are in data/favorability.csv.</p>
         <h3>Last election</h3>
         <p>Their last general election before 2026, if it was in 2022 or later: won by 10 or more reads +1, won by less reads +0.5, lost by less than 10 reads −0.5, lost by 10 or more reads −1. An election before 2022 reads 0, because a race from years ago says little about strength today. Anyone who was on the 2026 ballot is scored by the 2026 midterms instead, so the same race never counts twice.</p>
         <h3>Kinds</h3>
@@ -365,7 +367,7 @@
         <p>Here's what the site can't do yet, and where you should be careful.</p>
         <ul class="about-list dots">
           <li>One primary poll is a thin base. A single new poll can move the averages and the forecasts a lot.</li>
-          <li>Fundraising and favorability don't count yet. They will once real numbers come in.</li>
+          <li>Fundraising doesn't count yet. It will once real numbers come in. Favorability counts only where a poll has asked about the person since the midterms.</li>
           <li>Polls this early mostly measure name recognition. That's why polling is one signal among many and not the whole story.</li>
           <li>The simulations treat each candidate's decision to run as separate. In real life, one candidate's choice affects another's.</li>
           <li>Probabilities are not predictions of certainty. A 20% chance should happen about one time in five.</li>
