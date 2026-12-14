@@ -137,6 +137,16 @@
    "change": "edit the names in PP on the Primary Path block of tools/thumbs/gen.js, then build.js"
   },
   {
+   "file": "public/thumbs/viability-market.jpg",
+   "what": "Viability Market share image (example chart, the VM block in tools/thumbs/gen.js)",
+   "people": [
+    "Kamala Harris",
+    "Gavin Newsom",
+    "Pete Buttigieg"
+   ],
+   "change": "edit the names in VM on the Viability Market block of tools/thumbs/gen.js, then build.js"
+  },
+  {
    "file": "public/thumbs/viewers-vote.jpg",
    "what": "Share image for the Viewer's Vote link (sample ballot)",
    "people": [

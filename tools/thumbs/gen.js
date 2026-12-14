@@ -86,6 +86,41 @@ fs.writeFileSync(OUT+'tool-primary-path.html',head.replace('</style>','</style>'
  +pcard('Democratic Primary',pd,['H','N','B'],60)+pcard('Republican Primary',pr,['V','R','S'],326)+end);
 }
 
+// ---------- Viability Market (link preview for /candidates/?view=market) ----------
+// An example market: chance to win the nomination through the four stages. Change a name in VM and the color follows.
+{
+const VM=[['Kamala Harris',[53,61,74,92]],['Gavin Newsom',[30,27,19,6]],['Pete Buttigieg',[10,9,5,2]]];
+const ST=['Forecast','Early States','Super Tuesday','Nomination'];
+const X0=644,X1=1010,Y0=470,Y1=150,xs=i=>X0+(X1-X0)*i/3,ys=v=>Y0-(Y0-Y1)*v/100;
+let g=[0,25,50,75,100].map(v=>`<line x1="${X0}" x2="${X1}" y1="${ys(v)}" y2="${ys(v)}" stroke="rgba(201,162,74,${v===50?.32:.12})" ${v===50?'stroke-dasharray="4 5"':''}/><text x="${X0-12}" y="${ys(v)+4}" text-anchor="end" font-family="Manrope" font-weight="700" font-size="11" fill="#7d7464">${v}%</text>`).join('');
+g+=ST.map((t,i)=>`<line x1="${xs(i)}" x2="${xs(i)}" y1="${Y1}" y2="${Y0}" stroke="rgba(201,162,74,.10)"/><text x="${xs(i)}" y="${Y0+28}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="10.5" letter-spacing="1.2" fill="#9b927f">${t.toUpperCase()}</text>`).join('');
+const curve=v=>v.map((y,i)=>{const x=xs(i),Y=ys(y);if(!i)return `M${x} ${Y}`;const px=xs(i-1),pY=ys(v[i-1]),mx=(px+x)/2;return `C${mx} ${pY} ${mx} ${Y} ${x} ${Y}`;}).join(' ');
+g+=VM.map(([n,v])=>`<path d="${curve(v)}" fill="none" stroke="${col(n)}" stroke-width="5" stroke-linecap="round"/>`+v.map((y,i)=>`<circle cx="${xs(i)}" cy="${ys(y)}" r="${i===3?0:5}" fill="${col(n)}" stroke="#120f0b" stroke-width="2"/>`).join('')).join('');
+const ends=VM.map(([n,v],k)=>{const y=ys(v[3]);const top=k===0?y-15:k===1?y-36:y-12;return `<div class="vme" style="top:${top}px;--c:${col(n)}"><img src="${photo(n)}"><span>${lastName(n)}</span><b>${v[3]}%</b></div>`;}).join('');
+const css=`<style>
+.L{position:absolute;left:84px;top:96px;width:470px}
+.eb{display:flex;align-items:center;gap:14px;font:600 16px Manrope;letter-spacing:.32em;color:#c9a24a;text-transform:uppercase}.eb img{width:36px;height:36px}
+h1{margin:34px 0 0;font:500 112px/0.98 "Cormorant Garamond";color:transparent;background:linear-gradient(180deg,#f3dfa2,#c9a24a 55%,#9a7630);-webkit-background-clip:text;background-clip:text}
+.sub{margin:30px 0 0;font:400 25px/1.42 Manrope;color:#e7dfcf;max-width:470px}
+.url{position:absolute;left:84px;bottom:66px;font:600 17px Manrope;letter-spacing:.24em;color:#c9a24a}
+.vmp{position:absolute;left:566px;top:60px;width:574px;height:510px;border-radius:18px;background:linear-gradient(180deg,#1c1812,#120f0b);border:1px solid rgba(201,162,74,.45);box-shadow:0 30px 60px rgba(0,0,0,.65)}
+.vmh{position:absolute;left:590px;top:84px;width:526px;display:flex;justify-content:space-between;align-items:center}
+.vmh .t{font:700 12px Manrope;letter-spacing:.2em;text-transform:uppercase;color:#c9a24a}
+.vmh .ex{font:700 10px Manrope;letter-spacing:.16em;text-transform:uppercase;color:#9b927f;border:1px solid #4a4130;border-radius:999px;padding:3px 8px}
+.vms{position:absolute;left:590px;top:108px;font:500 14px Manrope;color:#cfc6b2}
+.vme{position:absolute;left:1020px;display:flex;align-items:center;gap:7px;font:700 12px Manrope;color:#efe6d3}
+.vme img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2.5px solid var(--c);background:#2b3f8c}
+.vme span{display:none}.vme b{font:800 15px Manrope;color:var(--c)}
+.vmk{position:absolute;left:644px;top:528px;display:flex;gap:22px}.vmk span{display:inline-flex;align-items:center;gap:8px;font:700 13px Manrope;color:#efe6d3}.vmk i{width:18px;height:4px;border-radius:2px;background:var(--c)}
+svg.vm{position:absolute;left:0;top:0}
+</style>`;
+const key=`<div class="vmk">${VM.map(([n])=>`<span style="--c:${col(n)}"><i></i>${lastName(n)}</span>`).join('')}</div>`;
+const rings=uri(path.join(__dirname,'assets/rings.png'));
+fs.writeFileSync(OUT+'viability-market.html',head.replace('</style>','</style>'+css)+`<div class="L"><div class="eb"><img src="${rings}">Candidate Watch</div><h1>Viability<br>Market</h1><p class="sub">Unlocking the path to the nomination.</p></div><div class="url">UNLOCKTHECOUNT.COM</div>
+<div class="vmp"></div><div class="vmh"><span class="t">Democratic Primary</span><span class="ex">Example</span></div><div class="vms">Chance to win the nomination</div>
+<svg class="vm" width="1200" height="630" viewBox="0 0 1200 630">${g}</svg>${ends}${key}`+end);
+}
+
 // ---------- Forecast: three of the 11,111 simulations ----------
 const simCard=(s,label)=>{const d=s.d,r=538-d;const res=d>=270?`<span style="color:#6f9be8">D ${d}</span> <span style="color:#9b927f">·</span> <span style="color:#e07a7a">R ${r}</span>`:d===269?`<span style="color:#c9a24a">269–269</span>`:`<span style="color:#e07a7a">R ${r}</span> <span style="color:#9b927f">·</span> <span style="color:#6f9be8">D ${d}</span>`;
  return `<div class="hd"><span class="t">Simulation ${s.k.toLocaleString()} of ${sims.n.toLocaleString()}</span></div><div class="mp">${map(st=>s.w[st]==='D'?DEM:s.w[st]==='R'?REP:null)}</div>

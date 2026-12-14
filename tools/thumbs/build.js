@@ -2,7 +2,7 @@
 //   NODE_PATH=$(npm root -g) node tools/thumbs/build.js            rebuild everything, publish what the site already uses
 //   NODE_PATH=$(npm root -g) node tools/thumbs/build.js --dry      rebuild into tools/thumbs/out/ only, for a look first
 // Card templates (templates/*.html) hold {{file:path}} placeholders for headshots, filled from public/photos at build time.
-// The Matchups thumbnails (mu-*.jpg) and the Primary Path share image (tool-primary-path.jpg) come from gen.js, which reads candidate colors from public/assets/nav.js.
+// The Matchups thumbnails (mu-*.jpg) the Primary Path and Viability Market share images come from gen.js, which reads candidate colors from public/assets/nav.js.
 // The main share image (public/og.png) is a photo grid: change a slot with og_swap.py.
 const fs = require("fs"), path = require("path");
 const { chromium } = require("playwright");
@@ -21,7 +21,7 @@ const fill = s => s.replace(/\{\{file:([^}]+)\}\}/g, (_, f) => { const p = path.
   for (const t of templates) { fs.writeFileSync(OUT + t + ".html", fill(fs.readFileSync(path.join(HERE, "templates", t + ".html"), "utf8"))); await shoot(t); }
   // 2. the Matchups thumbnails, some of which reuse the matchup cards from step 1
   require(path.join(HERE, "gen.js"));
-  const gen = fs.readdirSync(OUT).filter(f => /^(mu|tool)-.*\.html$/.test(f)).map(f => f.slice(0, -5));
+  const gen = fs.readdirSync(OUT).filter(f => /^(mu|tool|viability)-.*\.html$/.test(f)).map(f => f.slice(0, -5));
   for (const g of gen) await shoot(g);
   await b.close();
   // 3. publish: only images the site already uses get replaced

@@ -4756,14 +4756,19 @@ loadMarket().then(M => {
     if (window.setNavSub) setNavSub(n === 2 ? "market" : "probability");
     document.title = (n === 2 ? "Viability Market" : "Presidential Tea Leaves") + " · Unlock The Count";
   };
-  window.addEventListener("hashchange", () => { if (location.hash === "#market") { part(2); scrollTo({ top: 0 }); } else if (!/^#[cm]-/.test(location.hash)) part(1); });
+  // The Viability Market's address is /candidates/?view=market: link previews never see a "#", so this is the link that shares with its own picture
+  const addr = n => { try { const q = new URLSearchParams(location.search); if (n === 2) q.set("view", "market"); else q.delete("view");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } catch (x) {} };
+  window.addEventListener("hashchange", () => { if (location.hash === "#market") { part(2); addr(2); scrollTo({ top: 0 }); } else if (!/^#[cm]-/.test(location.hash)) { part(1); addr(1); } });
   document.addEventListener("click", e => { const a = e.target.closest("a[data-part]"); if (!a) return; e.preventDefault();
-    part(+a.dataset.part); try { history.replaceState(null, "", a.dataset.part === "2" ? "#market" : location.pathname + location.search); } catch (x) {}
+    part(+a.dataset.part); addr(+a.dataset.part);
     scrollTo({ top: 0, behavior: "smooth" }); });
   const hid = (location.hash.match(/^#[cm]-([\w-]+)/) || [])[1], hc = hid && M.all.find(c => c.id === hid);
   if (hc) setParty(hc.party);
   else { const qp = new URLSearchParams(location.search).get("party"); if (qp === "D" || qp === "R") setParty(qp); }
-  part(location.hash === "#market" ? 2 : 1);
+  // #market (older links) and ?view=market both open the Viability Market
+  const mk = location.hash === "#market" || (new URLSearchParams(location.search).get("view") === "market" && !/^#c-/.test(location.hash));
+  part(mk ? 2 : 1); if (location.hash === "#market") addr(2);
   draw(hc && hc.id);
   PDP.route();
 });
