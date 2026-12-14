@@ -11,11 +11,11 @@
 <meta property="og:title" content="The 60th Vote · Unlock The Count">
 <meta property="og:description" content="Major legislation will take 60 votes. What will make it to President Trump’s desk? And will he sign it or veto it?">
 <meta property="og:url" content="https://unlockthecount.com/trackers/the-60th-vote/">
-<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261214b">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261214c">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261214b">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261214c">
 <meta name="description" content="Major legislation will take 60 votes. What will make it to President Trump’s desk? And will he sign it or veto it?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,11 +58,14 @@
 <section class="sv-sec">
   <div class="wrap wrap-wide">
     <div class="sv-card">
-      <div class="sx-out" aria-label="Signed into law or vetoed: no bill yet">
-        <div class="sx-lab"><span class="g">Signed into Law</span><span class="r">Vetoed</span></div>
-        <div class="sx-bar"><i class="sx-g"></i><i class="sx-v"></i><b>No bill yet</b></div>
+      <div class="sx-out" aria-label="Pass or fail: no bill yet">
+        <div class="sx-lab"><span class="p">Pass</span><span class="f">Fail</span></div>
+        <div class="sx-bar"><i class="sx-p"></i><i class="sx-f"></i><b>No bill yet</b></div>
       </div>
       <div class="sv-chamber" id="sxChamber"></div>
+      <div class="sx-key">
+        <span><i style="background:#2F6FD0"></i>Democrat</span><span><i style="background:#D90429"></i>Republican</span><span><i style="background:#FFB703"></i>Unclear</span><span><i class="sx-none"></i>No public statement</span><span><i style="background:#5B2C99"></i>Democratic Crossover</span><span><i style="background:#D45AA0"></i>Republican Crossover</span>
+      </div>
     </div>
   </div>
 </section>
@@ -75,10 +78,14 @@
 <script src="../../assets/common.js"></script>
 <script>
 /* The 60th Vote: major legislation needs 60 votes in the Senate. Until a bill reaches the floor, all 100 seats are
-   empty and colored marbles rain down the page. Once a bill has positions: blue for Democrats, red for Republicans,
-   purple for unclear, yellow-gold for undecided and empty for no public statement, with a green ring for a confirmed
-   yes and a red ring for a confirmed no. When a bill is added, it gets its own count, and the bar at the top
-   shows whether it is likely to be signed into law or vetoed, based on what President Trump has said. */
+   empty and colored marbles rain down the page.
+   When a bill is added, support fills from the left and opposition from the right, with Unclear and No public
+   statement in between. Seat colors:
+     Democrat #2F6FD0 and Republican #D90429 (senators siding with their own party, for or against),
+     Democratic Crossover #5B2C99 and Republican Crossover #D45AA0 (senators breaking from their party),
+     Unclear #FFB703, No public statement #D6D6D6, and an empty dashed seat until a senator is placed.
+   The bar on top is Pass or Fail. Once the chance to pass is above 70%, a Law or Veto bar appears (Signed into Law
+   #008000, Vetoed #EB5E28, from President Trump's statements) and links to the Law or Veto tracker. */
 (function () {
   const N = 100, NEED = 60;
   function seatXY(n){
@@ -88,10 +95,11 @@
     return pts.sort((p, q) => q.a - p.a);
   }
   const pts = seatXY(N), a = (pts[NEED - 1].a + pts[NEED].a) / 2, L = r => [320 + r * Math.cos(a), 330 - r * Math.sin(a)], [ax, ay] = L(100), [bx, by] = L(318);
-  document.getElementById("sxChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 362" role="img" aria-label="All 100 Senate seats, none set yet">
+  document.getElementById("sxChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 386" role="img" aria-label="All 100 Senate seats, none set yet. Support fills from the left, opposition from the right.">
     <line class="sv-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>
-    ${pts.map(p => `<circle class="sv-seat sx-seat" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="16"/>`).join("")}
+    ${pts.map(p => `<circle class="sv-seat sx-seat sx-empty" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="16"/>`).join("")}
     <text class="sx-mid" x="320" y="306" text-anchor="middle">60</text><text class="sx-midl" x="320" y="330" text-anchor="middle">VOTES TO PASS</text>
+    <text class="sx-side" x="20" y="366" text-anchor="start">← SUPPORT</text><text class="sx-side" x="620" y="366" text-anchor="end">OPPOSE →</text>
   </svg></div>`;
 
   // Marbles in red, blue, purple and yellow, raining down from the top of the page
