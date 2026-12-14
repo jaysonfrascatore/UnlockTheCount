@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>html,body{background:#0b0a08;margin:0}html[data-theme="light"],html[data-theme="light"] body{background:#e7ecef}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 60th Vote</title>
+<link rel="canonical" href="https://unlockthecount.com/trackers/the-60th-vote/">
+<meta property="og:site_name" content="Unlock The Count">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The 60th Vote · Unlock The Count">
+<meta property="og:description" content="Major legislation will take 60 votes. What will make it to President Trump’s desk? And will he sign it or veto it?">
+<meta property="og:url" content="https://unlockthecount.com/trackers/the-60th-vote/">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261213">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/tracker-60th-vote.jpg?v=20261213">
+<meta name="description" content="Major legislation will take 60 votes. What will make it to President Trump’s desk? And will he sign it or veto it?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+<meta name="theme-color" content="#0b0a08">
+<script>
+/* Theme: follows the time of day; the sun/moon button switches it for the visit.
+   Add ?theme=light or ?theme=dark to the URL to preview. */
+(function () {
+  // Day mode from 7am to 7pm on the visitor's clock, night mode otherwise.
+  // A click on the sun/moon button sets it for the rest of the visit.
+  let t = null;
+  try { t = sessionStorage.getItem("ktr-theme-pick"); } catch (e) {}
+  if (t !== "light" && t !== "dark") { const hr = new Date().getHours(); t = hr >= 7 && hr < 19 ? "light" : "dark"; }
+  const q = new URLSearchParams(location.search).get("theme");
+  if (q === "light" || q === "dark") t = q;
+  const h = document.documentElement;
+  h.dataset.theme = t; h.classList.toggle("dark", t === "dark");
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t === "dark" ? "#0b0a08" : "#e7ecef");
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2556060102691993" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="nav" data-nav data-root="../../" data-active="trackers"></header>
+
+<main class="sv sx">
+<div class="sx-rain" id="sxRain" aria-hidden="true"></div>
+<section class="sv-hero">
+  <div class="wrap">
+    <a class="sv-back" href="../">← Trackers</a>
+    <div class="eyebrow">The 60th Vote · An Unlock The Count tracker</div>
+    <h1>The 60th Vote</h1>
+    <p class="lead">Major legislation will take 60 votes. What will make it to President Trump’s desk? And will he sign it or veto it?</p>
+  </div>
+</section>
+
+<section class="sv-sec">
+  <div class="wrap wrap-wide">
+    <div class="sv-card">
+      <div class="sx-out" aria-label="Signed into law or vetoed: no bill yet">
+        <div class="sx-lab"><span class="g">Signed into Law</span><span class="r">Vetoed</span></div>
+        <div class="sx-bar"><i class="sx-g"></i><i class="sx-r"></i><b>No bill yet</b></div>
+      </div>
+      <div class="sv-chamber" id="sxChamber"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer data-footer data-root="../../"></footer>
+
+<script>window.PAGE_ROOT = "../../";</script>
+<script src="../../assets/nav.js"></script>
+<script src="../../assets/common.js"></script>
+<script>
+/* The 60th Vote: major legislation needs 60 votes in the Senate. Until a bill reaches the floor, all 100 seats are
+   empty and colored marbles rain down the page. When a bill is added, it gets its own count, and the bar at the top
+   shows whether it is likely to be signed into law or vetoed, based on what President Trump has said. */
+(function () {
+  const N = 100, NEED = 60;
+  function seatXY(n){
+    const rows = 6, r0 = 120, r1 = 300, cx = 320, cy = 330, radii = [...Array(rows)].map((_, i) => r0 + (r1 - r0) * i / (rows - 1));
+    const tot = radii.reduce((a, b) => a + b, 0); const counts = radii.map(r => Math.round(n * r / tot)); counts[rows - 1] += n - counts.reduce((a, b) => a + b, 0);
+    const pts = []; radii.forEach((r, i) => { const c = counts[i]; for (let k = 0; k < c; k++) { const a = Math.PI * (1 - (c > 1 ? k / (c - 1) : .5)); pts.push({ a, x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) }); } });
+    return pts.sort((p, q) => q.a - p.a);
+  }
+  const pts = seatXY(N), a = (pts[NEED - 1].a + pts[NEED].a) / 2, L = r => [320 + r * Math.cos(a), 330 - r * Math.sin(a)], [ax, ay] = L(100), [bx, by] = L(318);
+  document.getElementById("sxChamber").innerHTML = `<div class="sv-wrap"><svg viewBox="-10 -10 660 362" role="img" aria-label="All 100 Senate seats, none set yet">
+    <line class="sv-line" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>
+    ${pts.map(p => `<circle class="sv-seat sx-seat" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="16"/>`).join("")}
+    <text class="sx-mid" x="320" y="306" text-anchor="middle">60</text><text class="sx-midl" x="320" y="330" text-anchor="middle">VOTES TO PASS</text>
+  </svg></div>`;
+
+  // Marbles in red, blue, purple and yellow, raining down from the top of the page
+  const host = document.getElementById("sxRain"), COLORS = ["#d90429", "#3f6ac2", "#7b2cbf", "#ffb703"];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const size = () => Math.round(8 + Math.pow(Math.random(), 1.6) * 20);
+  const make = d => { const m = document.createElement("span"); m.className = "sv-marble rain-m";
+    m.style.width = m.style.height = d + "px"; m.style.borderWidth = Math.max(1.5, d * 0.13).toFixed(1) + "px";
+    m.style.setProperty("--c", COLORS[Math.floor(Math.random() * COLORS.length)]); m.innerHTML = '<i class="sw"></i>'; host.appendChild(m); return m; };
+  if (calm) { for (let i = 0; i < 24; i++) { const d = size(), m = make(d); m.style.left = Math.random() * 96 + "%"; m.style.top = Math.random() * 90 + "%"; } return; }
+  const drop = () => {
+    const W = host.clientWidth, H = host.clientHeight; if (!W || document.hidden) return;
+    const d = size(), m = make(d), drift = (Math.random() - 0.5) * 40, spin = (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360);
+    m.style.left = Math.random() * (W - d) + "px"; m.style.top = -d + "px";
+    const anim = m.animate([{ transform: "translate(0,0) rotate(0deg)" }, { transform: `translate(${drift}px,${H + d * 2}px) rotate(${spin}deg)` }],
+      { duration: (2600 - d * 40 + Math.random() * 700) * Math.max(1, H / 900), easing: "cubic-bezier(.5,0,.85,.7)" });
+    anim.onfinish = () => m.remove();
+  };
+  for (let i = 0; i < 8; i++) setTimeout(drop, i * 110);
+  setInterval(drop, 140);
+})();
+</script>
+</body>
+</html>

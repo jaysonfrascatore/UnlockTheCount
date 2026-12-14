@@ -53,11 +53,11 @@ def page(rel_root, url_path, title, desc, hero, du, months):
 <meta property="og:title" content="{t} · Unlock The Count">
 <meta property="og:description" content="{d}">
 <meta property="og:url" content="https://unlockthecount.com/{url_path}">
-<meta property="og:image" content="https://unlockthecount.com/thumbs/daily-unlock.jpg?v=20261213">
+<meta property="og:image" content="https://unlockthecount.com/thumbs/daily-unlock.jpg?v=20261214">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://unlockthecount.com/thumbs/daily-unlock.jpg?v=20261213">
+<meta name="twitter:image" content="https://unlockthecount.com/thumbs/daily-unlock.jpg?v=20261214">
 <meta name="description" content="{d}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

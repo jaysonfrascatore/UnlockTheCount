@@ -3185,3 +3185,20 @@ svg.vv-ph{padding:0}
 .vv-tile-side>.vv-kick,.vv-tile-side>.vv-apline,.vv-tile-side>p{grid-column:1/-1}.vv-tile-side .vv-lead{margin:0}
 @media (max-width:720px){.vv-tile-side{grid-template-columns:1fr}.vv-home{padding:40px 0 44px}}
 .vv-apmini{display:flex;width:44px;height:10px;border-radius:5px;overflow:hidden;gap:1px;flex:none}.vv-apmini i{height:100%;width:auto;border-radius:0}
+
+/* The 60th Vote (trackers/the-60th-vote/) */
+.sx{position:relative;overflow:hidden;min-height:100vh}
+.sx>section{position:relative;z-index:1}
+.sx-rain{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.sx-rain .rain-m{position:absolute;border-color:color-mix(in srgb,var(--c) 68%,#000);box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.2);will-change:transform}
+.sx-seat{fill:var(--sv-none);stroke:color-mix(in srgb,var(--ink) 28%,transparent);cursor:default}
+.sx-seat:hover{transform:none}
+.sx-mid{font:600 54px var(--serif);fill:var(--ink)}
+.sx-midl{font:800 12px var(--sans);letter-spacing:.2em;fill:var(--ink-3)}
+.sx-out{max-width:600px;margin:4px auto 8px}
+.sx-lab{display:flex;justify-content:space-between;font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.sx-lab .g{color:var(--up)}.sx-lab .r{color:var(--sv-redt)}
+.sx-bar{position:relative;height:30px;border-radius:9px;overflow:hidden;display:flex;background:var(--soft)}
+.sx-bar i{flex:1;opacity:.22}.sx-bar .sx-g{background:#008000}.sx-bar .sx-r{background:#d90429}
+.sx-bar b{position:absolute;inset:0;display:grid;place-items:center;font:700 13px var(--sans);color:var(--ink-2)}
+.sx .sv-hero .lead{max-width:880px}
