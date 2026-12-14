@@ -5,6 +5,21 @@ window.UTC_MACHINE_VIEW = (() => {
   try { framedElsewhere = window.top !== window && !window.top.location.href; } catch (e) { framedElsewhere = true; }
   return framedElsewhere || /Mediapartners-Google|AdsBot-Google|Googlebot|Google-Display-Ads-Bot|Google-InspectionTool|Storebot-Google/i.test(navigator.userAgent || "");
 })();
+/* A page opened from a link (not Back/Forward or a refresh, and with no #section in the address) always starts
+   at the top. Some phone browsers otherwise bring back where the page was left on an earlier visit. It stops
+   as soon as the visitor scrolls or taps, so it never fights them. */
+(() => {
+  let nav = "navigate";
+  try { const e = performance.getEntriesByType("navigation")[0]; if (e) nav = e.type; } catch (x) {}
+  if (nav !== "navigate" || location.hash) return;
+  let touched = false;
+  const stop = () => { touched = true; };
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+  const top = () => { if (!touched && window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+  top();
+  document.addEventListener("DOMContentLoaded", top, { once: true });
+  addEventListener("load", () => { top(); setTimeout(top, 60); setTimeout(top, 300); }, { once: true });
+})();
 /* =========================================================
    UNLOCK THE COUNT: shared top bar, page header and footer
    (luxury edition). Change the name, tabs or Ko-fi link here once
