@@ -8,3 +8,4 @@ vote_id,week_start,date_et,day,time_et,hour_et,affiliation,ballot,candidate,appr
 7,2026-12-14,2026-12-14,Monday,13:45:17,13,D,D,Pete Buttigieg,disapprove
 8,2026-12-14,2026-12-15,Tuesday,00:34:38,0,I,D,Undecided,disapprove
 9,2026-12-14,2026-12-15,Tuesday,15:32:33,15,D,D,JB Pritzker,disapprove
+10,2026-12-14,2026-12-16,Wednesday,15:07:11,15,R,R,JD Vance,approve
