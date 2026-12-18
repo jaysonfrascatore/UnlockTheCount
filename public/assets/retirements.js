@@ -1,7 +1,7 @@
 // Retirement Tracker data. tools/retirements.py reads and writes this file; everything after "window.RT =" is plain JSON.
 // Photos: public/trackers/retirements/photos/<firstlast>.webp (png or jpg also work), e.g. chuckschumer.webp, patryan.png
 window.RT = {
- "updated": "2026-12-08",
+ "updated": "2026-12-18",
  "SENATE_2028": {
   "AL": [
    "Katie Britt",
@@ -159,6 +159,26 @@ window.RT = {
     [
      "NBC News confirmed",
      "https://www.nbcnews.com/politics/politics-news/chuck-schumer-not-seek-re-election-2028-rcna613058"
+    ]
+   ]
+  }
+ ],
+ "NOT_RETIRING": [
+  {
+   "chamber": "senate",
+   "state": "VT",
+   "name": "Peter Welch",
+   "party": "D",
+   "date": "2026-12-17",
+   "note": "Said he will seek a second Senate term in 2028, telling Vermont Public it's \"all systems go\" for a reelection campaign: \"I am totally committed to this work.\"",
+   "sources": [
+    [
+     "Vermont Public reported",
+     "https://www.vermontpublic.org/local-news/2026-12-18/peter-welch-seeks-reelection-us-senate"
+    ],
+    [
+     "VTDigger also reported",
+     "https://vtdigger.org/2026/12/18/peter-welch-will-seek-reelection-in-2028/"
     ]
    ]
   }

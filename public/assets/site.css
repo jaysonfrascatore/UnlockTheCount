@@ -2489,6 +2489,12 @@ html[data-theme=light] .rt-seat.out .stt{color:var(--ink)}
 .rt-key i.out{background:#57CC99}.rt-key i.watch{background:#7b2cbf}.rt-key i.safe{background:#ff006e}
 .rt-pill.watch{background:#ffc300!important;color:#16191d!important}.rt-pill.safe{background:#ff006e!important;color:#fff!important}
 .rt-seat.watch{border-color:#7b2cbf}.rt-seat.safe{border-color:#ff006e}
+/* Announced Not Retiring: bright orange with a ! */
+.rt-st.staying,.rt-box.staying rect{fill:#ff7b00}.rt-box.staying text{fill:#fff}
+.rt-badge.staying circle{fill:#1d4ed8}
+.rt-key i.staying{background:#ff7b00}
+.rt-pill.staying{background:#ff7b00!important;color:#fff!important}
+.rt-seat.staying{border-color:#ff7b00}
 .rt-rules{font-size:13px;color:var(--ink-2);margin:-4px 0 16px;max-width:760px}.rt-rules b{color:var(--ink)}
 
 /* Home: Decision Maze card shows three real mazes fanned out */

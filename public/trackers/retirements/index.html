@@ -67,7 +67,7 @@
     <div class="rt-layout" id="rtSenate">
       <div class="rt-mapcol">
         <svg id="rtMap" viewBox="0 0 1000 615" role="img" aria-label="Map of the Senate seats up in 2028 and which senators are retiring"></svg>
-        <div class="rt-key"><span><i class="out"></i>Retiring</span><span><i class="watch"></i>Retirement Watch</span><span><i class="safe"></i>No reason to retire</span><span><i class="up"></i>Seat up in 2028</span><span><i class="off"></i>No seat up in 2028</span></div>
+        <div class="rt-key"><span><i class="out"></i>Retiring</span><span><i class="staying"></i>Announced Not Retiring</span><span><i class="watch"></i>Retirement Watch</span><span><i class="safe"></i>No reason to retire</span><span><i class="up"></i>Seat up in 2028</span><span><i class="off"></i>No seat up in 2028</span></div>
       </div>
       <aside class="rt-panel panel" id="rtPanel" aria-live="polite"></aside>
     </div>
@@ -84,7 +84,7 @@
     <div class="rt-cards" id="rtCards"></div>
     <h2 class="ev-h">Seats</h2>
     <p class="lead" style="margin-top:0">The 34 Senate seats up in 2028 and who holds each one starting in January 2027, with each senator's age.</p>
-    <p class="rt-rules"><b>Retirement Watch</b> marks senators who will be 80 or older on Election Day 2028, or who have said in public they may not run again. <b>No reason to retire</b> marks senators who will be under 60 that day and aren't in the 2028 presidential conversation.</p>
+    <p class="rt-rules"><b>Announced Not Retiring</b> marks senators who have said on the record that they will run again in 2028. <b>Retirement Watch</b> marks senators who will be 80 or older on Election Day 2028, or who have said in public they may not run again. <b>No reason to retire</b> marks senators who will be under 60 that day and aren't in the 2028 presidential conversation.</p>
     <div class="rt-seats" id="rtSeats"></div>
   </div>
 </section>
@@ -112,6 +112,8 @@ const initials = n => n.split(" ").filter(w => /^[A-Z]/.test(w)).map(w => w[0]).
 const face = (p, size, retiring) => { const t = photoTry(photoKey(p.name));
   return `<span class="rt-face${retiring ? " out" : ""}" style="--s:${size}px"><span class="ini">${initials(p.name)}</span><img src="${t[0]}" data-alt='${JSON.stringify(t.slice(1))}' alt="" loading="lazy" onerror="rtNext(this)">${retiring ? `<b class="bang" aria-label="Retiring">!</b>` : ""}</span>`; };
 const retiree = ab => RETIREES.find(r => r.chamber === "senate" && r.state === ab);
+// Senators who have said they're running again in 2028 (assets/retirements.js: NOT_RETIRING)
+const staying = ab => (RT.NOT_RETIRING || []).find(r => r.chamber === "senate" && r.state === ab);
 /* Ages and the watch rules (assets/retirements.js: BIRTHDATES, WATCH_RULES) */
 const W = RT.WATCH_RULES, BORN = RT.BIRTHDATES;
 const ageOn = (name, on) => { const b = BORN[name]; if (!b) return null; const [y, m, d] = b.split("-").map(Number), [Y, M, D] = on.split("-").map(Number); return Y - y - ((M < m || (M === m && D < d)) ? 1 : 0); };
@@ -122,6 +124,7 @@ const withAge = n => ageNow(n) != null ? `${n}, ${ageNow(n)}` : n;
 function statusOf(ab){
   const h = SENATE_2028[ab]; if (!h) return "off";
   if (retiree(ab)) return "out";
+  if (staying(ab)) return "staying";
   const a = ageVote(h[0]);
   if ((a != null && a >= W.watchAge) || (W.watchInclude || {})[h[0]]) return "watch";
   if (a != null && a < W.safeUnder && !W.safeExclude[h[0]]) return "safe";
@@ -129,6 +132,7 @@ function statusOf(ab){
 }
 const STATUS = {
   out:   { pill: "Retiring", note: "" },
+  staying: { pill: "Announced Not Retiring", note: n => { const s = (RT.NOT_RETIRING || []).find(r => r.name === n); return s ? `Announced ${longD(s.date)}. ${s.note} ${s.sources.map(link).join(" and ")}.` : ""; } },
   watch: { pill: "Retirement Watch", note: n => (W.watchInclude || {})[n] || `Will be ${ageVote(n)} on Election Day 2028. Senators in their 80s are watched closely for a retirement.` },
   safe:  { pill: "No reason to retire", note: () => "There is virtually no reason why this senator would announce a retirement in 2028." },
   up:    { pill: "Up in 2028", note: () => "Hasn't announced a retirement." }
@@ -146,14 +150,14 @@ function drawMap(){
   const k = 1000 / Math.max(280, map.getBoundingClientRect().width || 760), fs = Math.max(13, Math.min(32, 11 * k));
   const bw = fs * 2.1, bh = fs * 1.35, br = Math.min(26, Math.max(15, fs * 1));
   let shapes = "", boxes = "", bangs = "";
-  // red ! = retiring, yellow ? = Retirement Watch, green check = no reason to retire
+  // red ! = retiring, blue ! = announced not retiring, yellow ? = Retirement Watch, green check = no reason to retire
   const badge = (x, y, ab, st) => st === "safe"
     ? `<g class="rt-badge safe" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><path d="M${x - br * .45} ${y + br * .02}l${br * .3} ${br * .32} ${br * .58}-${br * .62}" fill="none" stroke="#fff" stroke-width="${br * .24}" stroke-linecap="round" stroke-linejoin="round"/></g>`
-    : `<g class="rt-badge ${st}" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><text x="${x}" y="${y + br * .05}" font-size="${br * 1.35}">${st === "out" ? "!" : "?"}</text></g>`;
+    : `<g class="rt-badge ${st}" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><text x="${x}" y="${y + br * .05}" font-size="${br * 1.35}">${st === "out" || st === "staying" ? "!" : "?"}</text></g>`;
   Object.entries(US_MAP.paths).forEach(([ab, d]) => {
     if (ab.includes("-")) return;
     if (ab === "DC") { shapes += `<path class="rt-dc" d="${d}"/>`; return; }
-    const cls = statusOf(ab), marked = cls === "out" || cls === "watch" || cls === "safe";
+    const cls = statusOf(ab), marked = cls === "out" || cls === "watch" || cls === "safe" || cls === "staying";
     shapes += `<path class="rt-st ${cls}${SEL === ab ? " sel" : ""}" data-st="${ab}" d="${d}"><title>${NAMES[ab]}</title></path>`;
     const [x, y] = US_MAP.centers[ab] || [0, 0], ci = CALLOUTS.indexOf(ab);
     if (ci >= 0) {
@@ -188,7 +192,7 @@ function panel(ab){
   const p = document.getElementById("rtPanel");
   if (!ab) {
     const n = RETIREES.filter(r => r.chamber === "senate").length;
-    p.innerHTML = `<div class="eyebrow">Senate · 2028</div><h3>Pick a state</h3><p class="rt-muted">Click any state to see who holds its 2028 seat. Green means the senator is retiring, purple is on Retirement Watch, and pink has no reason to retire. Click a green state to see who might run to replace them.</p><p class="rt-muted"><b style="color:var(--ink)">${n}</b> retiring so far.</p>`;
+    p.innerHTML = `<div class="eyebrow">Senate · 2028</div><h3>Pick a state</h3><p class="rt-muted">Click any state to see who holds its 2028 seat. Green means the senator is retiring, orange has announced they're running again, purple is on Retirement Watch, and pink has no reason to retire. Click a green state to see who might run to replace them.</p><p class="rt-muted"><b style="color:var(--ink)">${n}</b> retiring so far.</p>`;
     return;
   }
   const h = SENATE_2028[ab], out = retiree(ab), c = SEAT_CANDIDATES["senate-" + ab] || { announced: [], mentioned: [] };
