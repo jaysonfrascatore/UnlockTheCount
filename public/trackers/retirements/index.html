@@ -150,10 +150,10 @@ function drawMap(){
   const k = 1000 / Math.max(280, map.getBoundingClientRect().width || 760), fs = Math.max(13, Math.min(32, 11 * k));
   const bw = fs * 2.1, bh = fs * 1.35, br = Math.min(26, Math.max(15, fs * 1));
   let shapes = "", boxes = "", bangs = "";
-  // red ! = retiring, green ! = announced not retiring, yellow ? = Retirement Watch, green check = no reason to retire
-  const badge = (x, y, ab, st) => st === "safe"
-    ? `<g class="rt-badge safe" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><path d="M${x - br * .45} ${y + br * .02}l${br * .3} ${br * .32} ${br * .58}-${br * .62}" fill="none" stroke="#fff" stroke-width="${br * .24}" stroke-linecap="round" stroke-linejoin="round"/></g>`
-    : `<g class="rt-badge ${st}" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><text x="${x}" y="${y + br * .05}" font-size="${br * 1.35}">${st === "out" || st === "staying" ? "!" : "?"}</text></g>`;
+  // red ! = retiring, yellow ? = Retirement Watch, green check = announced not retiring or no reason to retire
+  const badge = (x, y, ab, st) => st === "safe" || st === "staying"
+    ? `<g class="rt-badge ${st}" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><path d="M${x - br * .45} ${y + br * .02}l${br * .3} ${br * .32} ${br * .58}-${br * .62}" fill="none" stroke="#fff" stroke-width="${br * .24}" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    : `<g class="rt-badge ${st}" data-st="${ab}"><circle cx="${x}" cy="${y}" r="${br}"/><text x="${x}" y="${y + br * .05}" font-size="${br * 1.35}">${st === "out" ? "!" : "?"}</text></g>`;
   Object.entries(US_MAP.paths).forEach(([ab, d]) => {
     if (ab.includes("-")) return;
     if (ab === "DC") { shapes += `<path class="rt-dc" d="${d}"/>`; return; }
