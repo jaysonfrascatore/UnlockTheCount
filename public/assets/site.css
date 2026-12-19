@@ -2491,7 +2491,7 @@ html[data-theme=light] .rt-seat.out .stt{color:var(--ink)}
 .rt-seat.watch{border-color:#7b2cbf}.rt-seat.safe{border-color:#ff006e}
 /* Announced Not Retiring: bright orange with a ! */
 .rt-st.staying,.rt-box.staying rect{fill:#ff7b00}.rt-box.staying text{fill:#fff}
-.rt-badge.staying circle{fill:#1d4ed8}
+.rt-badge.staying circle{fill:#2dc653}
 .rt-key i.staying{background:#ff7b00}
 .rt-pill.staying{background:#ff7b00!important;color:#fff!important}
 .rt-seat.staying{border-color:#ff7b00}
