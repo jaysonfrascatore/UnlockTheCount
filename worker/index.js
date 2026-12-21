@@ -9,7 +9,7 @@
 
    GET  /api/vote/summary              this week's numbers, every past week, turnout
    GET  /api/vote/state?device=…       the same, plus whether this device has voted this week
-   POST /api/vote                      { device, affiliation, ballot, candidate, approval }
+   POST /api/vote                      { device, affiliation, ballot, candidate }
    GET  /api/vote/export/<name>.csv    votes, weeks, weekly, candidates, daily, hourly
                                        (the daily GitHub Action saves these to public/data/viewers-vote/)
 
@@ -125,8 +125,9 @@ export default {
       let body;
       try { body = await request.json(); } catch (e) { return json({ error: "Bad request" }, 400); }
       const list = await lineup(env, url.origin);
-      const { affiliation, ballot, candidate, approval } = body || {};
-      if (!AFFILIATIONS.includes(affiliation) || !BALLOTS.includes(ballot) || !APPROVAL.includes(approval)
+      const { affiliation, ballot, candidate } = body || {};
+      const approval = "";  // the Trump approval question was retired on Dec. 21, 2026; older votes keep their answers
+      if (!AFFILIATIONS.includes(affiliation) || !BALLOTS.includes(ballot)
           || !list[ballot].includes(candidate)
           || (affiliation !== "I" && affiliation !== ballot)) return json({ error: "That vote isn't valid." }, 400);
       const local = cleanId(body.device), cookie = cookieOf(request, COOKIE);

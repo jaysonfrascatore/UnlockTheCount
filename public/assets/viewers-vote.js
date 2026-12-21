@@ -9,7 +9,6 @@
   const SHOW_AT = 25;                                        // results show once this many votes are in for the week
   const GOALS = [50, 75, 100, 150, 300, 500, 750, 1000];      // the weekly goal climbs as each one is hit
   const UND = "Undecided", UND_COLOR = "#8c949e";
-  const APPROVAL = [["approve", "Approve", "#00B050"], ["disapprove", "Disapprove", "#EB5E28"], ["unsure", "Unsure", "#CCC5B9"]];
   const AFF = { D: "Democrat", R: "Republican", I: "Independent" };
   const PARTY = { D: "Democratic", R: "Republican" };
   const root = () => window.PAGE_ROOT || "../";
@@ -205,7 +204,6 @@
       ? `<div class="vv-res">${standings(c, "D")}${standings(c, "R")}</div>`
       : `<p class="vv-empty">Results appear after ${SHOW_AT} votes are in this week. ${num(c.total)} so far.</p>`;
     const weeks = s.weeks.filter(w => w.week < s.week).concat(c.total >= SHOW_AT ? [c] : []);
-    const ap = s.approval, apT = ap.approve + ap.disapprove + ap.unsure;
     const hrs = s.byHour.map(h => h.D + h.R + h.I), peak = hrs.some(Boolean) ? hrs.indexOf(Math.max(...hrs)) : -1;
     const hr = h => h === 0 ? "12 a.m." : h < 12 ? `${h} a.m.` : h === 12 ? "12 p.m." : `${h - 12} p.m.`;
     box.innerHTML = `
@@ -216,11 +214,7 @@
       <div class="vv-card"><h3 class="vv-h">Who turned out</h3><p class="vv-sub">${wk}, Eastern Time</p>
         <div class="vv-tw"><div><div class="vv-stats">
           <div><b>${num(c.total)}</b><span>Votes this week</span></div><div><b>${num(s.allTime)}</b><span>Votes all time</span></div>
-          <div><b class="D">${num(Object.values(c.D).reduce((a, b) => a + b, 0))}</b><span>Democratic ballot</span></div><div><b class="R">${num(Object.values(c.R).reduce((a, b) => a + b, 0))}</b><span>Republican ballot</span></div></div>
-          <div class="vv-ap"><div class="vv-kick">Trump job approval · this week</div>
-          ${apT >= SHOW_AT ? `<div class="vv-apbar">${APPROVAL.map(([k, , col]) => `<i style="width:${100 * ap[k] / apT}%;background:${col}">${pct(ap[k], apT) >= 12 ? pct(ap[k], apT) + "%" : ""}</i>`).join("")}</div>
-          <div class="vv-key">${APPROVAL.map(([k, lab, col]) => `<span><i style="background:${col}"></i>${lab} ${num(ap[k])}</span>`).join("")}</div>`
-          : `<p class="vv-empty sm">Shows after ${SHOW_AT} votes.</p>`}</div></div>
+          <div><b class="D">${num(Object.values(c.D).reduce((a, b) => a + b, 0))}</b><span>Democratic ballot</span></div><div><b class="R">${num(Object.values(c.R).reduce((a, b) => a + b, 0))}</b><span>Republican ballot</span></div></div></div>
           <div id="vvDay"></div><div id="vvHour"></div></div>
         <div class="vv-key"><span><i style="background:var(--vv-D)"></i>Democrat</span><span><i style="background:var(--vv-R)"></i>Republican</span><span><i style="background:var(--vv-I)"></i>Independent</span></div></div>`;
     lineChart(box.querySelector("#vvChD"), weeks, "D", c.total >= SHOW_AT);
@@ -236,10 +230,10 @@
       ballotEl.innerHTML = `<div class="vv-card vv-q"><div class="vv-qq">Voting is open on unlockthecount.com</div><p class="vv-sub">This copy of the site can’t reach the ballot box. <a href="https://unlockthecount.com/viewers-vote/">Cast your vote on unlockthecount.com →</a></p></div>`;
       return;
     }
-    const pick = { affiliation: null, ballot: null, candidate: null, approval: null };
+    const pick = { affiliation: null, ballot: null, candidate: null };
     let S = null, step = 1;
 
-    const head = n => `<div class="vv-qhead"><span class="vv-qnum">Question ${n} of 3</span><span class="vv-dots">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span></div>`;
+    const head = n => `<div class="vv-qhead"><span class="vv-qnum">Question ${n} of 2</span><span class="vv-dots">${[1, 2].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span></div>`;
     const cand = (n, party) => `<button type="button" class="vv-c${pick.candidate === n && pick.ballot === party ? " sel" : ""}" data-c="${esc(n)}" data-p="${party}" aria-pressed="${pick.candidate === n && pick.ballot === party}">
       ${face(n)}<span><b>${esc(n)}</b><small>${esc(role(n))}</small></span><span class="vv-chk"></span></button>`;
     const col = p => `<div class="vv-colb${pick.affiliation === "I" && pick.ballot && pick.ballot !== p ? " dim" : ""}">
@@ -260,13 +254,9 @@
           <p class="vv-sub">${both ? "Independents see both primaries side by side." : "Pick one."}</p>
           ${both ? `<div class="vv-note"><b>One vote in total.</b> Pick one candidate from either party. Choosing someone on one side clears the other.</div>` : ""}
           <div class="${both ? "vv-cols" : ""}">${both ? col("D") + col("R") : `<div class="vv-grid2 wide">${S.lineup[pick.affiliation].map(n => cand(n, pick.affiliation)).join("")}</div>`}</div>
-          <div class="vv-btnrow"><button type="button" class="vv-btn ghost" data-back>Back</button><button type="button" class="vv-btn" data-next ${pick.candidate ? "" : "disabled"}>Next</button></div>`;
+          <div class="vv-btnrow"><button type="button" class="vv-btn ghost" data-back>Back</button><button type="button" class="vv-btn" data-submit ${pick.candidate ? "" : "disabled"}>Submit my vote</button></div>
+          <p class="vv-err" hidden></p>`;
       }
-      if (step === 3) h = `${head(3)}<div class="vv-qq">Do you approve or disapprove of the way Donald Trump is handling his job as President?</div>
-        <p class="vv-sub">Everyone answers this one, whatever their party.</p>
-        <div class="vv-opts ap">${APPROVAL.map(([k, lab, col]) => `<button type="button" class="vv-opt${pick.approval === k ? " sel" : ""}" data-ap="${k}" style="--sel:${col}" aria-pressed="${pick.approval === k}"><span class="vv-sw" style="background:${col}"></span><span>${lab}</span></button>`).join("")}</div>
-        <div class="vv-btnrow"><button type="button" class="vv-btn ghost" data-back>Back</button><button type="button" class="vv-btn" data-submit ${pick.approval ? "" : "disabled"}>Submit my vote</button></div>
-        <p class="vv-err" hidden></p>`;
       ballotEl.innerHTML = `<div class="vv-card vv-q${step === 2 && pick.affiliation === "I" ? " wide" : ""}">${h}</div>`;
     }
 
@@ -275,7 +265,7 @@
       ballotEl.innerHTML = `<div class="vv-card vv-thanks"><div class="vv-check"></div>
         <h2>Thank you for your vote!</h2>
         <p>Come back later to see how the vote changes.</p>
-        ${m.candidate ? `<p class="vv-mine">This week: <b>${esc(m.candidate)}</b> in the ${PARTY[m.ballot]} primary · ${esc((APPROVAL.find(a => a[0] === m.approval) || [, ""])[1])} on Trump</p>` : ""}
+        ${m.candidate ? `<p class="vv-mine">This week: <b>${esc(m.candidate)}</b> in the ${PARTY[m.ballot]} primary</p>` : ""}
         <p class="vv-fine">Voting reopens Monday at 12:00 a.m. ET, in <span class="vv-cd" data-cd></span></p>
         ${goalHTML(S, true)}</div>`;
       countdown(ballotEl.querySelector("[data-cd]"), S, reload);
@@ -285,7 +275,6 @@
       const t = e.target.closest("button"); if (!t || t.disabled) return;
       if (t.dataset.aff) { if (pick.affiliation !== t.dataset.aff) Object.assign(pick, { ballot: null, candidate: null }); pick.affiliation = t.dataset.aff; }
       else if (t.dataset.c) { pick.candidate = t.dataset.c; pick.ballot = t.dataset.p; }
-      else if (t.dataset.ap) pick.approval = t.dataset.ap;
       else if ("next" in t.dataset) step++;
       else if ("back" in t.dataset) step--;
       else if ("submit" in t.dataset) {
@@ -326,13 +315,11 @@
       const lead = p => { const v = c[p] || {}, tot = Object.values(v).reduce((a, b) => a + b, 0), top = Object.entries(v).filter(e => e[0] !== UND).sort((a, b) => b[1] - a[1])[0];
         return top ? `<div class="vv-lead mini">${face(top[0], "vv-ph lg")}<div><div class="vv-k ${p}">${PARTY[p]} primary</div><div class="vv-n">${esc(top[0])}</div></div>
           <div class="vv-s"><b>${pct(top[1], tot)}%</b><span>${num(top[1])} of ${num(tot)} votes</span></div></div>` : ""; };
-      const ap = s.approval, apT = ap.approve + ap.disapprove + ap.unsure;
       el.querySelector("[data-vv-goal]").innerHTML = goalHTML(s, false);
       el.querySelector("[data-vv-week]").innerHTML = `Week of ${weekLabel(s.week, s.weekEnd)} · Closes in <span data-cd></span>`;
       countdown(el.querySelector("[data-cd]"), s);
       el.querySelector("[data-vv-side]").innerHTML = c.total >= SHOW_AT
-        ? `<div class="vv-kick">Leading this week</div>${lead("D")}${lead("R")}
-           ${apT ? `<div class="vv-apline"><span class="vv-apmini">${APPROVAL.map(([k, , col]) => `<i style="width:${100 * ap[k] / apT}%;background:${col}"></i>`).join("")}</span>Trump approval this week: <b>${pct(ap.approve, apT)}% approve, ${pct(ap.disapprove, apT)}% disapprove</b></div>` : ""}`
+        ? `<div class="vv-kick">Leading this week</div>${lead("D")}${lead("R")}`
         : `<div class="vv-kick">This week</div><p class="vv-empty">Results appear after ${SHOW_AT} votes. ${num(c.total)} in so far.</p>
            ${el.tagName !== "A" && s.weeks.filter(w => w.week < s.week).length ? `<a class="vv-more" href="${link}#results">See last week’s winners →</a>` : ""}`;
       if (s.voted) {

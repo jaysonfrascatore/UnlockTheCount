@@ -160,7 +160,8 @@ page (`daily-unlock/2026-12/`) and each year a page that lists its months (`dail
 
 The weekly reader poll at `viewers-vote/`, with a card on the home page (under the stats) and on Unlock The Data.
 
-- Three questions: party (Democrat, Republican or Independent), a primary pick, and Trump job approval. Independents see
+- Two questions: party (Democrat, Republican or Independent) and a primary pick. (A Trump job approval question ran
+  through Dec. 20, 2026; those answers stay in the vote records.) Independents see
   both primaries side by side and pick from one. Undecided is on both ballots.
 - Weeks run Monday 12:00 a.m. to Sunday 11:59 p.m. Eastern. One vote per device per week (a random code in the browser and
   a cookie), and at most 25 votes per network per week.
