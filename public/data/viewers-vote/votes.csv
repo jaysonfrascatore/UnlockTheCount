@@ -11,3 +11,5 @@ vote_id,week_start,date_et,day,time_et,hour_et,affiliation,ballot,candidate,appr
 10,2026-12-14,2026-12-16,Wednesday,15:07:11,15,R,R,JD Vance,approve
 11,2026-12-14,2026-12-19,Saturday,18:27:37,18,D,D,Kamala Harris,disapprove
 12,2026-12-21,2026-12-21,Monday,02:42:12,2,D,D,Jon Ossoff,disapprove
+13,2026-12-21,2026-12-21,Monday,11:06:30,11,D,D,Kamala Harris,disapprove
+14,2026-12-21,2026-12-22,Tuesday,05:03:09,5,D,D,Abdul El-Sayed,
