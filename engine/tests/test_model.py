@@ -320,3 +320,12 @@ class SourcingRule(unittest.TestCase):
         self.assertFalse(self.ok("https://qns.com/a", "https://qns.com/b"))
         self.assertFalse(self.ok(""))
 
+    def test_ad_tracker_counts_for_ads_only(self):
+        from ktr.stage1 import sourced
+        rule = dict(self.RULE, bySignal={"ads": ["x.com/mediumbuying"]})
+        mb = "https://x.com/MediumBuying/status/2136186747877023881"
+        self.assertTrue(sourced({"signal": "ads", "source_url": mb}, rule))
+        self.assertFalse(sourced({"signal": "travel", "source_url": mb}, rule))
+        self.assertFalse(sourced({"signal": "ads", "source_url": "https://x.com/mediumbuyingfan/status/1"}, rule))
+        self.assertFalse(sourced({"signal": "ads", "source_url": "https://x.com/someone/status/1"}, rule))
+

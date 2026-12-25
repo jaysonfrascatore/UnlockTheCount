@@ -71,12 +71,30 @@ def on_list(host, domains):
     return bool(host) and any(host == d or host.endswith("." + d) for d in domains)
 
 
+def on_account(url, prefixes):
+    """True when a URL sits under one of the given site/account prefixes, like x.com/mediumbuying."""
+    from urllib.parse import urlparse
+    try:
+        u = urlparse(url or "")
+    except ValueError:
+        return False
+    h = (u.hostname or "").lower()
+    h = h[4:] if h.startswith("www.") else h
+    where = (h + u.path.lower()).rstrip("/") + "/"
+    return bool(h) and any(where.startswith(p.lower().rstrip("/") + "/") for p in prefixes)
+
+
 def sourced(n, rule):
     """The sourcing guardrail. One trusted newsroom, or an official record, is enough.
-    Otherwise it takes two established outlets on different sites. Anything else never counts."""
+    Otherwise it takes two established outlets on different sites. Anything else never counts,
+    except a source listed under bySignal, which counts on its own for that one signal."""
     if not rule:
         return True
-    hosts = [h for h in (host_of(n.get("source_url")), host_of(n.get("source2_url"))) if h]
+    urls = [n.get("source_url"), n.get("source2_url")]
+    trackers = (rule.get("bySignal") or {}).get(n.get("signal") or "", [])
+    if any(on_account(u, trackers) for u in urls):
+        return True
+    hosts = [h for h in (host_of(u) for u in urls) if h]
     if any(on_list(h, rule["trusted"]) or on_list(h, rule["official"]) for h in hosts):
         return True
     est = {h for h in hosts if on_list(h, rule["established"])}
