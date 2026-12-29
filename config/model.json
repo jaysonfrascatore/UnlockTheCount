@@ -68,8 +68,9 @@
         "bbc.co.uk"
       ],
       "bySignal": {
-        "_about": "Sources that count on their own for one signal only. Medium Buying tracks ad buys, so it counts for ads.",
-        "ads": ["x.com/mediumbuying", "twitter.com/mediumbuying"]
+        "_about": "Sources that count on their own for one signal only. Medium Buying tracks ad buys, so it counts for ads, and for a reported launch date (preparing), since ad placements carry a name and a date.",
+        "ads": ["x.com/mediumbuying", "twitter.com/mediumbuying"],
+        "preparing": ["x.com/mediumbuying", "twitter.com/mediumbuying"]
       }
     },
     "_method": "Each candidate's maze gives a chance P = logistic(logit(base) + intentScale*intent + strengthScale*strength). A seeded Monte Carlo (mulberry32, FNV-1a seed of the name) runs 11,111 times; each run declares when its draw lands under P. Contender is a label once P is above 64.9%.",
